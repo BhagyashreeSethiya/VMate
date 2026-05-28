@@ -1,0 +1,313 @@
+from fastapi import APIRouter, Depends, BackgroundTasks
+from sqlalchemy.orm import Session
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from jose import jwt, JWTError
+import time
+import uuid
+from datetime import datetime, timedelta
+
+from dependencies import get_db, require_role, get_current_user
+from models.users import User
+from schemas.auth import UserRegister, UserLogin, RefreshRequest, ResetPasswordRequest, AdminResetRequest, ChangePasswordRequest
+
+# ✨ Email utility and settings imported
+from core.email_utils import send_email
+from core.config import settings
+
+from core.security import (
+    hash_password,
+    verify_password,
+    create_access_token,
+    create_refresh_token
+)
+
+from core.redis_client import (
+    store_refresh_jti,
+    revoke_refresh_jti,
+    is_refresh_jti_valid,
+    blacklist_access_jti
+)
+
+# Custom exceptions
+from core.exceptions import (
+    BadRequestException,
+    UnauthorizedException,
+    NotFoundException,
+    ForbiddenException
+)
+
+router = APIRouter(prefix="/auth", tags=["Auth"])
+security = HTTPBearer()
+
+# 🔹 REGISTER
+@router.post("/register")
+async def register(user: UserRegister, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    print("\n========== REGISTER API HIT ==========")
+    print("EMAIL RECEIVED:", user.email)
+
+    if not user.email.endswith("@vitbhopal.ac.in"):
+        raise BadRequestException("Only VIT Bhopal email addresses are allowed")
+
+    existing_user = db.query(User).filter(User.email == user.email).first()
+
+    # 🔹 IF USER ALREADY EXISTS
+    if existing_user:
+        if not existing_user.is_verified:
+            verification_token = str(uuid.uuid4())
+            existing_user.verification_token = verification_token
+            existing_user.verification_token_expiry = datetime.utcnow() + timedelta(hours=24)
+            db.commit()
+
+            # ✨ Dynamic Frontend URL
+            verification_link = f"{settings.FRONTEND_URL}/verify-email?token={verification_token}"
+            
+            html_body = f"""
+            <html>
+            <body>
+                <h3>Verify your account</h3>
+                <p>Click the link below to verify your email:</p>
+                <a href="{verification_link}" style="padding:10px 15px; background:blue; color:white; text-decoration:none;">Verify Email</a>
+            </body>
+            </html>
+            """
+            # ✨ Background task se email bheja (No await needed!)
+            background_tasks.add_task(send_email, "Roommate Finder Email Verification", existing_user.email, html_body)
+
+            return {"message": "Registered successfully (Verification resent)"}
+
+        raise BadRequestException("Email already registered")
+
+    # 🔹 CREATE NEW USER
+    hashed_pw = hash_password(user.password)
+    verification_token = str(uuid.uuid4())
+
+    new_user = User(
+        name=user.name,
+        email=user.email,
+        hashed_password=hashed_pw,
+        hostel=user.hostel,
+        block=user.block,
+        gender=user.gender,
+        role="user",
+        verification_token=verification_token,
+        is_verified=False,
+        verification_token_expiry=datetime.utcnow() + timedelta(hours=24)
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    # ✨ Dynamic Frontend URL
+    verification_link = f"{settings.FRONTEND_URL}/verify-email?token={verification_token}"
+
+    html_body = f"""
+    <html>
+    <body>
+        <h3>Verify your account</h3>
+        <p>Click the button below to verify your email:</p>
+        <a href="{verification_link}" style="padding:10px 15px; background:blue; color:white; text-decoration:none;">Verify Email</a>
+    </body>
+    </html>
+    """
+    # ✨ Background task se email bheja
+    background_tasks.add_task(send_email, "Roommate Finder Email Verification", new_user.email, html_body)
+
+    return {"message": "Registered successfully"}
+
+
+@router.get("/verify/{token}")
+def verify_email(token: str, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.verification_token == token).first()
+
+    if not user:
+        raise NotFoundException("Invalid token")
+    if user.verification_token_expiry < datetime.utcnow():
+        raise BadRequestException("Token expired")
+    if user.is_verified:
+        return {"message": "Email already verified"}
+
+    user.is_verified = True
+    user.verification_token = None
+    user.verification_token_expiry = None
+    db.commit()
+
+    return {"message": "Email verified successfully"}
+
+
+# 🔹 LOGIN (Kept identical to your code, logic is perfect)
+@router.post("/login")
+def login(user: UserLogin, db: Session = Depends(get_db)):
+    db_user = db.query(User).filter(User.email == user.email).first()
+
+    if not db_user or not verify_password(user.password, db_user.hashed_password):
+        raise UnauthorizedException("Invalid credentials")
+    
+    # Note: Aapne yahan is_verified comment out kiya hua hai. Production me ise on karna zaroori hai!
+    # if not db_user.is_verified:
+    #     raise UnauthorizedException("Please verify your email first")
+
+    access_token, access_jti = create_access_token({"user_id": db_user.id, "role": db_user.role})
+    refresh_token, refresh_jti = create_refresh_token(db_user.id)
+
+    store_refresh_jti(refresh_jti, db_user.id, expires_seconds=7 * 24 * 3600)
+
+    return {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "token_type": "bearer",
+        "role": db_user.role
+    }
+
+# 🔹 REFRESH TOKEN (Identical)
+@router.post("/refresh")
+def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
+    try:
+        payload = jwt.decode(data.refresh_token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        if payload.get("type") != "refresh":
+            raise UnauthorizedException("Invalid token type")
+
+        user_id = payload.get("user_id")
+        jti = payload.get("jti")
+        
+        if not user_id or not jti:
+            raise UnauthorizedException("Invalid token payload")
+    except JWTError:
+        raise UnauthorizedException("Invalid refresh token")
+    
+    db_user = db.query(User).filter(User.id == user_id).first()
+    if not db_user:
+        raise UnauthorizedException("User no longer exists")
+    if not is_refresh_jti_valid(jti):
+        raise UnauthorizedException("Refresh token expired or revoked")
+
+    revoke_refresh_jti(jti)
+
+    new_access_token, new_access_jti = create_access_token({"user_id": db_user.id, "role": db_user.role})
+    new_refresh_token, new_refresh_jti = create_refresh_token(db_user.id)
+
+    store_refresh_jti(new_refresh_jti, db_user.id, expires_seconds=7 * 24 * 3600)
+
+    return {
+        "access_token": new_access_token,
+        "refresh_token": new_refresh_token,
+        "token_type": "bearer"
+    }
+
+# 🔹 REVOKE REFRESH TOKEN (Identical)
+@router.post("/revoke")
+def revoke(data: RefreshRequest):
+    try:
+        payload = jwt.decode(data.refresh_token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        if payload.get("type") != "refresh":
+            raise UnauthorizedException("Invalid token type")
+        jti = payload.get("jti")
+    except JWTError:
+        raise UnauthorizedException("Invalid token")
+
+    revoke_refresh_jti(jti)
+    return {"message": "Refresh token revoked"}
+
+# 🔹 LOGOUT (Identical)
+@router.post("/logout")
+def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        jti = payload.get("jti")
+        exp = payload.get("exp")
+    except JWTError:
+        raise UnauthorizedException("Invalid token")
+
+    ttl = exp - int(time.time())
+    if ttl < 0:
+        ttl = 0
+
+    blacklist_access_jti(jti, ttl)
+    return {"message": "Logged out successfully"}
+
+# 🔹 FORGOT PASSWORD
+@router.post("/forgot-password")
+async def forgot_password(email: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == email).first()
+
+    if user and user.is_verified:
+        token = str(uuid.uuid4())
+        user.reset_token = token
+        user.reset_token_expiry = datetime.utcnow() + timedelta(minutes=15)
+        db.commit()
+
+        # ✨ Dynamic Frontend URL
+        reset_link = f"{settings.FRONTEND_URL}/reset-password?token={token}"
+        
+        # ✨ Background tasks
+        background_tasks.add_task(send_email, "Reset Password", user.email, f"Reset here: <a href='{reset_link}'>Click Here</a>")
+
+    return {"message": "If the email exists, a reset link has been sent."}
+
+@router.get("/reset-password/{token}")
+def verify_reset_token(token: str, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.reset_token == token).first()
+
+    if not user:
+        raise UnauthorizedException("Invalid token")
+    if user.reset_token_expiry < datetime.utcnow():
+        raise BadRequestException("Token expired")
+
+    return {"message": "Token valid"}
+
+@router.patch("/reset-password/{token}")
+def reset_password(token: str, data: ResetPasswordRequest, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.reset_token == token).first()
+
+    if not user or user.reset_token_expiry < datetime.utcnow():
+        raise UnauthorizedException("Invalid or expired token")
+    if not user.is_verified:
+        raise BadRequestException("Email not verified")
+    if verify_password(data.new_password, user.hashed_password):
+        raise BadRequestException("New password cannot be same as old password")
+
+    user.hashed_password = hash_password(data.new_password)
+    user.reset_token = None
+    user.reset_token_expiry = None
+    db.commit()
+
+    return {"message": "Password reset successful"}
+
+# 🔹 ADMIN GENERATE RESET TOKEN
+@router.patch("/admin/generate-reset-token")
+def admin_generate_reset_token(
+    data: AdminResetRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise ForbiddenException("Only admin allowed")
+
+    user = db.query(User).filter(User.email == data.email).first()
+    if not user:
+        raise NotFoundException("User not found")
+
+    token = str(uuid.uuid4())
+    user.reset_token = token
+    user.reset_token_expiry = datetime.utcnow() + timedelta(hours=1)
+    db.commit()
+
+    # ✨ Dynamic Frontend URL
+    return {"reset_link": f"{settings.FRONTEND_URL}/reset-password/{token}"}
+
+@router.patch("/change-password")
+def change_password(
+    data: ChangePasswordRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    if not verify_password(data.current_password, current_user.hashed_password):
+        raise BadRequestException("Current password incorrect")
+    if data.current_password == data.new_password:
+        raise BadRequestException("New password cannot be same as old password")
+
+    current_user.hashed_password = hash_password(data.new_password)
+    db.commit()
+
+    return {"message": "Password changed successfully"}
