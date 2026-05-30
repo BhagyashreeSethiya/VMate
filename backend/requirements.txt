@@ -8,4 +8,4 @@ python-jose
 psycopg2-binary
 alembic
 redis
-
+numpy
