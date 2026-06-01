@@ -144,8 +144,8 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
         raise UnauthorizedException("Invalid credentials")
     
     # Note: Aapne yahan is_verified comment out kiya hua hai. Production me ise on karna zaroori hai!
-    # if not db_user.is_verified:
-    #     raise UnauthorizedException("Please verify your email first")
+    if not db_user.is_verified:
+        raise UnauthorizedException("Please verify your email first")
 
     access_token, access_jti = create_access_token({"user_id": db_user.id, "role": db_user.role})
     refresh_token, refresh_jti = create_refresh_token(db_user.id)
