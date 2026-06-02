@@ -1,23 +1,30 @@
 import { useState, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+
+//import { useSearchParams, useNavigate } from "react-router-dom";
+
 import { useParams, useNavigate } from "react-router-dom";
+
 
 
 function ResetPassword() {
 
-  const [params] = useSearchParams();
+  //const [params] = useSearchParams();
+
   const { token } = useParams();
+
   const navigate = useNavigate();
 
 
 
   const [password, setPassword] = useState("");
-   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   const [msg, setMsg] = useState("");
 
 
 
-  const token = params.get("token");
+  //const token = params.get("token");
 
 
 
@@ -45,9 +52,7 @@ function ResetPassword() {
 
   }, [token]); // Added token to dependency array for best practices
 
-
-
-  const handleReset = async () => {
+ const handleReset = async () => {
 
     setMsg("");
 
@@ -199,5 +204,5 @@ function ResetPassword() {
 
 
 
-export default ResetPassword; 
+export default ResetPassword;
 
