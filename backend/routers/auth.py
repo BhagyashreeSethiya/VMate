@@ -262,8 +262,8 @@ def reset_password(token: str, data: ResetPasswordRequest, db: Session = Depends
 
     if not user or user.reset_token_expiry < datetime.utcnow():
         raise UnauthorizedException("Invalid or expired token")
-    if not user.is_verified:
-        raise BadRequestException("Email not verified")
+    #if not user.is_verified:
+        #raise BadRequestException("Email not verified")
     if verify_password(data.new_password, user.hashed_password):
         raise BadRequestException("New password cannot be same as old password")
 
