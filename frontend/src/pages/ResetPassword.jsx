@@ -1,17 +1,13 @@
 import { useState, useEffect } from "react";
-//import { useSearchParams, useNavigate } from "react-router-dom";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom"; // ✨ Duplicate imports hata diye
 
 function ResetPassword() {
-  //const [params] = useSearchParams();
-  const { token } = useParams();
+  const { token } = useParams(); // ✨ Sirf yeh wala token rahega
   const navigate = useNavigate();
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [msg, setMsg] = useState("");
-
-  //const token = params.get("token");
 
   useEffect(() => {
     if (!token) {
@@ -19,17 +15,20 @@ function ResetPassword() {
       return;
     }
 
-    // ✨ Hardcoded IP replaced with Environment Variable
+    // Backend se check karte hain
     fetch(`${import.meta.env.VITE_API_URL}/auth/reset-password/${token}`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Invalid token");
+        return res.json();
+      })
       .then(() => setMsg(""))
       .catch(() => setMsg("Invalid or expired token"));
-  }, [token]); // Added token to dependency array for best practices
+  }, [token]);
 
   const handleReset = async () => {
     setMsg("");
 
-    // 🔴 validation
+    // 🔴 Validation
     if (!password || !confirmPassword) {
       setMsg("Please fill all fields");
       return;
@@ -41,7 +40,6 @@ function ResetPassword() {
     }
 
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(
         `${import.meta.env.VITE_API_URL}/auth/reset-password/${token}`,
         {
@@ -55,9 +53,9 @@ function ResetPassword() {
 
       if (res.ok) {
         setMsg("Password reset successful 🎉");
-        setTimeout(() => navigate("/"), 2000);
+        setTimeout(() => navigate("/"), 2000); 
       } else {
-        setMsg(data.detail);
+        setMsg(data.detail || "Something went wrong");
       }
     } catch {
       setMsg("Something went wrong");
@@ -92,9 +90,9 @@ function ResetPassword() {
         <button 
           onClick={handleReset} 
           disabled={!password || password !== confirmPassword}
-      >
-      Reset Password
-      </button>
+        >
+        Reset Password
+        </button>
 
         {msg && <p className="error">{msg}</p>}
       </div>
