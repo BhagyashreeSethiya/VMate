@@ -50,11 +50,15 @@ body {
    LOGIN CONTAINER
 ========================= */
 .login-container {
-  height: 100vh;
+ 
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 16px; /* Controlled padding around the screen */
+
+  height: 100%; 
+  min-height: 100%;
+
+  padding: 20px; /* Controlled padding around the screen */
   box-sizing: border-box;
 }
 /* =========================
@@ -329,22 +333,37 @@ body {
 ========================= */
 @media (max-width: 600px) {
   .dashboard-container {
-    padding: 16px; /* Phone par side space kam kiya */
+    padding: 24px 16px; /* Phone par side space kam kiya */
   }
-  
+  .dashboard-header {
+    flex-direction: column; /* 👈 Title aur Logout button ab ek ke neeche ek clean stack honge */
+    align-items: flex-start; /* Sab kuch left-aligned rahega */
+    gap: 16px; /* Dono ke beech achha gap */
+    margin-bottom: 35px; /* 👈 Header ko cards se door kiya taaki stacked look na lage */
+    width: 100%;
+  }
   .dashboard-header h2 {
-    font-size: 22px;
+    font-size: 24px;
+    letter-spacing: -0.5px;
   }
-  
+  .logout-btn {
+    width: 100%; /* 👈 Mobile par full-width button professional aur easy-to-tap lagta hai */
+    text-align: center;
+    padding: 12px; /* Touch target bada karne ke liye */
+    font-size: 15px;
+  }
   .card-grid {
     
-    gap: 16px;
+    gap: 20px;
   }
   
   .dash-card {
-    padding: 20px;
-    min-height: auto; /* Content ke hisaab se automatic height lega */
-    width:100%;
+    width: 100%;
+    max-width: 100%;
+    flex-shrink: 1;
+    padding: 24px 20px;
+    min-height: auto;
+    
   }
 }
 
@@ -681,20 +700,53 @@ body {
 ========================= */
 @media (max-width: 600px) {
   .matches-container {
-    padding: 20px 16px;
+    padding: 24px 14px;
   }
   
   .page-title {
     font-size: 1.6rem;
+    gap: 8px;
   }
-  
+  .subtitle {
+    font-size: 13px;
+    margin-top: 6px;
+  }
   .matches-grid {
-    grid-template-columns: 1fr; /* Mobile par 1 row mein 1 card aayega */
-    gap: 16px;
+    
+    gap: 24px;
+    padding-top: 15px;
   }
   
   .match-card {
-    padding: 20px;
+    width: 100%;      /* 👈 Card mobile screen ke hisaab se auto width lega */
+    max-width: 100%;  
+    flex-shrink: 1;   /* 👈 0 se badal kar 1 kiya, taaki chote phones (jaise 360px) par card shrink ho sake */
+    padding: 20px 16px; /* Card ke andar ka space thoda compact kiya taaki text wrap na ho */
+    gap: 14px;
+  }
+  .tag {
+    padding: 5px 10px; /* Mobile par tags ko thoda sa slick aur compact kiya */
+    font-size: 0.75rem;
+  }
+
+  .contact-box {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+
+  /* Pagination ko compact kiya taaki chote phones par buttons screen se bahaar na bhaagein */
+  .pagination-controls {
+    gap: 10px;
+    margin-top: 30px;
+  }
+
+  .pagination-controls button {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+  
+  .pagination-controls span {
+    font-size: 0.9rem;
   }
 }
 /* =========================
@@ -768,9 +820,38 @@ body {
 }
 
 /* Mobile responsive: Stack into 1 column on small screens */
-@media (max-width: 500px) {
+@media (max-width: 600px) {
+  .profile-container {
+    padding: 20px 12px; /* Container ki margin screen ke hisaab se optimize ki */
+  }
+
+  .profile-card {
+    padding: 28px 16px; /* Card ki padding kam ki taaki input fields ko poori jagah mile */
+    border-radius: 12px;
+  }
+
+  .profile-card .page-title,
+  .profile-card h2 {
+    font-size: 1.6rem; /* Heading size thoda chota kiya text wrap se bachne ke liye */
+  }
+
+  .profile-card .subtitle {
+    margin-bottom: 20px;
+  }
   .form-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .profile-actions {
+    flex-direction: column; /* 👈 Save aur Danger buttons ab ek ke neeche ek safe vertical stack banayenge */
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .profile-actions button {
+    width: 100%;
+    padding: 14px; /* Touch target bada kiya */
   }
 }
 
@@ -973,7 +1054,33 @@ button.eye-btn-text {
   transition: color 0.2s ease !important;
 }
 
+/* =========================
+   📱 MOBILE RESPONSIVENESS
+========================= */
+@media (max-width: 600px) {
+  .auth-container {
+    padding: 16px 12px; /* Mobile screen ke edges par clean breathing room */
+  }
 
+  .auth-card {
+    padding: 28px 16px; /* Padding kam ki taaki input fields ko stretch hone ke liye poori jagah mile */
+    border-radius: 12px;
+  }
+
+  .auth-card h2 {
+    font-size: 1.5rem; /* Text wrap hone se bachane ke liye heading size optimize kiya */
+  }
+
+  .auth-card .subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  .auth-card .primary-btn {
+    padding: 12px; /* Button ko mobile display ke hisaab se touch-friendly kiya */
+    font-size: 1rem;
+  }
+}
 
 /* --- REGISTER PAGE SPECIFIC STYLES --- */
 
@@ -1040,13 +1147,29 @@ button.eye-btn-text {
   top: 32px; 
 }
 
-@media (max-width: 650px) {
-  .form-row {
-    flex-wrap: wrap; 
-    gap: 15px;
-  }
+/* =========================
+   📱 MOBILE RESPONSIVENESS (UPDATED)
+========================= */
+@media (max-width: 600px) {
   .register-card {
-    padding: 20px !important;
+    padding: 28px 16px !important; /* Baaki cards ki tarah perfect inner spacing */
+    border-radius: 12px;
+  }
+
+  .form-row {
+    flex-direction: column; /* 👈 Wrap ki jagah columns ab ek ke neeche ek safe vertical stack banayenge */
+    gap: 24px; /* Dono columns (sections) ke beech ka gap maintain rakhne ke liye */
+    margin-bottom: 10px;
+  }
+
+  .form-col .section-title {
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+  }
+
+  .form-select {
+    padding: 11px; /* Mobile inputs ke sath balance karne ke liye halka sa size adjust kiya */
+    font-size: 0.95rem;
   }
 }
 
@@ -1185,9 +1308,48 @@ button.eye-btn-text {
   margin-bottom: 15px; 
 }
 
-@media (max-width: 768px) {
+/* =========================
+   📱 MOBILE RESPONSIVENESS (UPDATED)
+========================= */
+@media (max-width: 600px) {
+  .pref-container {
+    padding: 24px 12px; /* Top aur side spacing chote phones ke hisaab se perfect */
+  }
+
+  .pref-card {
+    padding: 28px 16px; /* Main card ki padding kam ki taaki breathing room mile */
+    border-radius: 12px;
+  }
+
+  .pref-card h2 {
+    font-size: 1.6rem; /* Text wrapping se bachne ke liye size optimize kiya */
+  }
+
+  .pref-card .subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  .pref-section {
+    padding: 16px; /* Inner darker glass box ki padding compact ki */
+    margin-bottom: 16px;
+    gap: 12px; /* Elements ke beech safe vertical distance */
+  }
+
+  .pref-section h3 {
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+  }
+
   .pref-section .input-group {
-    width: 100%;
+    width: 100%; /* 👈 Mobile par input fields ab 48% ke bajay full 100% width lenge */
+    margin-bottom: 4px;
+  }
+
+  .pref-section input,
+  .pref-section select {
+    padding: 11px;
+    font-size: 0.9rem;
   }
 }
 
@@ -1339,10 +1501,60 @@ button.eye-btn-text {
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-/* Mobile Screens ke liye wapas Single Column */
+/* =========================
+   📱 MOBILE RESPONSIVENESS (UPDATED)
+========================= */
 @media (max-width: 768px) {
   .requests-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr; /* 👈 Tablets aur phones par 2 columns se safe 1 column stack ho jayega */
+    gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .requests-container {
+    padding: 24px 16px; /* Container ki padding optimized ki taaki content push na ho */
+    margin: 20px auto;  /* Heavy outer margin ko kam kiya */
+    border-radius: 12px;
+  }
+
+  .requests-container h2 {
+    font-size: 1.5rem;
+  }
+
+  .requests-container .subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  .request-card {
+    flex-direction: column; /* 👈 Name ab upar aayega aur Action Buttons/Status badges neeche clean stack honge */
+    align-items: stretch;   /* Elements card ki poori width utilize karenge */
+    text-align: center;
+    gap: 12px;              /* Name aur actions ke beech breathing gap */
+    padding: 16px;
+  }
+
+  .request-card .actions {
+    width: 100%;
+  }
+
+  .accept-btn, .reject-btn {
+    flex: 1;        /* Dono buttons mobile par barabar aur balanced width lenge */
+    padding: 10px;  /* Fingers ke liye touch target smooth kiya */
+    font-size: 0.9rem;
+  }
+
+  .status {
+    text-align: center;
+    display: block;
+    width: 100%;    /* Sent requests ka status badge stacked layout mein center fit ho jayega */
+  }
+
+  .mini-pagination {
+    flex-direction: column; /* Pagination buttons aur page count ab vertical wrap ho jayenge */
+    gap: 12px;
+    text-align: center;
   }
 }
 
@@ -1539,7 +1751,55 @@ button.eye-btn-text {
   background-color: #7c3aed;
   transform: translateY(-2px);
 }
+/* =========================
+   📱 MOBILE RESPONSIVENESS
+========================= */
+@media (max-width: 600px) {
+  .admin-container {
+    padding: 20px 12px; /* Container ki side spacing optimized ki */
+  }
 
+  .admin-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+  }
+
+  .search-input {
+    padding: 12px 14px; /* Search bar ko compact kiya phone touch ke liye */
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .admin-grid {
+    gap: 16px; /* Cards ke beech ka gap grid responsive ke sath sleek kiya */
+  }
+
+  .admin-card {
+    padding: 20px 16px; /* Inner card data ko breathing room diya */
+  }
+
+  /* 🔔 Modal Layout Fixes */
+  .modal-content {
+    padding: 24px 16px; /* Modal box compact kiya chote screens ke liye */
+    width: 95%; /* Taaki sides se screen se na chipke */
+  }
+
+  .modal-content h3 {
+    font-size: 1.2rem;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pref-grid-modal {
+    grid-template-columns: 1fr; /* 👈 2 columns se badal kar ab modal details ek ke neeche ek aayengi */
+    gap: 10px;
+  }
+
+  .pref-grid-modal p {
+    padding: 10px 12px;
+    font-size: 0.85rem; /* Text size chota phone screen wrap prevent karne ke liye */
+  }
+}
 
 
 /* =========================================
@@ -1678,4 +1938,56 @@ button.eye-btn-text {
 .app-footer p {
   margin: 0;
   letter-spacing: 0.5px;
+}
+
+/* =========================
+   📱 MOBILE RESPONSIVENESS
+========================= */
+@media (max-width: 600px) {
+  /* 🔔 Modal Layout Fixes */
+  .modal-content {
+    padding: 24px 16px; /* Inside space thoda compact kiya taaki text ko room mile */
+    width: 95%; /* Screen ke corners se gap maintain karne ke liye */
+  }
+
+  .modal-content h3 {
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+  }
+
+  .close-btn {
+    top: 12px;
+    right: 16px;
+    font-size: 1.6rem;
+  }
+
+  .pref-grid-modal {
+    grid-template-columns: 1fr; /* 👈 Mobile par 2 columns se badal kar details ab single column mein aayengi */
+    gap: 10px;
+  }
+
+  .pref-grid-modal p {
+    padding: 10px 12px;
+    font-size: 0.85rem; /* Text wrap filter optimize karne ke liye */
+  }
+
+  /* ⏳ Loader Adjustments */
+  .spinner {
+    width: 40px; /* Mobile display balance karne ke liye halka sa chota kiya */
+    height: 40px;
+    border-width: 3.5px;
+  }
+
+  .loader-text {
+    font-size: 0.9rem;
+  }
+
+  /* 👣 Footer Mobile Fix */
+  .app-footer {
+    padding: 16px; /* Extra spacing squeeze ki taaki bottom clear dikhe */
+    margin-top: 30px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
 }
