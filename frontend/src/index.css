@@ -374,19 +374,22 @@ body {
   margin-top: 10px;
 }
 .matches-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  
+  gap: 30px;
   width: 100%;
-  margin-top: 30px;
+  padding-top: 20px;
 }
 
 /* =========================
    MATCH CARD BASE
 ========================= */
 .match-card {
-  width: 100%; 
   
+  width: 380px; /* Aap isko 360px ya 400px karke dekh sakte hain jo best lage */
+  flex-shrink: 0;
   /* ✨ UPGRADED: Premium Glassmorphism Look */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
@@ -394,10 +397,10 @@ body {
   
   /* Subtly transparent border with Neon Purple Top Accent */
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 4px solid #8b5cf6; 
+  border-top: 3px solid #8b5cf6; 
   
   padding: 24px;
-  border-radius: 16px;
+  border-radius: 12px;
   text-align: left; 
   
   display: flex;
@@ -1624,4 +1627,37 @@ button.eye-btn-text {
 .pref-grid-modal p:hover {
   background: rgba(15, 23, 42, 0.8);
   border-color: rgba(139, 92, 246, 0.3); /* Data padhte waqt hover par subtle purple border */
+}
+
+/* =========================
+   CIRCULAR LOADER (SPINNER)
+========================= */
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  gap: 15px;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(139, 92, 246, 0.2); /* Light purple border */
+  border-top-color: #8b5cf6; /* Main neon purple */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loader-text {
+  color: #94a3b8;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

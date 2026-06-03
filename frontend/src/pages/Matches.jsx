@@ -177,7 +177,10 @@ function Matches() {
       <p className="subtitle" style={{ textAlign: "center" }}>Based on your preferences</p>
 
       {loading ? (
-        <p className="loading-text">Finding best matches for you...</p>
+        <div className="loader-container">
+          <div className="spinner"></div>
+        <p className="loader-text">Finding best matches for you...</p>
+        </div>
       ) : matches.length === 0 ? (
         <p className="loading-text">No matches found</p>
       ) : (
