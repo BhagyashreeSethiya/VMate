@@ -260,20 +260,25 @@ body {
 .logout-btn:hover {
   background: #dc2626; 
   transform: translateY(-2px); /* Hover pe halka sa upar aayega */
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px; /* Cards ke beech ka gap */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* 👈 Yeh last row ko center karega */
+  gap: 20px; 
   width: 100%;
+  
   
   
 }
 
 .dash-card {
-  width: 340px; 
-  min-height: 180px; 
+ flex: 1 1 320px; 
+  max-width: 450px; /* Card ko bohot lamba stretch hone se rokega */
+  min-height: 160px;
+  
   display: flex;
   flex-direction: column;
   justify-content: center; 
@@ -331,13 +336,15 @@ body {
   }
   
   .card-grid {
-    grid-template-columns: 1fr; /* Phone par 1 line mein sirf 1 card aayega */
+    
     gap: 16px;
   }
   
   .dash-card {
     padding: 20px;
     min-height: auto; /* Content ke hisaab se automatic height lega */
+    flex: 1 1 100%; /* Phone par full width lega */
+    max-width: 100%;
   }
 }
 
