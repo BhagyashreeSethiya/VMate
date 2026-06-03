@@ -1504,12 +1504,7 @@ button.eye-btn-text {
 /* =========================
    📱 MOBILE RESPONSIVENESS (UPDATED)
 ========================= */
-@media (max-width: 768px) {
-  .requests-grid {
-    grid-template-columns: 1fr; /* 👈 Tablets aur phones par 2 columns se safe 1 column stack ho jayega */
-    gap: 20px;
-  }
-}
+
 
 @media (max-width: 600px) {
   .requests-container {
