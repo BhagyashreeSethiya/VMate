@@ -171,15 +171,15 @@ function Matches() {
   return (
     <div className="matches-container">
       {/* ✨ Replaced ✨ emoji */}
-      <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+      <h2 className="page-title">
         <Sparkles color="#8b5cf6" size={28} /> Your Matches
       </h2>
       <p className="subtitle" style={{ textAlign: "center" }}>Based on your preferences</p>
 
       {loading ? (
-        <p style={{ textAlign: "center", marginTop: "20px" }}>Finding best matches for you...</p>
+        <p className="loading-text">Finding best matches for you...</p>
       ) : matches.length === 0 ? (
-        <p style={{ textAlign: "center", marginTop: "20px" }}>No matches found</p>
+        <p className="loading-text">No matches found</p>
       ) : (
         <>
           <div className="matches-grid">
@@ -199,7 +199,7 @@ function Matches() {
                 >
                   {/* ✨ Replaced ⭐ emoji */}
                   {absoluteIndex === 0 && (
-                    <span className="badge" style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                    <span className="badge" >
                       <Star size={14} fill="currentColor" /> Best Match
                     </span>
                   )}
@@ -210,7 +210,7 @@ function Matches() {
                   </p>
 
                   {/* ✨ Replaced match label emojis */}
-                  <p className="match-label" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <p className="match-label" >
                     {matchInfo.icon} {matchInfo.text}
                   </p>
 
@@ -231,11 +231,11 @@ function Matches() {
                   {contact && (
                     <div className="contact-box">
                       {/* ✨ Replaced 📧 and 📞 emojis */}
-                      <p style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <p >
                         <Mail size={16} color="#a39bb8" /> {contact.email}
                       </p>
                       {contact.phone && (
-                        <p style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "6px" }}>
+                        <p >
                           <Phone size={16} color="#a39bb8" /> {contact.phone}
                         </p>
                       )}
@@ -245,8 +245,8 @@ function Matches() {
                   <div className="action-buttons">
                     {isBlocked ? (
                       <>
+                      <p className="blocked-text">
                         {/* ✨ Added Red color for Blocked */}
-                        <p className="blocked-text" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
                           <Ban size={18} color="#ef4444" /> Blocked
                         </p>
                         <button className="btn-outline" onClick={() => unblockUser(match.user.id)}>Unblock</button>
@@ -257,17 +257,9 @@ function Matches() {
                           // ✨ Added Green color for Connected
                           <button 
                             disabled 
-                            style={{ 
-                              display: "flex", 
-                              alignItems: "center", 
-                              justifyContent: "center", 
-                              gap: "6px", 
-                              opacity: 1, /* Fixes the dullness */
-                              color: "#10b981", 
-                              border: "1px solid rgba(16, 185, 129, 0.3)", 
-                              backgroundColor: "rgba(16, 185, 129, 0.05)" 
-                            }}
-                          >
+                            className="btn-success">
+                            
+                          
                             <CheckCircle size={18} color="#10b981" /> Connected
                           </button>
                         ) : request ? (
@@ -275,20 +267,11 @@ function Matches() {
                             {/* ✨ Added Yellow color for Request Sent */}
                             <button 
                               disabled 
-                              style={{ 
-                                display: "flex", 
-                                alignItems: "center", 
-                                justifyContent: "center", 
-                                gap: "6px", 
-                                opacity: 1, /* Fixes the dullness */
-                                color: "#eab308",
-                                border: "1px solid rgba(234, 179, 8, 0.3)",
-                                backgroundColor: "rgba(234, 179, 8, 0.05)"
-                              }}
+                              className="btn-warning"
                             >
                               <Clock size={18} color="#eab308" /> Request Sent
                             </button>
-                            <button className="btn-danger" onClick={() => cancelRequest(request.id)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
+                            <button className="btn-danger" onClick={() => cancelRequest(request.id)} >
                               <X size={18} /> Cancel
                             </button>
                           </>
@@ -307,13 +290,13 @@ function Matches() {
           {totalPages > 1 && (
             <div className="pagination-controls">
               {/* ✨ Replaced arrows with Lucide Chevron icons */}
-              <button onClick={handlePrevPage} disabled={currentPage === 1} style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+              <button onClick={handlePrevPage} disabled={currentPage === 1} >
                 <ChevronLeft size={18} /> Previous
               </button>
               <span>
                 Page {currentPage} of {totalPages}
               </span>
-              <button onClick={handleNextPage} disabled={currentPage === totalPages} style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+              <button onClick={handleNextPage} disabled={currentPage === totalPages} >
                 Next <ChevronRight size={18} />
               </button>
             </div>

@@ -60,14 +60,14 @@ function Register() {
   const messageClass = message.toLowerCase().includes("success") ? "message-success" : "message-error";
 
   return (
-    <div className="login-container">
+    <div className="auth-container">
       {/* 🔹 "register-card" extra class add ki width badhane ke liye */}
-      <div className="login-card register-card">
+      <div className="auth-card register-card">
         {/* ✨ Replaced ✨ emoji */}
         <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Create Account <Sparkles color="#8b5cf6" size={28} />
         </h2>
-        <p className="subtitle" style={{ textAlign: "center" }}>Join and find your ideal roommate</p>
+        <p className="subtitle" >Join and find your ideal roommate</p>
 
         {message && <div className={`message-box ${messageClass}`}>{message}</div>}
 
@@ -91,8 +91,10 @@ function Register() {
               <input name="email" type="email" placeholder="Enter college email id" value={form.email} onChange={handleChange} />
             </div>
 
-            <div className="input-group password-group" style={{ position: "relative" }}>
+            <div className="input-group " >
               <label>Password</label>
+              <div className="password-input-wrapper" >
+              
               <input
                 name="password"
                 type={showPassword ? "text" : "password"}
@@ -105,22 +107,12 @@ function Register() {
                 type="button"
                 className="eye-btn-text"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  position: "absolute",
-                  right: "12px",
-                  top: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: 0
-                }}
+                
               >
-                {showPassword ? <EyeOff size={20} color="#a39bb8" /> : <Eye size={20} color="#a39bb8" />}
+                {showPassword ? <EyeOff size={18} color="#a39bb8" /> : <Eye size={18} color="#a39bb8" />}
               </button>
             </div>
+          </div>
           </div>
 
           {/* COLUMN 2 */}
@@ -155,12 +147,12 @@ function Register() {
 
         </div>
 
-        <button type="button" className="primary-btn" onClick={handleRegister} disabled={loading} style={{ marginTop: "20px" }}>
+        <button type="button" className="primary-btn" onClick={handleRegister} disabled={loading} >
           {loading ? "Creating account..." : "Register"}
         </button>
 
-        <p className="footer-text" style={{ textAlign: "center", marginTop: "15px" }}>
-          Already have an account? <Link to="/">Login</Link>
+        <p className="footer-text" style={{  marginTop: "20px" }}>
+          Already have an account? <Link to="/"style={{ color: "#8b5cf6", textDecoration: "none" }}>Login</Link>
         </p>
       </div>
     </div>

@@ -88,7 +88,7 @@ function Profile() {
     <div className="profile-container">
       <div className="profile-card">
         {/* ✨ Updated to match Dashboard's exact icon setup: placed first, matching color & size */}
-        <h2 style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <h2 className="page-title">
           <User color="#8b5cf6" size={28} /> Your Profile
         </h2>
         <p className="subtitle">Keep your details updated</p>
@@ -141,7 +141,7 @@ function Profile() {
         <button 
           className="back-btn" 
           onClick={() => navigate("/dashboard")}
-          style={{ display: "flex", alignItems: "center", gap: "10px" }}
+         
         >
           <ArrowLeft size={20} /> Back
         </button>

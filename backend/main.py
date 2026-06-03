@@ -29,7 +29,7 @@ app.add_middleware(
 # 🔒 CORS Middleware (Ab .env se aayega)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS, 
+    allow_origins=settings.CORS_ORIGINS, # Ab .env se aayega
     allow_credentials=True, # Authentication/Cookies ke liye zaroori
     allow_methods=["*"],
     allow_headers=["*"],

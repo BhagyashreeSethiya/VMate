@@ -110,10 +110,10 @@ function Requests() {
   return (
     <div className="requests-container">
       {/* ✨ Replaced 🔗 emoji with Lucide Link icon */}
-      <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+      <h2 className="flex-center">
         <Link color="#8b5cf6" size={28} /> Connections
       </h2>
-      <p className="subtitle" style={{ textAlign: "center" }}>Manage your roommate requests</p>
+      <p className="subtitle text-center ">Manage your roommate requests</p>
 
       <div className="requests-grid">
         
@@ -122,7 +122,7 @@ function Requests() {
           <h3>Incoming</h3>
           
           {incoming.length === 0 ? (
-            <p>No requests yet</p>
+            <p className="subtitle">No requests yet</p>
           ) : (
             incoming.map((req) => (
               <div key={req.id} className="request-card">
@@ -141,9 +141,9 @@ function Requests() {
 
           {/* ✨ FIXED: Buttons ab condition se bahar hain, hamesha dikhenge agar pages > 1 hain */}
           {incomingTotalPages > 1 && (
-            <div className="mini-pagination" style={{ display: "flex", justifyContent: "space-between", marginTop: "15px", fontSize: "14px" }}>
+            <div className="mini-pagination" >
               <button 
-                style={{ display: "flex", alignItems: "center", gap: "4px", background: "transparent", color: "white", border: "none", cursor: incomingPage > 1 ? "pointer" : "not-allowed", opacity: incomingPage > 1 ? 1 : 0.5 }}
+                className="page-btn"
                 onClick={() => setIncomingPage(prev => Math.max(prev - 1, 1))} 
                 disabled={incomingPage === 1}
               >
@@ -151,7 +151,7 @@ function Requests() {
               </button>
               <span>{incomingPage} / {incomingTotalPages}</span>
               <button 
-                style={{ display: "flex", alignItems: "center", gap: "4px", background: "transparent", color: "white", border: "none", cursor: incomingPage < incomingTotalPages ? "pointer" : "not-allowed", opacity: incomingPage < incomingTotalPages ? 1 : 0.5 }}
+                className="page-btn"
                 onClick={() => setIncomingPage(prev => Math.min(prev + 1, incomingTotalPages))} 
                 disabled={incomingPage === incomingTotalPages}
               >
@@ -166,7 +166,7 @@ function Requests() {
           <h3>Sent</h3>
 
           {outgoing.length === 0 ? (
-            <p>No sent requests</p>
+            <p className="subtitle">No sent requests</p>
           ) : (
             outgoing.map((req) => (
               <div key={req.id} className="request-card">
@@ -178,9 +178,9 @@ function Requests() {
 
           {/* ✨ FIXED: Sent ke buttons bhi bahar nikal diye */}
           {outgoingTotalPages > 1 && (
-            <div className="mini-pagination" style={{ display: "flex", justifyContent: "space-between", marginTop: "15px", fontSize: "14px" }}>
+            <div className="mini-pagination" >
               <button 
-                style={{ display: "flex", alignItems: "center", gap: "4px", background: "transparent", color: "white", border: "none", cursor: outgoingPage > 1 ? "pointer" : "not-allowed", opacity: outgoingPage > 1 ? 1 : 0.5 }}
+                className="page-btn"
                 onClick={() => setOutgoingPage(prev => Math.max(prev - 1, 1))} 
                 disabled={outgoingPage === 1}
               >
@@ -188,7 +188,7 @@ function Requests() {
               </button>
               <span>{outgoingPage} / {outgoingTotalPages}</span>
               <button 
-                style={{ display: "flex", alignItems: "center", gap: "4px", background: "transparent", color: "white", border: "none", cursor: outgoingPage < outgoingTotalPages ? "pointer" : "not-allowed", opacity: outgoingPage < outgoingTotalPages ? 1 : 0.5 }}
+                className="page-btn"
                 onClick={() => setOutgoingPage(prev => Math.min(prev + 1, outgoingTotalPages))} 
                 disabled={outgoingPage === outgoingTotalPages}
               >

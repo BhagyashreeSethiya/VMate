@@ -46,9 +46,6 @@ body {
   background: #8b5cf6; /* Matches your Neon Purple theme */
   color: white;
 }
-
-
-
 /* =========================
    LOGIN CONTAINER
 ========================= */
@@ -57,8 +54,9 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 16px; /* Controlled padding around the screen */
+  box-sizing: border-box;
 }
-
 /* =========================
    LOGIN CARD
 ========================= */
@@ -69,11 +67,12 @@ body {
   -webkit-backdrop-filter: blur(12px); /* For Safari */
 
   
-  width: 450px;
+  width: 100%;
+  max-width: 390px;
   /* Subtle border jisse card alag dikhe */
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px; /* Smooth corners */
-  padding: 50px;
+  padding: 32px 28px;
 
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   text-align: center;
@@ -85,18 +84,21 @@ body {
   /* Removed the complex animation */
   /* Replaced basic border with the Dashboard's Neon Purple top border */
   
-  border-top: 3px solid #8b5cf6; 
+  border-top: 3px solid #8b5cf6;
+  box-sizing: border-box;
+
 }
 
 .login-card h2 {
-  margin-bottom: 8px;
-  font-size: 28px;
+ margin: 0 0 6px 0;
+  font-size: 25px; /* 👈 Text size perfectly proportioned to smaller card */
+  font-weight: 600;
 }
 
 .subtitle {
   color: #94a3b8;
-  margin-bottom: 32px;
-  font-size: 16px;
+  margin-bottom: 24px;
+  font-size: 14px;
 }
 
 /* =========================
@@ -104,20 +106,24 @@ body {
 ========================= */
 .input-group {
   text-align: left;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .input-group label {
-  font-size: 14px;
+  font-size: 13px;
   color: #cbd5f5;
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
-
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
 .login-card input {
   width: 100%;
-  padding: 14px;
-  font-size: 15px;
+  padding: 12px 14px;
+  font-size: 14px;
   border-radius: 8px;
   border: none;
   background:rgba(15, 23, 42, 0.6);
@@ -125,8 +131,11 @@ body {
   color: white;
   outline: none;
   transition: all 0.3s ease; /* Keeps the focus ring transition smooth */
+  box-sizing: border-box;
 }
-
+.password-input-wrapper input {
+  padding-right: 42px; 
+}
 .login-card input::placeholder {
   color: #94a3b8;
 }
@@ -141,6 +150,8 @@ body {
 /* =========================
    BUTTON
 ========================= */
+
+
 .login-card button {
   width: 100%;
   padding: 14px;
@@ -169,7 +180,7 @@ body {
 ========================= */
 .footer-text {
   margin-top: 15px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* Changed Links (like "Forgot Password" or "Register") to Neon Purple */
@@ -193,36 +204,56 @@ body {
   font-size: 14px;
 }
 
+/* =========================
+   📱 MOBILE RESPONSIVENESS
+========================= */
+@media (max-width: 400px) {
+  .login-card {
+    padding: 24px 20px; /* Chote phones par side padding automatic aur kam ho jayegi */
+    border-radius: 12px;
+  }
+  
+  .login-card h2 {
+    font-size: 22px;
+  }
+}
+
 
 /* =========================
    DASHBOARD
 ========================= */
 
 .dashboard-container {
-  padding: 40px;
+  padding: 30px;
   color: white;
+  max-width: 1100px;
+  margin: 0 auto; /* Centers the whole container */
+  box-sizing: border-box;
+
 }
 
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 35px;
+  margin-bottom: 30px;
   /* ✨ Header aur cards ki width same rakhne ke liye */
-  max-width: 1100px; 
-  margin-left: auto;
-  margin-right: auto;
+  
 }
-
+.dashboard-header h2 {
+  font-size: 26px;
+  margin: 0;
+}
 /* Logout button */
 .logout-btn {
   background: #ef4444;
   border: none;
-  padding: 10px 16px; 
+  padding: 10px 18px; 
   border-radius: 8px;
   color: white; 
   cursor: pointer; 
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 14px;
   transition: background-color 0.2s ease, transform 0.2s ease; 
 } 
 
@@ -232,12 +263,12 @@ body {
 }
 
 .card-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 30px;
-  max-width: 1100px;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px; /* Cards ke beech ka gap */
+  width: 100%;
+  
+  
 }
 
 .dash-card {
@@ -256,9 +287,11 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-top: 3px solid #8b5cf6; 
 
-  padding: 32px;
+  padding: 24px;
   border-radius: 12px;
   cursor: pointer;
+
+  min-height: 140px;
   
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
@@ -271,14 +304,41 @@ body {
 }
 
 .dash-card h3 {
-  font-size: 1.4rem;
-  margin-bottom: 12px;
+  font-size: 20px; /* 👈 Font size thoda chota kiya */
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .dash-card p {
-  color: #94a3b8;
-  line-height: 1.6;
-  font-size: 1.05rem;
+ color: #94a3b8;
+  line-height: 1.5;
+  font-size: 14px; /* 👈 Subtext thoda crisp kiya */
+  margin: 0;
+}
+
+/* =========================
+   📱 MOBILE RESPONSIVENESS
+========================= */
+@media (max-width: 600px) {
+  .dashboard-container {
+    padding: 16px; /* Phone par side space kam kiya */
+  }
+  
+  .dashboard-header h2 {
+    font-size: 22px;
+  }
+  
+  .card-grid {
+    grid-template-columns: 1fr; /* Phone par 1 line mein sirf 1 card aayega */
+    gap: 16px;
+  }
+  
+  .dash-card {
+    padding: 20px;
+    min-height: auto; /* Content ke hisaab se automatic height lega */
+  }
 }
 
 /* =========================
@@ -287,28 +347,38 @@ body {
 .matches-container {
   padding: 40px 20px;
   text-align: center; 
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
-
-.matches-container h2 {
+.page-title {
   margin-bottom: 5px;
   font-size: 2rem;
-  color: white; /* Make heading pop */
+  color: white; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
+.subtitle, .loading-text {
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 10px;
+}
 .matches-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center; 
-  gap: 30px;
-  max-width: 1200px;
-  margin: 30px auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  width: 100%;
+  margin-top: 30px;
 }
 
 /* =========================
    MATCH CARD BASE
 ========================= */
 .match-card {
-  width: 340px; 
+  width: 100%; 
   
   /* ✨ UPGRADED: Premium Glassmorphism Look */
   background: rgba(30, 41, 59, 0.4);
@@ -330,6 +400,7 @@ body {
   position: relative; 
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
   box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  box-sizing: border-box;
 }
 
 .match-card:hover {
@@ -358,6 +429,9 @@ body {
   font-weight: 500;
   margin: 0;
   color: #cbd5e1;
+  display: flex; 
+  align-items: center; 
+  gap: 6px;
 }
 
 /* =========================
@@ -421,7 +495,10 @@ body {
 }
 
 .contact-box p {
-  margin: 4px 0;
+  margin: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .badge {
@@ -435,6 +512,9 @@ body {
   font-weight: bold;
   border-radius: 99px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* =========================
@@ -448,7 +528,11 @@ body {
   font-weight: 500;
   cursor: pointer;
   transition: 0.2s;
-  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+ 
 }
 
 /* Default Action (Connect) */
@@ -461,14 +545,25 @@ body {
   background: #7c3aed;
   transform: translateY(-2px); /* Slight lift on hover */
 }
-
-/* Disabled State (Pending/Connected) */
-.match-card button:disabled {
-  background: rgba(51, 65, 85, 0.5); /* Transparent muted grey */
-  color: #94a3b8;
-  cursor: not-allowed;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+.match-card button.btn-success:disabled {
+  color: #10b981; 
+  border: 1px solid rgba(16, 185, 129, 0.3); 
+  background-color: rgba(16, 185, 129, 0.05);
+  opacity: 1;
+  cursor: default;
 }
+
+.match-card button.btn-warning:disabled {
+  color: #eab308;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  background-color: rgba(234, 179, 8, 0.05);
+  opacity: 1;
+  cursor: default;
+}
+
+
+
+
 
 /* =========================
    ACTION BUTTONS VARIANTS
@@ -476,7 +571,7 @@ body {
 .action-buttons {
   display: flex;
   flex-direction: column;
-  gap: 12px; 
+  gap: 10px; 
   margin-top: auto; 
   padding-top: 10px;
 }
@@ -486,6 +581,10 @@ body {
   font-weight: 500;
   text-align: center;
   margin: 5px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 /* Block & Cancel Buttons */
@@ -521,8 +620,9 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   margin-top: 40px;
+  color: #94a3b8;
 }
 
 .pagination-controls button {
@@ -533,11 +633,14 @@ body {
   
   color: #f8fafc;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 10px 20px;
+  padding: 8px 16px;
   border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .pagination-controls button:hover:not(:disabled) {
@@ -564,6 +667,27 @@ body {
 }
 
 /* =========================
+   📱 MOBILE RESPONSIVENESS
+========================= */
+@media (max-width: 600px) {
+  .matches-container {
+    padding: 20px 16px;
+  }
+  
+  .page-title {
+    font-size: 1.6rem;
+  }
+  
+  .matches-grid {
+    grid-template-columns: 1fr; /* Mobile par 1 row mein 1 card aayega */
+    gap: 16px;
+  }
+  
+  .match-card {
+    padding: 20px;
+  }
+}
+/* =========================
    PROFILE CONTAINER & CARD
 ========================= */
 .profile-container {
@@ -575,15 +699,29 @@ body {
 }
 
 .profile-card {
-  background-color: #1e293b;
-  border: 1px solid #334155;
-  border-top: 3px solid #8b5cf6; /* Neon Purple Theme */
-  border-radius: 12px;
+  /* ✨ UPGRADED: Added Glassmorphism to match Auth & Matches Cards */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #8b5cf6; 
+  border-radius: 16px; /* Smoothed from 12px to 16px */
   padding: 40px;
   width: 100%;
   max-width: 600px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
   text-align: center;
+}
+
+.profile-card .page-title {
+  margin: 0 0 5px 0;
+  color: #f8fafc;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .profile-card h2 {
@@ -642,19 +780,20 @@ body {
 }
 
 .input-group input {
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.6); 
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #f8fafc;
   padding: 12px;
   border-radius: 8px;
   outline: none;
   font-size: 1rem;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
 }
 
 .input-group input:focus {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+ border-color: #8b5cf6;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+  background: rgba(15, 23, 42, 0.8);
 }
 
 /* =========================
@@ -717,6 +856,12 @@ body {
   font-size: 0.95rem;
   cursor: pointer;
   transition: color 0.2s;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto;
 }
 
 .back-btn:hover {
@@ -960,6 +1105,25 @@ button.eye-btn-text {
   padding-bottom: 10px;
 }
 
+.pref-section input {
+  width: 100%;
+  padding: 12px;
+  /* Matching the select styling */
+  background-color: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.pref-section input:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+  background-color: rgba(15, 23, 42, 0.8);
+}
+
 /* Select dropdowns ki styling taaki wo default boring na lagein */
 .pref-section select {
   width: 100%;
@@ -1180,7 +1344,58 @@ button.eye-btn-text {
   transform: none; /* Disable lift effect */
   box-shadow: none;
 }
+/* =========================================
+   PAGINATION STYLES
+   ========================================= */
+.mini-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: #94a3b8; /* Muted text for page count */
+  padding: 0 5px;
+}
 
+.page-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  color: #cbd5e1;
+  border: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+/* Hover over active pagination buttons */
+.page-btn:not(:disabled):hover {
+  color: #8b5cf6; /* Turns purple on hover */
+  background: rgba(139, 92, 246, 0.1);
+}
+
+/* ✨ NATIVE FIX: Zero JS dependencies for disabled styling */
+.page-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  color: #64748b;
+}
+
+/* Center utility for header components */
+.text-center {
+  text-align: center;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
 /* =========================================
    ADMIN USERS PAGE STYLES
 ========================================= */
