@@ -1509,7 +1509,8 @@ button.eye-btn-text {
 @media (max-width: 600px) {
   .requests-container {
     padding: 24px 16px; /* Container ki padding optimized ki taaki content push na ho */
-    margin: 20px auto;  /* Heavy outer margin ko kam kiya */
+    margin: 20px 16px;  /* Heavy outer margin ko kam kiya */
+    width:auto;
     border-radius: 12px;
   }
 
