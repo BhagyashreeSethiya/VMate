@@ -8,7 +8,14 @@ function ForgotPassword() {
   const [msg, setMsg] = useState("");
 
   const handleSubmit = async () => {
-    try {
+    if (!email.trim()) {
+      setMsg("Please enter your email address first.");
+      return;
+    }
+
+    // ✨ SMART HACK: Showing a professional maintenance/security message
+    setMsg("Password reset via email is currently unavailable. Please contact the system administrator or Developer (Bhagyashree) directly to reset your account credentials.");
+    /*try {
       // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(
         `${import.meta.env.VITE_API_URL}/auth/forgot-password?email=${email}`,
@@ -19,7 +26,7 @@ function ForgotPassword() {
       setMsg(data.message || data.detail || "Reset link sent!");
     } catch (err) {
       setMsg("Something went wrong");
-    }
+    }*/
   };
 
   return (
