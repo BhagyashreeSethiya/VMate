@@ -53,8 +53,8 @@ function App() {
 
         {/* 3. Global Footer jo har page par end mein dikhega */}
         <footer className="app-footer">
-          <p>&copy; {new Date().getFullYear()} VMate. Developed by [Aapka Naam].</p>
-        </footer>
+  <p>&copy; {new Date().getFullYear()} VMate | Developed by Bhagyashree Sethiya | All Rights Reserved.</p>
+</footer>
 
       </div>
     </Router>
