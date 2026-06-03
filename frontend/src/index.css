@@ -1661,3 +1661,21 @@ button.eye-btn-text {
     transform: rotate(360deg);
   }
 }
+
+/* =========================
+   FOOTER STYLES
+========================= */
+.app-footer {
+  text-align: center;
+  padding: 24px 20px;
+  margin-top: 40px;
+  color: #64748b; /* Subtle greyish-purple text */
+  font-size: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05); /* Faint divider line */
+  width: 100%;
+}
+
+.app-footer p {
+  margin: 0;
+  letter-spacing: 0.5px;
+}
