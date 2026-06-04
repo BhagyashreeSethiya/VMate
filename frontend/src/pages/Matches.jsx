@@ -35,7 +35,9 @@ function Matches() {
   const navigate = useNavigate(); // ✨ Initialized navigate
   const token = localStorage.getItem("token");
 
-  useEffect(() => {
+  
+
+    useEffect(() => {
     if (!token) return;
 
     const fetchData = async () => {
@@ -51,11 +53,20 @@ function Matches() {
         const res3 = await fetch(`${import.meta.env.VITE_API_URL}/requests/matches`, { headers });
         const res4 = await fetch(`${import.meta.env.VITE_API_URL}/requests/outgoing`, { headers });
 
+        // 🔹 1. Handle Authentication Error
         if (res1.status === 401) {
           alert("Session expired. Please login again.");
           localStorage.clear();
-          window.location.href = "/";
+          navigate("/"); // window.location.href ki jagah navigate use kiya
           return;
+        }
+
+        // 🔹 2. Handle Backend Errors (422 Validation, 500 Server Error)
+        if (!res1.ok) {
+          const errorData = await res1.json();
+          console.error("🚨 BACKEND ERROR IN MATCHES:", errorData);
+          setMatches([]);
+          return; // Error aane par aage proceed mat karo
         }
 
         const matchesResponse = await res1.json(); 
@@ -63,32 +74,30 @@ function Matches() {
         const contactsData = await res3.json();
         const outgoingData = await res4.json();
 
-        // ✨ FIX: Robust Data Parsing applied here
-        if (matchesResponse && matchesResponse.data) {
-          // If backend sends { data: [...], total_pages: x }
+        console.log("✅ MATCHES DATA FROM BACKEND:", matchesResponse); // Isko browser console me check karein
+
+        // 🔹 3. Exact parsing as per your FastAPI code
+        if (matchesResponse && Array.isArray(matchesResponse.data)) {
           setMatches(matchesResponse.data);
           setTotalPages(matchesResponse.total_pages || 1);
-        } else if (Array.isArray(matchesResponse)) {
-          // If backend directly sends an array [...]
-          setMatches(matchesResponse);
-          setTotalPages(1);
         } else {
           setMatches([]);
         }
 
+        // Handle other states
         setBlockedUsers(Array.isArray(blockedData) ? blockedData.map(u => u.user_id) : []);
         setContacts(Array.isArray(contactsData) ? contactsData : []);
         setOutgoingRequests(Array.isArray(outgoingData) ? outgoingData : []);
 
       } catch (err) {
-        console.log(err);
+        console.error("🚨 NETWORK OR FETCH ERROR:", err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [token, currentPage]); 
+  }, [token, currentPage, navigate]); // Added navigate to dependency array
 
   // 🔹 SEND REQUEST
   const sendRequest = async (receiver_id) => {
