@@ -22,8 +22,8 @@ WEIGHTS = np.array([
 # ---------------------------
 # Order: [sleep, study, clean, cgpa, noise]
 GLOBAL_MIN = [0, 0, 0, 0.0, 0]       # Sabki lowest possible values
-# ✨ NAYA: study_time ki max limit 4 se badha kar 5 kar di hai "exam_only" ke liye
-GLOBAL_MAX = [2, 5, 2, 10.0, 2]      # Sabki highest possible values
+# ✨ NAYA: study_time ki max limit ab 6 kar di hai "flexible" ke liye
+GLOBAL_MAX = [2, 6, 2, 10.0, 2]      # Sabki highest possible values
 
 ordinal_scaler = MinMaxScaler()
 ordinal_scaler.fit([GLOBAL_MIN, GLOBAL_MAX])
@@ -35,10 +35,10 @@ ordinal_scaler.fit([GLOBAL_MIN, GLOBAL_MAX])
 def preference_to_vector(pref):
 
     # -------- ORDINAL FEATURES --------
-    # ✨ NAYA: "exam_only": 5 add kar diya dictionary mein
+    # ✨ NAYA: "flexible": 6 add kar diya dictionary mein
     ordinal = [
         {"early": 0, "normal": 1, "late": 2}.get(pref.sleeping_time, 1),
-        {"morning": 0, "afternoon": 1, "evening": 2, "night": 3, "late night": 4, "exam_only": 5}.get(pref.study_time, 2),
+        {"morning": 0, "afternoon": 1, "evening": 2, "night": 3, "late night": 4, "exam_only": 5, "flexible": 6}.get(pref.study_time, 2),
         {"low": 0, "medium": 1, "high": 2}.get(pref.cleanliness_level, 1),
         float(pref.cgpa),
         {"low": 0, "medium": 1, "high": 2}.get(pref.noise_tolerance, 1),
@@ -149,8 +149,11 @@ def match(db, user_id: int, k:int =10):
         if user.preference.sleeping_time == other.preference.sleeping_time:
             reasons.append("Similar sleeping time")
 
+        # ✨ NAYA: Smart Study Time Logic
         if user.preference.study_time == other.preference.study_time:
             reasons.append("Similar study time")
+        elif "flexible" in [user.preference.study_time, other.preference.study_time]:
+            reasons.append("Compatible study time (Flexible)")
 
         if user.preference.cleanliness_level == other.preference.cleanliness_level:
             reasons.append("Similar cleanliness level")

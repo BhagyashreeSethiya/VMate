@@ -1,75 +1,101 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-// ✨ Imported Lock icon cleanly
-import { Lock } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Lock, ArrowLeft } from "lucide-react"; // ✨ Added ArrowLeft for premium back button
 
 function ForgotPassword() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // ✨ Prevents page reload
+    e.preventDefault();
     setMsg("");
 
-    if (!email.trim()) {
-      setMsg("Please enter your email address first.");
+    const targetEmail = email.trim().toLowerCase();
+
+    // 🔒 1. Mandatory Check
+    if (!targetEmail) {
+      setMsg("Failed: Please enter your email address first.");
+      return;
+    }
+
+    // 🎓 2. Domain Validity Check (@vitbhopal.ac.in)
+    if (!targetEmail.endsWith("@vitbhopal.ac.in")) {
+      setMsg("Failed: Access Denied. Only @vitbhopal.ac.in emails are allowed.");
       return;
     }
 
     setLoading(true);
 
-    // ✨ SMART HACK: Kept your professional maintenance text intact
-    setTimeout(() => {
-      setMsg("Password reset via email is currently unavailable. Please contact the system administrator or Developer (Bhagyashree) directly to reset your account credentials.");
-      setLoading(false);
-    }, 800);
-
-    /* try {
+    // 🌐 3. Real Backend API Hit (Database Verification)
+    try {
       const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/forgot-password?email=${email}`,
+        `${import.meta.env.VITE_API_URL}/auth/forgot-password?email=${targetEmail}`,
         { method: "POST" }
       );
+      
       const data = await res.json();
-      setMsg(data.message || data.detail || "Reset link sent!");
+      
+      if (res.ok) {
+        setMsg("Success: Reset link sent to your college email successfully!");
+        setEmail(""); // Clear input on success
+      } else {
+        // Agar email database me nahi hoga, toh backend ka detail error handle hoga
+        setMsg(`Failed: ${data.detail || "This email is not registered in our database."}`);
+      }
     } catch (err) {
-      setMsg("Something went wrong");
+      console.log(err);
+      setMsg("Failed: Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
-    */
   };
 
-  // ✨ Helper to dynamically check if the message is an error/warning or success notice
-  const isErrorOrWarning = msg.toLowerCase().includes("unavailable") || msg.toLowerCase().includes("first") || msg.toLowerCase().includes("wrong");
+  const isSuccess = msg.toLowerCase().includes("success");
 
   return (
-    <div className="auth-container"> {/* ✨ Swapped with unified auth container */}
-      <div className="auth-card">       {/* ✨ Swapped with unified auth card */}
+    <div className="auth-container">
+      <div className="auth-card" style={{ position: "relative" }}> 
         
-        {/* ✨ Aligned icon to the left to match ChangePassword & Dashboard headers */}
-        <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        {/* ✨ Premium Back Button for layout consistency across all pages */}
+        <button 
+          onClick={() => navigate("/")}
+          type="button"
+          style={{
+            display: "flex", alignItems: "center", gap: "6px",
+            background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
+            color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
+            cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
+            marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+          }}
+        >
+          <ArrowLeft size={16} /> Back to Login
+        </button>
+        
+        <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginTop: "0" }}>
           <Lock color="#8b5cf6" size={28} /> Forgot Password
         </h2>
         <p className="subtitle" style={{ textAlign: "center" }}>Enter your email to receive a reset link</p>
 
+        {/* Dynamic Alert Styling */}
         {msg && (
           <div
             style={{
-              /* ✨ UPGRADED: Sleek translucent styling matches the glassmorphism theme */
-              background: isErrorOrWarning ? "rgba(239, 68, 68, 0.1)" : "rgba(16, 185, 129, 0.1)",
-              color: isErrorOrWarning ? "#ef4444" : "#10b981",
-              border: isErrorOrWarning ? "1px solid rgba(239, 68, 68, 0.2)" : "1px solid rgba(16, 185, 129, 0.2)",
-              padding: "12px",
-              borderRadius: "8px",
-              marginBottom: "20px",
-              textAlign: "center",
-              fontSize: "0.9rem",
-              fontWeight: "500",
-              lineHeight: "1.4"
+              background: isSuccess ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+              color: isSuccess ? "#34d399" : "#f87171",
+              border: isSuccess ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
+              padding: "12px", borderRadius: "8px", marginBottom: "20px",
+              textAlign: "center", fontSize: "0.9rem", fontWeight: "600", lineHeight: "1.4"
             }}
           >
-            {msg}
+            {msg.replace("Failed: ", "").replace("Success: ", "")}
           </div>
         )}
 
@@ -78,24 +104,24 @@ function ForgotPassword() {
             <label>Email Address</label>
             <input
               type="email"
-              placeholder="Enter your registered email"
+              placeholder="username202x@vitbhopal.ac.in"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
               required
             />
           </div>
 
-          {/* ✨ Replaced with unified primary-btn style */}
+          {/* ✨ Restored consistent shimmering 'btn-loading' class & text logic */}
           <button 
             type="submit" 
-            className="primary-btn" 
+            className={`primary-btn ${loading ? "btn-loading" : ""}`} 
             disabled={loading}
           >
             {loading ? "Processing..." : "Send Reset Link"}
           </button>
         </form>
 
-        {/* ✨ Styled footer text and link to match the premium theme */}
         <p className="footer-text" style={{ marginTop: "25px", textAlign: "center", color: "#94a3b8", fontSize: "0.9rem" }}>
           Remembered your password?{" "}
           <Link to="/" style={{ color: "#8b5cf6", fontWeight: "600", textDecoration: "none", marginLeft: "5px" }}>

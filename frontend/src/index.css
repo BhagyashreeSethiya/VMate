@@ -2069,7 +2069,11 @@ button.eye-btn-text {
 
 }
 
-/* ✨ Sliding Glow (Shimmer) Animation ke liye CSS ✨ */
+/* ==========================================================================
+   ✨ Sliding Glow & Skeleton Shimmer Animation CSS ✨
+   ========================================================================== */
+
+/* 1. BUTTON LOADING STATE (Aapka Current Code) */
 .btn-loading {
   position: relative;
   overflow: hidden;
@@ -2077,7 +2081,7 @@ button.eye-btn-text {
   opacity: 0.8;
 }
 
-/* Yeh pseudo-element wo chamakti hui light banayega */
+/* Yeh pseudo-element button ke andar chamakti hui light banayega */
 .btn-loading::after {
   content: '';
   position: absolute;
@@ -2095,6 +2099,35 @@ button.eye-btn-text {
   animation: shimmer 1.2s infinite;
 }
 
+
+/* 2. ✨ NAYA: SKELETON LAYOUT LOADING (For Profile, Preferences & Requests Pages) */
+.skeleton-box {
+  background: rgba(255, 255, 255, 0.05); /* Smooth dark/glassmorphic template block */
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Yeh pseudo-element cards aur inputs ke upar premium subtle wave chalayega */
+.skeleton-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.1) 50%, /* Cards ke liye light intensity thodi soft (0.1) rakhi hai */
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg);
+  animation: shimmer 1.2s infinite; /* Aapka purana keyframe yahan direct reuse ho raha hai */
+}
+
+
+/* 3. GLOBAL ANIMATION TIMELINE (Aapka Current Code) */
 @keyframes shimmer {
   0% {
     left: -150%;

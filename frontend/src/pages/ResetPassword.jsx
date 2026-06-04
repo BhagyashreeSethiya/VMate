@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-// ✨ Imported Lucide icons for structure and eye toggles
-import { Lock, Eye, EyeOff } from "lucide-react";
+import { Lock, Eye, EyeOff, Loader2, ArrowLeft } from "lucide-react"; // ✨ NEW: Loader2 & ArrowLeft added
 
 function ResetPassword() {
   const { token } = useParams();
@@ -10,9 +9,9 @@ function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [msg, setMsg] = useState("");
-  const [loading, setLoading] = useState(false); // ✨ NEW: Loading state
+  const [loading, setLoading] = useState(false); 
 
-  // ✨ Eye icon toggle states
+  // Eye icon toggle states
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -32,16 +31,22 @@ function ResetPassword() {
   }, [token]);
 
   const handleReset = async (e) => {
-    e.preventDefault(); // ✨ Prevents browser reload on form submit
+    e.preventDefault();
     setMsg("");
 
-    if (!password || !confirmPassword) {
-      setMsg("Please fill all fields.");
+    // ✨ Mandatory & Validity Checks
+    if (!password.trim() || !confirmPassword.trim()) {
+      setMsg("Failed: Please fill all fields.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setMsg("Failed: Password must be at least 6 characters long.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setMsg("Passwords do not match.");
+      setMsg("Failed: Passwords do not match.");
       return;
     }
 
@@ -59,48 +64,64 @@ function ResetPassword() {
       const data = await res.json();
 
       if (res.ok) {
-        setMsg("Password reset successful."); // Removed emoji for clean text format
+        setMsg("Success: Password reset successful. Redirecting...");
         setPassword("");
         setConfirmPassword("");
-        setTimeout(() => navigate("/"), 2000);
+        setTimeout(() => navigate("/login"), 2000); // Redirect to login
       } else {
-        setMsg(data.detail || "Failed to reset password.");
+        setMsg(`Failed: ${data.detail || "Failed to reset password."}`);
       }
     } catch {
-      setMsg("Something went wrong.");
+      setMsg("Failed: Something went wrong. Try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const isSuccess = msg.toLowerCase().includes("successful");
+  const isSuccess = msg.toLowerCase().includes("success");
+  const isError = msg.toLowerCase().includes("fail") || msg.toLowerCase().includes("invalid") || msg.toLowerCase().includes("expired");
 
   return (
-    <div className="auth-container"> {/* ✨ Swapped with unified wrapper */}
-      <div className="auth-card">       {/* ✨ Swapped with unified card class */}
+    <div className="auth-container"> 
+      <div className="auth-card" style={{ position: "relative" }}> 
         
-        {/* ✨ Left-aligned header with signature purple lock icon */}
-        <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        {/* ✨ Premium Back Button */}
+        <button 
+          onClick={() => navigate("/login")} // Token se aaya hai, sidha piche login pe jaye toh better
+          style={{
+            display: "flex", alignItems: "center", gap: "6px",
+            background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
+            color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
+            cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
+            marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+          }}
+        >
+          <ArrowLeft size={16} /> Back to Login
+        </button>
+
+        <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginTop: "0" }}>
           <Lock color="#8b5cf6" size={28} /> Reset Password
         </h2>
         <p className="subtitle" style={{ textAlign: "center" }}>Create a secure new password for your account</p>
 
-        {/* ✨ Upgraded alert styling that fits beautifully into dark glass layout */}
+        {/* Upgraded Alert Styling */}
         {msg && (
           <div
             style={{
-              background: isSuccess ? "rgba(16, 185, 129, 0.1)" : "rgba(239, 68, 68, 0.1)",
-              color: isSuccess ? "#10b981" : "#ef4444",
-              border: isSuccess ? "1px solid rgba(16, 185, 129, 0.2)" : "1px solid rgba(239, 68, 68, 0.2)",
-              padding: "12px",
-              borderRadius: "8px",
-              marginBottom: "20px",
-              textAlign: "center",
-              fontWeight: "600",
-              fontSize: "0.9rem"
+              background: isSuccess ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+              color: isSuccess ? "#34d399" : "#f87171",
+              border: isSuccess ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
+              padding: "12px", borderRadius: "8px", marginBottom: "20px",
+              textAlign: "center", fontWeight: "600", fontSize: "0.9rem"
             }}
           >
-            {msg}
+            {msg.replace("Failed: ", "").replace("Success: ", "")}
           </div>
         )}
 
@@ -111,10 +132,10 @@ function ResetPassword() {
             <div className="password-input-wrapper" style={{ position: "relative" }}>
               <input
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter new password"
+                placeholder="Enter new password (min 6 chars)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                disabled={msg.includes("expired") || msg.includes("Invalid link")}
+                disabled={isError && msg.includes("token")} // Token error pe disable
               />
               <button
                 type="button" 
@@ -136,7 +157,7 @@ function ResetPassword() {
                 placeholder="Confirm password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                disabled={msg.includes("expired") || msg.includes("Invalid link")}
+                disabled={isError && msg.includes("token")} 
               />
               <button
                 type="button" 
@@ -149,13 +170,20 @@ function ResetPassword() {
             </div>
           </div>
 
-          {/* Primary Submit Button with clean loading triggers */}
+          {/* Primary Submit Button with Animation */}
           <button
             type="submit"
-            className="primary-btn"
-            disabled={loading || !password || password !== confirmPassword || msg.includes("expired") || msg.includes("Invalid link")}
+            className={`primary-btn ${loading ? "loading" : ""}`}
+            disabled={loading || (isError && msg.includes("token"))}
+            style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "10px" }}
           >
-            {loading ? "Resetting..." : "Reset Password"}
+            {loading ? (
+              <>
+                <Loader2 className="animate-spin" size={18} /> Resetting...
+              </>
+            ) : (
+              "Reset Password"
+            )}
           </button>
         </form>
       </div>

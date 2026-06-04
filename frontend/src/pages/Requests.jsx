@@ -15,35 +15,44 @@ function Requests() {
   const [outgoingPage, setOutgoingPage] = useState(1);
   const [outgoingTotalPages, setOutgoingTotalPages] = useState(1);
 
-  // ✨ Processing state to lock spam/double clicks on accept/reject
-  const [processingId, setProcessingId] = useState(null);
+  // ✨ UI States
+  const [isFetching, setIsFetching] = useState(true); // Skeleton Loader State
+  const [processingId, setProcessingId] = useState(null); // Button Lock State
 
   const requestsPerPage = 5; 
   const token = localStorage.getItem("token");
 
-  // Fetch Incoming requests on page change
+  // 🔹 INITIAL LOAD: Fetch both concurrently for smooth skeleton transition
   useEffect(() => {
-    if (!token) return;
-    fetchIncoming();
-  }, [token, incomingPage]);
+    if (!token) {
+      setIsFetching(false);
+      return;
+    }
+    const loadInitialData = async () => {
+      await Promise.all([fetchIncoming(1), fetchOutgoing(1)]);
+      setIsFetching(false); // ✨ Skeleton hatao
+    };
+    loadInitialData();
+  }, [token]);
 
-  // Fetch Outgoing requests on page change
+  // 🔹 PAGINATION LOADS: Fetch individually without showing full-page skeleton
   useEffect(() => {
-    if (!token) return;
-    fetchOutgoing();
-  }, [token, outgoingPage]);
+    if (!isFetching) fetchIncoming(incomingPage);
+  }, [incomingPage]);
 
-  const fetchIncoming = async () => {
+  useEffect(() => {
+    if (!isFetching) fetchOutgoing(outgoingPage);
+  }, [outgoingPage]);
+
+  const fetchIncoming = async (page = incomingPage) => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/incoming?page=${incomingPage}&limit=${requestsPerPage}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/incoming?page=${page}&limit=${requestsPerPage}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!res.ok) return;
-
       const data = await res.json();
+      
       if (data && data.data) {
         setIncoming(data.data);
         setIncomingTotalPages(data.total_pages);
@@ -55,17 +64,15 @@ function Requests() {
     }
   };
 
-  const fetchOutgoing = async () => {
+  const fetchOutgoing = async (page = outgoingPage) => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/outgoing?page=${outgoingPage}&limit=${requestsPerPage}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/outgoing?page=${page}&limit=${requestsPerPage}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!res.ok) return;
-
       const data = await res.json();
+      
       if (data && data.data) {
         setOutgoing(data.data);
         setOutgoingTotalPages(data.total_pages);
@@ -84,7 +91,6 @@ function Requests() {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.ok) fetchIncoming();
     } catch (err) {
       console.error("Error accepting request:", err);
@@ -100,7 +106,6 @@ function Requests() {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.ok) fetchIncoming();
     } catch (err) {
       console.error("Error rejecting request:", err);
@@ -109,36 +114,74 @@ function Requests() {
     }
   };
 
+
+  // ==========================================================================
+  // ✨ SKELETON UI: Lists ke liye Skeleton Loading Card Design
+  // ==========================================================================
+  if (isFetching) {
+    return (
+      <div className="requests-container">
+        {/* Skeleton Back Button */}
+        <div className="skeleton-box" style={{ height: "35px", width: "160px", borderRadius: "8px", marginBottom: "25px" }}></div>
+
+        {/* Skeleton Headers */}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "35px" }}>
+          <div className="skeleton-box" style={{ height: "32px", width: "220px", marginBottom: "10px", borderRadius: "6px" }} ></div>
+          <div className="skeleton-box" style={{ height: "18px", width: "280px", borderRadius: "4px" }} ></div>
+        </div>
+
+        <div className="requests-grid">
+          
+          {/* Skeleton Incoming Column */}
+          <div>
+            <h3>Incoming</h3>
+            {[1, 2, 3].map(i => (
+              <div key={i} className="request-card" style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
+                <div className="skeleton-box" style={{ height: "20px", width: "60%", borderRadius: "4px" }}></div>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <div className="skeleton-box" style={{ height: "34px", width: "85px", borderRadius: "6px" }}></div>
+                  <div className="skeleton-box" style={{ height: "34px", width: "85px", borderRadius: "6px" }}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Skeleton Outgoing Column */}
+          <div>
+            <h3>Sent</h3>
+            {[1, 2, 3].map(i => (
+              <div key={i} className="request-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div className="skeleton-box" style={{ height: "20px", width: "50%", borderRadius: "4px" }}></div>
+                <div className="skeleton-box" style={{ height: "26px", width: "70px", borderRadius: "12px" }}></div>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================================================
+  // ✨ ORIGINAL UI: Data load hone ke baad actual cards dikhenge
+  // ==========================================================================
   return (
     <div className="requests-container">
       
-      {/* ✨ UPGRADED: Sleek Back to Dashboard Navigation Button */}
+      {/* Sleek Back to Dashboard Navigation Button */}
       <button 
         onClick={() => navigate("/dashboard")}
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          background: "rgba(255, 255, 255, 0.05)",
-          border: "1px solid rgba(255, 255, 255, 0.1)",
-          color: "#94a3b8",
-          padding: "8px 14px",
-          borderRadius: "8px",
-          cursor: "pointer",
-          fontSize: "0.85rem",
-          fontWeight: "500",
-          marginBottom: "25px",
-          transition: "all 0.2s ease",
+          display: "flex", alignItems: "center", gap: "6px",
+          background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
+          color: "#94a3b8", padding: "8px 14px", borderRadius: "8px", cursor: "pointer",
+          fontSize: "0.85rem", fontWeight: "500", marginBottom: "25px", transition: "all 0.2s ease",
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.color = "#8b5cf6";
-          e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)";
-          e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+          e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.color = "#94a3b8";
-          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
-          e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+          e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
         }}
       >
         <ArrowLeft size={16} /> Back to Dashboard

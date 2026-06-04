@@ -1,18 +1,31 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom"; // ✨ NEW: Imported useNavigate for back navigation
-import { Key, ArrowLeft } from "lucide-react"; // ✨ NEW: Imported ArrowLeft icon
+import { useNavigate } from "react-router-dom";
+import { Key, ArrowLeft, Loader2 } from "lucide-react"; 
 
 function AdminResetPassword() {
-  const navigate = useNavigate(); // ✨ NEW: Navigation hook initialized
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [resetLink, setResetLink] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const token = localStorage.getItem("token");
 
   const generateResetLink = async () => {
     setMessage("");
     setResetLink("");
+
+    // 🔒 Mandatory Fields & Validity Checks
+    if (!email.trim()) {
+      setMessage("Failed: Email field cannot be empty!");
+      return;
+    }
+    if (!email.includes("@") || !email.includes(".")) {
+      setMessage("Failed: Please enter a valid email address!");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const res = await fetch(
@@ -23,9 +36,7 @@ function AdminResetPassword() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            email: email,
-          }),
+          body: JSON.stringify({ email: email.trim() }),
         }
       );
 
@@ -34,12 +45,15 @@ function AdminResetPassword() {
       if (res.ok) {
         setResetLink(data.reset_link);
         setMessage("Reset link generated successfully!");
+        setEmail(""); 
       } else {
         setMessage(data.detail || "Failed to generate reset link");
       }
     } catch (err) {
       console.log(err);
-      setMessage("Something went wrong");
+      setMessage("Failed: Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -47,34 +61,21 @@ function AdminResetPassword() {
     <div className="auth-container login-container">
       <div className="auth-card login-card" style={{ position: "relative" }}>
         
-        {/* ✨ NEW: Premium Back Button with Hover Effects */}
+        {/* Premium Back Button */}
         <button 
           onClick={() => navigate(-1)}
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            background: "rgba(255, 255, 255, 0.05)",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            color: "#94a3b8",
-            padding: "8px 14px",
-            borderRadius: "8px",
-            cursor: "pointer",
-            fontSize: "0.85rem",
-            fontWeight: "500",
-            marginBottom: "25px",
-            transition: "all 0.2s ease",
-            width: "fit-content"
+            display: "flex", alignItems: "center", gap: "6px",
+            background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
+            color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
+            cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
+            marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#8b5cf6";
-            e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)";
-            e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+            e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.color = "#94a3b8";
-            e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
-            e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+            e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
           }}
         >
           <ArrowLeft size={16} /> Back
@@ -88,18 +89,15 @@ function AdminResetPassword() {
           Generate password reset link for users
         </p>
 
+        {/* Message Box */}
         {message && (
           <div
             style={{
               background: message.toLowerCase().includes("fail") || message.toLowerCase().includes("wrong") ? "rgba(239, 68, 68, 0.15)" : "rgba(16, 185, 129, 0.15)",
               color: message.toLowerCase().includes("fail") || message.toLowerCase().includes("wrong") ? "#f87171" : "#34d399",
               border: message.toLowerCase().includes("fail") || message.toLowerCase().includes("wrong") ? "1px solid rgba(239, 68, 68, 0.3)" : "1px solid rgba(16, 185, 129, 0.3)",
-              padding: "12px",
-              borderRadius: "8px",
-              marginBottom: "15px",
-              fontWeight: "600",
-              textAlign: "center",
-              fontSize: "0.9rem"
+              padding: "12px", borderRadius: "8px", marginBottom: "15px",
+              fontWeight: "600", textAlign: "center", fontSize: "0.9rem"
             }}
           >
             {message}
@@ -113,43 +111,40 @@ function AdminResetPassword() {
             placeholder="Enter student email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
           />
         </div>
 
+        {/* 🌟 Shimmer aur standard class applied cleanly */}
         <button
-          className="primary-btn"
+          className={`primary-btn ${loading ? "loading" : ""}`}
           onClick={generateResetLink}
+          disabled={loading}
+          style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px" }}
         >
-          Generate Reset Link
+          {loading ? (
+            <>
+              <Loader2 className="animate-spin" size={18} /> Generating...
+            </>
+          ) : (
+            "Generate Reset Link"
+          )}
         </button>
 
         {/* Reset Link Box */}
         {resetLink && (
           <div
             style={{
-              marginTop: "20px",
-              padding: "15px",
-              background: "rgba(15, 23, 42, 0.5)", 
-              color: "#f8fafc", 
-              borderRadius: "10px",
-              wordBreak: "break-word",
+              marginTop: "20px", padding: "15px", background: "rgba(15, 23, 42, 0.5)", 
+              color: "#f8fafc", borderRadius: "10px", wordBreak: "break-word",
               border: "1px solid rgba(255, 255, 255, 0.08)"
             }}
           >
-            <p
-              style={{
-                fontWeight: "600",
-                marginBottom: "10px",
-                color: "#cbd5e1", 
-              }}
-            >
+            <p style={{ fontWeight: "600", marginBottom: "10px", color: "#cbd5e1" }}>
               Reset Link:
             </p>
-
             <a
-              href={resetLink}
-              target="_blank"
-              rel="noreferrer"
+              href={resetLink} target="_blank" rel="noreferrer"
               style={{ color: "#8b5cf6", textDecoration: "underline", fontWeight: "500" }}
             >
               {resetLink}

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-// ✨ Imported matching Lucide icons based on your emojis
-import { Settings, Bed, Home, Brain } from "lucide-react";
+import { useNavigate } from "react-router-dom"; 
+import { Settings, Bed, Home, Brain, ArrowLeft } from "lucide-react"; 
 
 function Preferences() {
+  const navigate = useNavigate(); 
   const [form, setForm] = useState({
     sleeping_time: "",
     study_time: "",
@@ -18,7 +19,10 @@ function Preferences() {
   const [hostel, setHostel] = useState("");
   const [block, setBlock] = useState("");
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false); // ✨ NEW: Loading state
+  
+  // ✨ Initial page load states for skeleton UI
+  const [isFetching, setIsFetching] = useState(true); 
+  const [loading, setLoading] = useState(false); 
 
   const token = localStorage.getItem("token");
 
@@ -43,30 +47,40 @@ function Preferences() {
     setForm(updatedForm);
   };
 
-  // 🔹 Fetch preferences + user info
+  // 🔹 Fetch preferences + user info concurrently
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      setIsFetching(false);
+      return;
+    }
 
-    fetch(`${import.meta.env.VITE_API_URL}/preferences/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data) setForm(data);
-      })
-      .catch((err) => console.error("Error fetching preferences:", err));
+    const fetchInitialData = async () => {
+      try {
+        // Parallel execution for optimized performance 🚀
+        const prefPromise = fetch(`${import.meta.env.VITE_API_URL}/preferences/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }).then((res) => (res.ok ? res.json() : null));
 
-    fetch(`${import.meta.env.VITE_API_URL}/users/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data) {
-          setHostel(data.hostel);
-          setBlock(data.block);
+        const userPromise = fetch(`${import.meta.env.VITE_API_URL}/users/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }).then((res) => (res.ok ? res.json() : null));
+
+        const [prefData, userData] = await Promise.all([prefPromise, userPromise]);
+
+        if (prefData) setForm(prefData);
+        if (userData) {
+          setHostel(userData.hostel);
+          setBlock(userData.block);
         }
-      })
-      .catch((err) => console.error("Error fetching user info:", err));
+      } catch (err) {
+        console.error("Error fetching preferences setup data:", err);
+      } finally {
+        // ✨ Dono data aa chuke hain, ab skeleton ko hatado
+        setIsFetching(false);
+      }
+    };
+
+    fetchInitialData();
   }, [token]);
 
   // 🔹 Bed type rules
@@ -130,7 +144,6 @@ function Preferences() {
     }
   }, [hostel, block, form.bed_type]);
 
-  // ✨ UPGRADED: Semantic submission with error handling
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -147,32 +160,98 @@ function Preferences() {
       });
 
       if (res.ok) {
-        setMessage("Saved. We'll use this to find better matches.");
+        setMessage("Success: Saved. We'll use this to find better matches.");
       } else {
         const data = await res.json();
-        setMessage(data.detail || "Failed to save preferences.");
+        setMessage(`Failed: ${data.detail || "Failed to save preferences."}`);
       }
     } catch (err) {
       console.error(err);
-      setMessage("Network error. Please try again later.");
+      setMessage("Failed: Network error. Please try again later.");
     } finally {
       setLoading(false);
     }
   };
 
-  const isSuccess = message.toLowerCase().includes("saved");
+  const isSuccess = message.toLowerCase().includes("success");
 
+  // ==========================================================================
+  // ✨ SKELETON UI: Initial Data load hote waqt yeh dikhega
+  // ==========================================================================
+  if (isFetching) {
+    return (
+      <div className="pref-container">
+        <div className="pref-card" style={{ position: "relative" }}>
+          
+          {/* Skeleton Back Trigger */}
+          <div className="skeleton-box" style={{ height: "35px", width: "160px", borderRadius: "8px", marginBottom: "25px" }}></div>
+
+          {/* Skeleton Title Section */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "35px" }}>
+            <div className="skeleton-box" style={{ height: "32px", width: "240px", marginBottom: "10px", borderRadius: "6px" }} ></div>
+            <div className="skeleton-box" style={{ height: "18px", width: "340px", borderRadius: "4px" }} ></div>
+          </div>
+
+          {/* Skeleton Sections Loop */}
+          {[1, 2, 3].map((sectionIndex) => (
+            <div key={sectionIndex} className="pref-section" style={{ marginBottom: "25px" }}>
+              {/* Section Header */}
+              <div className="skeleton-box" style={{ height: "24px", width: "130px", marginBottom: "15px", borderRadius: "4px" }}></div>
+              
+              {/* Input Layout Elements Grid */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "20px" }}>
+                {[1, 2, 3].map((inputIndex) => (
+                  <div key={inputIndex} className="input-group">
+                    <div className="skeleton-box" style={{ height: "15px", width: "90px", marginBottom: "8px", borderRadius: "4px" }}></div>
+                    <div className="skeleton-box" style={{ height: "42px", width: "100%", borderRadius: "8px" }}></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {/* Bottom Save Action Button */}
+          <div className="skeleton-box" style={{ height: "46px", width: "100%", borderRadius: "8px", marginTop: "15px" }}></div>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================================================
+  // ✨ ORIGINAL UI: Jab data ready ho jaye tab poora form dikhao
+  // ==========================================================================
   return (
     <div className="pref-container">
-      <div className="pref-card">
-        <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+      <div className="pref-card" style={{ position: "relative" }}>
+        
+        {/* ✨ Premium Back Button Placement */}
+        <button 
+          onClick={() => navigate("/dashboard")}
+          type="button"
+          style={{
+            display: "flex", alignItems: "center", gap: "6px",
+            background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
+            color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
+            cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
+            marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+          }}
+        >
+          <ArrowLeft size={16} /> Back to Dashboard
+        </button>
+
+        <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginTop: "0" }}>
           <Settings color="#8b5cf6" size={28} /> Your Preferences
         </h2>
-        <p className="subtitle">
+        <p className="subtitle" style={{ textAlign: "center" }}>
           Tell us how you live so we can match you better
         </p>
 
-        {/* ✨ NAYA: Semantic Form wrapper */}
         <form onSubmit={handleSubmit}>
           
           {/* Lifestyle Section */}
@@ -200,6 +279,7 @@ function Preferences() {
                 <option value="evening">Evening (5 PM – 9 PM)</option>
                 <option value="night">Night (9 PM – 1 AM)</option>
                 <option value="late night">Late Night (1 AM – 3 AM)</option>
+                <option value="flexible">Flexible Hours</option> 
                 <option value="exam_only">Exam time only</option>
               </select>
             </div>
@@ -318,28 +398,25 @@ function Preferences() {
             </div>
           </div>
 
-          {/* Dynamic Message Box */}
+          {/* Upgraded Alert Box */}
           {message && (
             <div
               style={{
-                background: isSuccess ? "rgba(16, 185, 129, 0.1)" : "rgba(239, 68, 68, 0.1)",
-                color: isSuccess ? "#10b981" : "#ef4444",
-                border: isSuccess ? "1px solid rgba(16, 185, 129, 0.2)" : "1px solid rgba(239, 68, 68, 0.2)",
-                padding: "12px",
-                borderRadius: "8px",
-                marginBottom: "20px",
-                textAlign: "center",
-                fontWeight: "600",
-                fontSize: "0.95rem"
+                background: isSuccess ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+                color: isSuccess ? "#34d399" : "#f87171",
+                border: isSuccess ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
+                padding: "12px", borderRadius: "8px", marginBottom: "20px",
+                textAlign: "center", fontWeight: "600", fontSize: "0.95rem"
               }}
             >
-              {message}
+              {message.replace("Failed: ", "").replace("Success: ", "")}
             </div>
           )}
 
+          {/* ✨ Button contains existing .btn-loading rules */}
           <button 
             type="submit" 
-            className="primary-btn" 
+            className={`primary-btn ${loading ? "btn-loading" : ""}`} 
             disabled={loading}
             style={{ width: "100%" }}
           >

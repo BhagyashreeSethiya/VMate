@@ -1,15 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom"; // ✨ Imported useNavigate for Back button
-// ✨ Imported ArrowLeft alongside other icons
-import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react"; 
 
 function ChangePassword() {
-  const navigate = useNavigate(); // ✨ Initialized router navigation
+  const navigate = useNavigate();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false); // ✨ NEW: Loading state to prevent multi-clicks
+  const [loading, setLoading] = useState(false);
 
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
@@ -18,20 +17,26 @@ function ChangePassword() {
   const token = localStorage.getItem("token");
 
   const handleChangePassword = async (e) => {
-    e.preventDefault(); // ✨ Prevents page reload on form submit
+    e.preventDefault();
     setMessage("");
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setMessage("Please fill all fields");
+    // 🔒 Validation Checks
+    if (!currentPassword.trim() || !newPassword.trim() || !confirmPassword.trim()) {
+      setMessage("Failed: Please fill all fields.");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setMessage("Failed: New password must be at least 6 characters long.");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setMessage("Passwords do not match");
+      setMessage("Failed: New passwords do not match.");
       return;
     }
 
-    setLoading(true); // ✨ Animation & Disable triggers here
+    setLoading(true);
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/change-password`, {
         method: "PATCH",
@@ -48,7 +53,7 @@ function ChangePassword() {
       const data = await res.json();
 
       if (res.ok) {
-        setMessage("Password changed successfully.");
+        setMessage("Success: Password changed successfully.");
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
@@ -56,42 +61,68 @@ function ChangePassword() {
         setShowNew(false);
         setShowConfirm(false);
       } else {
-        setMessage(data.detail || "Failed to change password");
+        // ✨ Smarter Error Handling
+        if (res.status === 400 || res.status === 401 || data.detail?.toLowerCase().includes("incorrect")) {
+            setMessage("Failed: Current password entered is wrong.");
+        } else {
+            setMessage(`Failed: ${data.detail || "Failed to change password."}`);
+        }
       }
     } catch (err) {
       console.log(err);
-      setMessage("Something went wrong");
+      setMessage("Failed: Something went wrong. Please try again.");
     } finally {
-      setLoading(false); // ✨ Reset loading always
+      setLoading(false);
     }
   };
 
+  const isSuccess = message.toLowerCase().includes("success");
+
   return (
     <div className="auth-container">
-      <div className="auth-card">
-        <h2 style={{ display: "flex", alignItems: "center", gap: "10px", justifyContent: "center" }}>
+      <div className="auth-card" style={{ position: "relative" }}>
+        
+        {/* ✨ Premium Back Button Placement */}
+        <button 
+          onClick={() => navigate("/dashboard")}
+          type="button"
+          style={{
+            display: "flex", alignItems: "center", gap: "6px",
+            background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
+            color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
+            cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
+            marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+          }}
+        >
+          <ArrowLeft size={16} /> Back to Dashboard
+        </button>
+
+        <h2 style={{ display: "flex", alignItems: "center", gap: "10px", justifyContent: "center", marginTop: "0" }}>
           <Lock color="#8b5cf6" size={28} /> Change Password
         </h2>
-        <p className="subtitle">Update your account password</p>
+        <p className="subtitle" style={{ textAlign: "center" }}>Update your account password</p>
 
+        {/* Upgraded Alert Box */}
         {message && (
           <div
             style={{
-              background: message.toLowerCase().includes("successfully") ? "rgba(16, 185, 129, 0.1)" : "rgba(239, 68, 68, 0.1)",
-              color: message.toLowerCase().includes("successfully") ? "#10b981" : "#ef4444",
-              padding: "12px",
-              borderRadius: "8px",
-              marginBottom: "15px",
-              textAlign: "center",
-              fontWeight: "600",
-              border: message.toLowerCase().includes("successfully") ? "1px solid rgba(16, 185, 129, 0.2)" : "1px solid rgba(239, 68, 68, 0.2)",
+              background: isSuccess ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+              color: isSuccess ? "#34d399" : "#f87171",
+              padding: "12px", borderRadius: "8px", marginBottom: "20px",
+              textAlign: "center", fontWeight: "600", fontSize: "0.9rem",
+              border: isSuccess ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
             }}
           >
-            {message}
+             {message.replace("Failed: ", "").replace("Success: ", "")}
           </div>
         )}
 
-        {/* ✨ Wrapped inside a semantic <form> */}
         <form onSubmit={handleChangePassword}>
           <div className="input-group">
             <label>Current Password</label>
@@ -101,6 +132,7 @@ function ChangePassword() {
                 placeholder="Enter current password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
+                disabled={loading}
               />
               <button
                 type="button" 
@@ -118,9 +150,10 @@ function ChangePassword() {
             <div className="password-input-wrapper" style={{ position: "relative" }}>
               <input
                 type={showNew ? "text" : "password"}
-                placeholder="Enter new password"
+                placeholder="Enter new password (min 6 chars)"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
+                disabled={loading}
               />
               <button 
                 type="button" 
@@ -141,6 +174,7 @@ function ChangePassword() {
                 placeholder="Confirm new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={loading}
               />
               <button 
                 type="button" 
@@ -153,26 +187,16 @@ function ChangePassword() {
             </div>
           </div>
 
-          {/* ✨ Added dynamic loading state spinner/text & disable functionality */}
+          {/* ✨ Restored your original button style perfectly */}
           <button 
             type="submit" 
             className={`primary-btn ${loading ? "btn-loading" : ""}`}
             disabled={loading}
+            style={{ marginTop: "10px" }}
           >
             {loading ? "Updating..." : "Change Password"}
           </button>
         </form>
-
-        {/* ✨ Consistent Back Button placed cleanly at the card's base */}
-        <div style={{ marginTop: "25px", display: "flex", justifyContent: "center" }}>
-          <button 
-            className="back-btn" 
-            onClick={() => navigate("/dashboard")}
-            type="button"
-          >
-            <ArrowLeft size={20} /> Back
-          </button>
-        </div>
       </div>
     </div>
   );

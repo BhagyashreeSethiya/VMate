@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom"; // ✨ Added useNavigate for redirecting post-success if needed
-// ✨ Imported Lucide icons for premium visual hierarchy
+import { Link, useNavigate } from "react-router-dom"; 
 import { Sparkles, User, Home, Eye, EyeOff } from "lucide-react";
 
 function Register() {
@@ -26,36 +25,62 @@ function Register() {
   };
 
   const handleRegister = async (e) => {
-    e.preventDefault(); // ✨ Prevents page reload on form submit
+    e.preventDefault(); 
     setLoading(true);
     setMessage("");
 
-    if (!form.email.trim().endsWith("@vitbhopal.ac.in")) {
-      setMessage("Only VIT Bhopal email addresses are allowed");
+    // Destructure for easy validation
+    const { name, email, password, hostel, block, gender } = form;
+
+    // 🔒 1. Mandatory Fields Guard
+    if (!name.trim() || !email.trim() || !password.trim() || !block.trim()) {
+      setMessage("Failed: All fields are mandatory. Please fill them out.");
       setLoading(false);
       return;
     }
 
+    // 🎓 2. Domain Validation Lock
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.endsWith("@vitbhopal.ac.in")) {
+      setMessage("Failed: Only official @vitbhopal.ac.in email addresses are allowed.");
+      setLoading(false);
+      return;
+    }
+
+    // 🔑 3. Password Strength/Validity
+    if (password.trim().length < 6) {
+      setMessage("Failed: Password must be at least 6 characters long.");
+      setLoading(false);
+      return;
+    }
+
+    // 🏢 4. Block formatting (e.g., changing ' b1 ' to 'B1')
+    const cleanBlock = block.trim().toUpperCase();
+
     try {
-      // ✨ Fetches securely using environment variables
       const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          name: name.trim(),
+          email: cleanEmail,
+          block: cleanBlock
+        }),
       });
 
       const data = await res.json();
 
       if (res.ok) {
-        setMessage(data.message || "Registered successfully! Check your email to verify your account.");
+        setMessage(data.message || "Success: Registered successfully! Check your email to verify.");
         // Form clear after registration
         setForm({ name: "", email: "", password: "", hostel: "Boys", block: "", gender: "Male" });
       } else {
-        setMessage(data.detail || "Registration failed");
+        setMessage(`Failed: ${data.detail || "Registration failed. Try again."}`);
       }
     } catch (err) {
       console.error(err);
-      setMessage("Something went wrong");
+      setMessage("Failed: Something went wrong. Check your network connection.");
     } finally {
       setLoading(false);
     }
@@ -65,22 +90,19 @@ function Register() {
 
   return (
     <div className="auth-container">
-      {/* 🔹 register-card class injected cleanly for auto width-handling */}
       <div className="auth-card register-card">
         
-        {/* ✨ Centered header title aligned matching the auth module */}
         <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Create Account <Sparkles color="#8b5cf6" size={28} />
         </h2>
         <p className="subtitle" style={{ textAlign: "center" }}>Join and find your ideal roommate</p>
 
-        {/* ✨ UPGRADED: Unified Glass Box styling across screens */}
         {message && (
           <div
             style={{
-              background: isSuccess ? "rgba(16, 185, 129, 0.1)" : "rgba(239, 68, 68, 0.1)",
-              color: isSuccess ? "#10b981" : "#ef4444",
-              border: isSuccess ? "1px solid rgba(16, 185, 129, 0.2)" : "1px solid rgba(239, 68, 68, 0.2)",
+              background: isSuccess ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+              color: isSuccess ? "#34d399" : "#f87171",
+              border: isSuccess ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
               padding: "12px",
               borderRadius: "8px",
               marginBottom: "20px",
@@ -90,11 +112,10 @@ function Register() {
               lineHeight: "1.4"
             }}
           >
-            {message}
+            {message.replace("Failed: ", "").replace("Success: ", "")}
           </div>
         )}
 
-        {/* ✨ Form wrapper handles keyboard-based form submissions seamlessly */}
         <form onSubmit={handleRegister}>
           <div className="form-row">
             
@@ -111,7 +132,7 @@ function Register() {
                   placeholder="Enter your full name" 
                   value={form.name} 
                   onChange={handleChange} 
-                  required 
+                  disabled={loading}
                 />
               </div>
 
@@ -120,10 +141,10 @@ function Register() {
                 <input 
                   name="email" 
                   type="email" 
-                  placeholder="Enter college email id" 
+                  placeholder="username202x@vitbhopal.ac.in" 
                   value={form.email} 
                   onChange={handleChange} 
-                  required 
+                  disabled={loading}
                 />
               </div>
 
@@ -133,16 +154,16 @@ function Register() {
                   <input
                     name="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Create a password"
+                    placeholder="Create a strong password"
                     value={form.password}
                     onChange={handleChange}
-                    required
+                    disabled={loading}
                   />
-                  {/* ✨ Floating Eye toggle aligned absolutely to balance standard text values */}
                   <button
                     type="button"
                     className="eye-btn"
                     onClick={() => setShowPassword(!showPassword)}
+                    disabled={loading}
                     style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
                   >
                     {showPassword ? <EyeOff size={18} color="#a39bb8" /> : <Eye size={18} color="#a39bb8" />}
@@ -159,7 +180,7 @@ function Register() {
 
               <div className="input-group">
                 <label>Gender</label>
-                <select name="gender" value={form.gender} onChange={handleChange} className="form-select">
+                <select name="gender" value={form.gender} onChange={handleChange} className="form-select" disabled={loading}>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
@@ -168,7 +189,7 @@ function Register() {
 
               <div className="input-group">
                 <label>Hostel Type</label>
-                <select name="hostel" value={form.hostel} onChange={handleChange} className="form-select">
+                <select name="hostel" value={form.hostel} onChange={handleChange} className="form-select" disabled={loading}>
                   <option value="Boys">Boys Hostel</option>
                   <option value="Girls">Girls Hostel</option>
                 </select>
@@ -178,26 +199,27 @@ function Register() {
                 <label>Block</label>
                 <input 
                   name="block" 
-                  placeholder="e.g., B1, B2" 
+                  placeholder="e.g., B1, B2, G1" 
                   value={form.block} 
                   onChange={handleChange} 
-                  required 
+                  disabled={loading}
                 />
               </div>
             </div>
 
           </div>
 
-          <button 
-            type="submit" 
-            className="primary-btn" 
-            disabled={loading}
-          >
-            {loading ? "Creating account..." : "Register"}
-          </button>
+          {/* ✨ Shimmer Loading Button */}
+          
+<button 
+  type="submit" 
+  className={`primary-btn ${loading ? "btn-loading" : ""}`} 
+  disabled={loading}
+>
+  {loading ? "Creating account..." : "Register"}
+</button>
         </form>
 
-        {/* ✨ Styled footer matching look and feel of Login/Forgot pages */}
         <p className="footer-text" style={{ marginTop: "25px", textAlign: "center", color: "#94a3b8", fontSize: "0.9rem" }}>
           Already have an account?{" "}
           <Link to="/" style={{ color: "#8b5cf6", fontWeight: "600", textDecoration: "none", marginLeft: "5px" }}>
