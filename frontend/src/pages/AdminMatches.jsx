@@ -18,12 +18,14 @@ function AdminMatches() {
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Matches ki pagination ke liye
   const [matchPage, setMatchPage] = useState(1);
   const [matchTotalPages, setMatchTotalPages] = useState(1);
 
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
+
+  // ✨ Safe Base URL (removes extra slashes at the end)
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
 
   useEffect(() => {
     fetchUsers();
@@ -31,7 +33,7 @@ function AdminMatches() {
 
   const fetchUsers = async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/users/admin`, {
+      const res = await fetch(`${baseUrl}/users/admin`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -54,7 +56,6 @@ function AdminMatches() {
     }
   };
 
-  // 🔍 Search logic
   const handleSearch = (e) => {
     const value = e.target.value.toLowerCase();
     setQuery(value);
@@ -64,27 +65,23 @@ function AdminMatches() {
         u.name?.toLowerCase().includes(value) ||
         u.email?.toLowerCase().includes(value)
     );
-
     setFiltered(result);
   };
 
-  // 🎯 Fetch matches for selected user
   const fetchMatches = async (user, page = 1) => {
     setSelectedUser(user);
     setLoading(true);
 
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/matches/${user.id}?page=${page}&limit=6`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await fetch(`${baseUrl}/matches/${user.id}?page=${page}&limit=6`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       if (res.ok) {
         const data = await res.json();
+        // ✨ Extra safety: Checking if data is structured correctly based on backend
         if (data && Array.isArray(data.data)) {
           setMatches(data.data);
           setMatchTotalPages(data.total_pages || 1);
@@ -94,11 +91,12 @@ function AdminMatches() {
           setMatchTotalPages(1);
         }
       } else {
+        console.error(`Failed to fetch matches. Status: ${res.status}`);
         setMatches([]);
         setMatchTotalPages(1);
       }
     } catch (err) {
-      console.error("Error fetching matches:", err);
+      console.error("Network Error fetching matches:", err);
       setMatches([]);
     } finally {
       setLoading(false);
@@ -110,24 +108,14 @@ function AdminMatches() {
   return (
     <div className="admin-container">
       
-      {/* ✨ Premium Back Button */}
       <button 
         onClick={() => navigate(-1)}
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          background: "rgba(255, 255, 255, 0.05)",
-          border: "1px solid rgba(255, 255, 255, 0.1)",
-          color: "#94a3b8",
-          padding: "8px 14px",
-          borderRadius: "8px",
-          cursor: "pointer",
-          fontSize: "0.85rem",
-          fontWeight: "500",
-          marginBottom: "25px",
-          transition: "all 0.2s ease",
-          width: "fit-content"
+          display: "flex", alignItems: "center", gap: "6px",
+          background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
+          color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
+          cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
+          marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.color = "#8b5cf6";
@@ -150,7 +138,6 @@ function AdminMatches() {
         Select a student to view their top compatible roommates
       </p>
 
-      {/* SEARCH */}
       <input
         type="text"
         placeholder="Search student by name or email..."
@@ -159,7 +146,6 @@ function AdminMatches() {
         className="search-input"
       />
 
-      {/* SEARCH RESULTS */}
       {query.trim() !== "" && (
         <div className="admin-grid">
           {filtered.length === 0 ? (
@@ -243,11 +229,7 @@ function AdminMatches() {
                     {!m.reasons || m.reasons.length === 0 ? (
                       <span className="tag">Low compatibility</span>
                     ) : (
-                      m.reasons.map((r, i) => (
-                        <span key={i} className="tag">
-                          {r}
-                        </span>
-                      ))
+                      m.reasons.map((r, i) => <span key={i} className="tag">{r}</span>)
                     )}
                   </div>
 
@@ -256,7 +238,6 @@ function AdminMatches() {
             })}
           </div>
 
-          {/* MATCHES PAGINATION BUTTONS */}
           {matchTotalPages > 1 && (
             <div className="mini-pagination" style={{ display: "flex", justifyContent: "space-between", marginTop: "25px", fontSize: "14px" }}>
               <button 

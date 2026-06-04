@@ -24,16 +24,17 @@ function Matches() {
   const [blockedUsers, setBlockedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Specific action loading state track karne ke liye
   const [actionLoading, setActionLoading] = useState(null);
 
-  // Pagination States
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1); 
   const matchesPerPage = 6; 
 
   const navigate = useNavigate(); 
   const token = localStorage.getItem("token");
+
+  // ✨ Safe Base URL construction to avoid // or trailing slashes
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
 
   useEffect(() => {
     if (!token) return;
@@ -43,55 +44,64 @@ function Matches() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
 
-        // Sabhi API calls sequential fetch ki
-        const res1 = await fetch(
-          `${import.meta.env.VITE_API_URL}/matches/me?page=${currentPage}&limit=${matchesPerPage}`, 
-          { headers }
-        );
-        const res2 = await fetch(`${import.meta.env.VITE_API_URL}/block/`, { headers });
-        const res3 = await fetch(`${import.meta.env.VITE_API_URL}/requests/matches`, { headers });
-        const res4 = await fetch(`${import.meta.env.VITE_API_URL}/requests/outgoing`, { headers });
+        // ✨ Independent fetches! Ek fail hone par matches data load hona nahi rukega.
+        // ✨ Removed trailing slash from /block to prevent 307 redirect
+        const [res1, res2, res3, res4] = await Promise.allSettled([
+          fetch(`${baseUrl}/matches/me?page=${currentPage}&limit=${matchesPerPage}`, { headers }),
+          fetch(`${baseUrl}/block`, { headers }), 
+          fetch(`${baseUrl}/requests/matches`, { headers }),
+          fetch(`${baseUrl}/requests/outgoing`, { headers })
+        ]);
 
-        if (res1.status === 401) {
+        // Main Matches Handle
+        if (res1.status === "fulfilled" && res1.value.ok) {
+          const matchesResponse = await res1.value.json();
+          if (matchesResponse && Array.isArray(matchesResponse.data)) {
+            setMatches(matchesResponse.data);
+            setTotalPages(matchesResponse.total_pages || 1);
+          } else {
+            setMatches([]);
+          }
+        } else if (res1.status === "fulfilled" && res1.value.status === 401) {
           alert("Session expired. Please login again.");
           localStorage.clear();
-          navigate("/"); // Fixed: Used navigate instead of window.location.href
+          navigate("/");
           return;
-        }
-
-        // ✨ SAFE PARSING: Agar koi side API crash bhi ho toh main thread chalta rahega
-        const matchesResponse = res1.ok ? await res1.json() : null; 
-        const blockedData = res2.ok ? await res2.json() : [];
-        const contactsData = res3.ok ? await res3.json() : [];
-        const outgoingData = res4.ok ? await res4.json() : [];
-
-        if (matchesResponse && matchesResponse.data) {
-          setMatches(matchesResponse.data);
-          setTotalPages(matchesResponse.total_pages || 1);
         } else {
+          console.error("Failed to load Matches API");
           setMatches([]);
         }
 
-        setBlockedUsers(Array.isArray(blockedData) ? blockedData.map(u => u.user_id) : []);
-        setContacts(Array.isArray(contactsData) ? contactsData : []);
-        setOutgoingRequests(Array.isArray(outgoingData) ? outgoingData : []);
+        // Handle Secondary Datas Safely
+        if (res2.status === "fulfilled" && res2.value.ok) {
+          const blockedData = await res2.value.json();
+          setBlockedUsers(Array.isArray(blockedData) ? blockedData.map(u => u.user_id) : []);
+        }
+
+        if (res3.status === "fulfilled" && res3.value.ok) {
+          const contactsData = await res3.value.json();
+          setContacts(Array.isArray(contactsData) ? contactsData : []);
+        }
+
+        if (res4.status === "fulfilled" && res4.value.ok) {
+          const outgoingData = await res4.value.json();
+          setOutgoingRequests(Array.isArray(outgoingData) ? outgoingData : []);
+        }
 
       } catch (err) {
-        console.error("Error fetching matches data Dashboard:", err);
-        setMatches([]);
+        console.error("Dashboard Fetch Error:", err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [token, currentPage, navigate]); 
+  }, [token, currentPage, navigate, baseUrl]); 
 
-  // 🔹 SEND REQUEST
   const sendRequest = async (receiver_id) => {
     setActionLoading(`connect-${receiver_id}`); 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/send?receiver_id=${receiver_id}`, {
+      const res = await fetch(`${baseUrl}/requests/send?receiver_id=${receiver_id}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -103,7 +113,7 @@ function Matches() {
           { id: data.id, receiver: { id: receiver_id }, status: "pending" }
         ]);
       } else {
-        const errorData = await res.json();
+        const errorData = await res.json().catch(() => ({}));
         alert(errorData.error || errorData.detail || "Something went wrong.");
       }
     } catch (err) { 
@@ -114,47 +124,38 @@ function Matches() {
     }
   };
 
-  // 🔹 CANCEL REQUEST
   const cancelRequest = async (request_id) => {
     setActionLoading(`cancel-${request_id}`); 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/${request_id}`, {
+      const res = await fetch(`${baseUrl}/requests/${request_id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) {
-        setOutgoingRequests((prev) => prev.filter((r) => r.id !== request_id));
-      }
+      if (res.ok) setOutgoingRequests((prev) => prev.filter((r) => r.id !== request_id));
     } catch (err) { console.error(err); } 
     finally { setActionLoading(null); }
   };
 
-  // 🔹 BLOCK
   const blockUser = async (user_id) => {
     setActionLoading(`block-${user_id}`); 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/block/${user_id}`, {
+      const res = await fetch(`${baseUrl}/block/${user_id}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) {
-        setBlockedUsers((prev) => [...prev, user_id]);
-      }
+      if (res.ok) setBlockedUsers((prev) => [...prev, user_id]);
     } catch (err) { console.error(err); }
     finally { setActionLoading(null); }
   };
 
-  // 🔹 UNBLOCK
   const unblockUser = async (user_id) => {
     setActionLoading(`unblock-${user_id}`); 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/block/${user_id}`, {
+      const res = await fetch(`${baseUrl}/block/${user_id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) {
-        setBlockedUsers((prev) => prev.filter((id) => id !== user_id));
-      }
+      if (res.ok) setBlockedUsers((prev) => prev.filter((id) => id !== user_id));
     } catch (err) { console.error(err); }
     finally { setActionLoading(null); }
   };
@@ -323,7 +324,6 @@ function Matches() {
         </>
       )}
       
-      {/* Premium Back Button at the bottom */}
       <div style={{ marginTop: "30px", display: "flex", justifyContent: "center" }}>
         <button 
           className="back-btn" 
