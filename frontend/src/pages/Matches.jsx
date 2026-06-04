@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom"; // ✨ Imported useNavigate
+import { useNavigate } from "react-router-dom"; 
 import { 
   Sparkles, 
   Star, 
@@ -14,7 +14,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  ArrowLeft // ✨ Imported ArrowLeft for Back Button
+  ArrowLeft 
 } from "lucide-react";
 
 function Matches() {
@@ -24,7 +24,7 @@ function Matches() {
   const [blockedUsers, setBlockedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // ✨ NEW: Specific action loading state track karne ke liye (e.g., "connect-123", "block-456")
+  // Specific action loading state track karne ke liye
   const [actionLoading, setActionLoading] = useState(null);
 
   // Pagination States
@@ -32,12 +32,10 @@ function Matches() {
   const [totalPages, setTotalPages] = useState(1); 
   const matchesPerPage = 6; 
 
-  const navigate = useNavigate(); // ✨ Initialized navigate
+  const navigate = useNavigate(); 
   const token = localStorage.getItem("token");
 
-  
-
-    useEffect(() => {
+  useEffect(() => {
     if (!token) return;
 
     const fetchData = async () => {
@@ -45,6 +43,7 @@ function Matches() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
 
+        // Sabhi API calls sequential fetch ki
         const res1 = await fetch(
           `${import.meta.env.VITE_API_URL}/matches/me?page=${currentPage}&limit=${matchesPerPage}`, 
           { headers }
@@ -53,55 +52,44 @@ function Matches() {
         const res3 = await fetch(`${import.meta.env.VITE_API_URL}/requests/matches`, { headers });
         const res4 = await fetch(`${import.meta.env.VITE_API_URL}/requests/outgoing`, { headers });
 
-        // 🔹 1. Handle Authentication Error
         if (res1.status === 401) {
           alert("Session expired. Please login again.");
           localStorage.clear();
-          navigate("/"); // window.location.href ki jagah navigate use kiya
+          navigate("/"); // Fixed: Used navigate instead of window.location.href
           return;
         }
 
-        // 🔹 2. Handle Backend Errors (422 Validation, 500 Server Error)
-        if (!res1.ok) {
-          const errorData = await res1.json();
-          console.error("🚨 BACKEND ERROR IN MATCHES:", errorData);
-          setMatches([]);
-          return; // Error aane par aage proceed mat karo
-        }
+        // ✨ SAFE PARSING: Agar koi side API crash bhi ho toh main thread chalta rahega
+        const matchesResponse = res1.ok ? await res1.json() : null; 
+        const blockedData = res2.ok ? await res2.json() : [];
+        const contactsData = res3.ok ? await res3.json() : [];
+        const outgoingData = res4.ok ? await res4.json() : [];
 
-        const matchesResponse = await res1.json(); 
-        const blockedData = await res2.json();
-        const contactsData = await res3.json();
-        const outgoingData = await res4.json();
-
-        console.log("✅ MATCHES DATA FROM BACKEND:", matchesResponse); // Isko browser console me check karein
-
-        // 🔹 3. Exact parsing as per your FastAPI code
-        if (matchesResponse && Array.isArray(matchesResponse.data)) {
+        if (matchesResponse && matchesResponse.data) {
           setMatches(matchesResponse.data);
           setTotalPages(matchesResponse.total_pages || 1);
         } else {
           setMatches([]);
         }
 
-        // Handle other states
         setBlockedUsers(Array.isArray(blockedData) ? blockedData.map(u => u.user_id) : []);
         setContacts(Array.isArray(contactsData) ? contactsData : []);
         setOutgoingRequests(Array.isArray(outgoingData) ? outgoingData : []);
 
       } catch (err) {
-        console.error("🚨 NETWORK OR FETCH ERROR:", err);
+        console.error("Error fetching matches data Dashboard:", err);
+        setMatches([]);
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [token, currentPage, navigate]); // Added navigate to dependency array
+  }, [token, currentPage, navigate]); 
 
   // 🔹 SEND REQUEST
   const sendRequest = async (receiver_id) => {
-    setActionLoading(`connect-${receiver_id}`); // ✨ Animation Start
+    setActionLoading(`connect-${receiver_id}`); 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/send?receiver_id=${receiver_id}`, {
         method: "POST",
@@ -119,16 +107,16 @@ function Matches() {
         alert(errorData.error || errorData.detail || "Something went wrong.");
       }
     } catch (err) { 
-      console.log(err); 
+      console.error(err); 
       alert("Network error: Could not connect to the server.");
     } finally {
-      setActionLoading(null); // ✨ Animation Stop
+      setActionLoading(null); 
     }
   };
 
   // 🔹 CANCEL REQUEST
   const cancelRequest = async (request_id) => {
-    setActionLoading(`cancel-${request_id}`); // ✨ Animation Start
+    setActionLoading(`cancel-${request_id}`); 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/${request_id}`, {
         method: "DELETE",
@@ -137,13 +125,13 @@ function Matches() {
       if (res.ok) {
         setOutgoingRequests((prev) => prev.filter((r) => r.id !== request_id));
       }
-    } catch (err) { console.log(err); } 
+    } catch (err) { console.error(err); } 
     finally { setActionLoading(null); }
   };
 
   // 🔹 BLOCK
   const blockUser = async (user_id) => {
-    setActionLoading(`block-${user_id}`); // ✨ Animation Start
+    setActionLoading(`block-${user_id}`); 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/block/${user_id}`, {
         method: "POST",
@@ -152,13 +140,13 @@ function Matches() {
       if (res.ok) {
         setBlockedUsers((prev) => [...prev, user_id]);
       }
-    } catch (err) { console.log(err); }
+    } catch (err) { console.error(err); }
     finally { setActionLoading(null); }
   };
 
   // 🔹 UNBLOCK
   const unblockUser = async (user_id) => {
-    setActionLoading(`unblock-${user_id}`); // ✨ Animation Start
+    setActionLoading(`unblock-${user_id}`); 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/block/${user_id}`, {
         method: "DELETE",
@@ -167,11 +155,11 @@ function Matches() {
       if (res.ok) {
         setBlockedUsers((prev) => prev.filter((id) => id !== user_id));
       }
-    } catch (err) { console.log(err); }
+    } catch (err) { console.error(err); }
     finally { setActionLoading(null); }
   };
 
-  const getPercentage = (sim) => Math.round(sim * 100);
+  const getPercentage = (sim) => Math.round((sim || 0) * 100);
   
   const getMatchInfo = (sim) => {
     if (sim > 0.8) return { text: "Excellent match", icon: <Flame size={18} color="#fbbf24" /> };
@@ -206,30 +194,32 @@ function Matches() {
           <div className="matches-grid">
             {matches.map((match, index) => {
               const percent = getPercentage(match.similarity);
-              const isBlocked = blockedUsers.includes(match.user.id);
-              const contact = contacts.find((c) => c.user_id === match.user.id);
-              const request = outgoingRequests.find((r) => r.receiver?.id === match.user.id);
+              const matchUserId = match.user?.id;
+              
+              const isBlocked = blockedUsers.includes(matchUserId);
+              const contact = contacts.find((c) => c.user_id === matchUserId);
+              const request = outgoingRequests.find((r) => r.receiver?.id === matchUserId);
               
               const absoluteIndex = (currentPage - 1) * matchesPerPage + index;
               const matchInfo = getMatchInfo(match.similarity);
 
               return (
                 <div
-                  key={match.user.id}
+                  key={matchUserId || index}
                   className={`match-card ${absoluteIndex === 0 ? "best-match" : ""} ${isBlocked ? "blocked" : ""}`}
                 >
                   {absoluteIndex === 0 && (
-                    <span className="badge" >
+                    <span className="badge">
                       <Star size={14} fill="currentColor" /> Best Match
                     </span>
                   )}
 
-                  <h3>{match.user.name}</h3>
+                  <h3>{match.user?.name || "Unknown Student"}</h3>
                   <p className="meta">
-                    {match.user.hostel} • {match.user.block}
+                    {match.user?.hostel || "N/A"} • {match.user?.block || "N/A"}
                   </p>
 
-                  <p className="match-label" >
+                  <p className="match-label">
                     {matchInfo.icon} {matchInfo.text}
                   </p>
 
@@ -240,20 +230,20 @@ function Matches() {
                   <p className="percent">{percent}% compatible</p>
 
                   <div className="tags">
-                    {match.reasons?.length === 0 ? (
+                    {!match.reasons || match.reasons.length === 0 ? (
                       <span className="tag">Low compatibility</span>
                     ) : (
-                      match.reasons?.map((r, i) => <span key={i} className="tag">{r}</span>)
+                      match.reasons.map((r, i) => <span key={i} className="tag">{r}</span>)
                     )}
                   </div>
 
                   {contact && (
                     <div className="contact-box">
-                      <p >
+                      <p>
                         <Mail size={16} color="#a39bb8" /> {contact.email}
                       </p>
                       {contact.phone && (
-                        <p >
+                        <p>
                           <Phone size={16} color="#a39bb8" /> {contact.phone}
                         </p>
                       )}
@@ -266,10 +256,9 @@ function Matches() {
                         <p className="blocked-text">
                           <Ban size={18} color="#ef4444" /> Blocked
                         </p>
-                        {/* ✨ Added Loading to Unblock */}
                         <button 
-                          className={`btn-outline ${actionLoading === `unblock-${match.user.id}` ? "btn-loading" : ""}`} 
-                          onClick={() => unblockUser(match.user.id)}
+                          className={`btn-outline ${actionLoading === `unblock-${matchUserId}` ? "btn-loading" : ""}`} 
+                          onClick={() => unblockUser(matchUserId)}
                           disabled={!!actionLoading}
                         >
                           Unblock
@@ -286,7 +275,6 @@ function Matches() {
                             <button disabled className="btn-warning">
                               <Clock size={18} color="#eab308" /> Request Sent
                             </button>
-                            {/* ✨ Added Loading to Cancel */}
                             <button 
                               className={`btn-danger ${actionLoading === `cancel-${request.id}` ? "btn-loading" : ""}`} 
                               onClick={() => cancelRequest(request.id)} 
@@ -296,19 +284,17 @@ function Matches() {
                             </button>
                           </>
                         ) : (
-                          /* ✨ Added Loading to Connect */
                           <button 
-                            className={actionLoading === `connect-${match.user.id}` ? "btn-loading" : ""}
-                            onClick={() => sendRequest(match.user.id)}
+                            className={`primary-btn ${actionLoading === `connect-${matchUserId}` ? "btn-loading" : ""}`}
+                            onClick={() => sendRequest(matchUserId)}
                             disabled={!!actionLoading}
                           >
                             Connect
                           </button>
                         )}
-                        {/* ✨ Added Loading to Block */}
                         <button 
-                          className={`btn-danger ${actionLoading === `block-${match.user.id}` ? "btn-loading" : ""}`} 
-                          onClick={() => blockUser(match.user.id)}
+                          className={`btn-danger ${actionLoading === `block-${matchUserId}` ? "btn-loading" : ""}`} 
+                          onClick={() => blockUser(matchUserId)}
                           disabled={!!actionLoading}
                         >
                           Block
@@ -323,13 +309,13 @@ function Matches() {
 
           {totalPages > 1 && (
             <div className="pagination-controls">
-              <button onClick={handlePrevPage} disabled={currentPage === 1} >
+              <button onClick={handlePrevPage} disabled={currentPage === 1}>
                 <ChevronLeft size={18} /> Previous
               </button>
               <span>
                 Page {currentPage} of {totalPages}
               </span>
-              <button onClick={handleNextPage} disabled={currentPage === totalPages} >
+              <button onClick={handleNextPage} disabled={currentPage === totalPages}>
                 Next <ChevronRight size={18} />
               </button>
             </div>
@@ -337,7 +323,7 @@ function Matches() {
         </>
       )}
       
-      {/* ✨ Added Consistent Back Button at the bottom */}
+      {/* Premium Back Button at the bottom */}
       <div style={{ marginTop: "30px", display: "flex", justifyContent: "center" }}>
         <button 
           className="back-btn" 

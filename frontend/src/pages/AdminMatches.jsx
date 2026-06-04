@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// ✨ Imported Lucide icons to replace emojis
 import { 
   Heart, 
   SearchX, 
   Star, 
   ChevronLeft, 
   ChevronRight,
-  ArrowLeft // ✨ NEW: Added ArrowLeft for Back Button
+  ArrowLeft 
 } from "lucide-react";
 
 function AdminMatches() {
@@ -45,11 +44,13 @@ function AdminMatches() {
         return;
       }
 
-      const data = await res.json();
-      setUsers(data);
-      setFiltered(data);
+      if (res.ok) {
+        const data = await res.json();
+        setUsers(Array.isArray(data) ? data : []);
+        setFiltered(Array.isArray(data) ? data : []);
+      }
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching admin users:", err);
     }
   };
 
@@ -60,8 +61,8 @@ function AdminMatches() {
 
     const result = users.filter(
       (u) =>
-        u.name.toLowerCase().includes(value) ||
-        u.email.toLowerCase().includes(value)
+        u.name?.toLowerCase().includes(value) ||
+        u.email?.toLowerCase().includes(value)
     );
 
     setFiltered(result);
@@ -82,31 +83,34 @@ function AdminMatches() {
         }
       );
 
-      const data = await res.json();
-      
-      if (data && Array.isArray(data.data)) {
-        setMatches(data.data);
-        setMatchTotalPages(data.total_pages);
-        setMatchPage(data.current_page);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.data)) {
+          setMatches(data.data);
+          setMatchTotalPages(data.total_pages || 1);
+          setMatchPage(data.current_page || 1);
+        } else {
+          setMatches([]); 
+          setMatchTotalPages(1);
+        }
       } else {
-        setMatches([]); 
+        setMatches([]);
         setMatchTotalPages(1);
       }
-
     } catch (err) {
-      console.log("Error fetching matches:", err);
+      console.error("Error fetching matches:", err);
       setMatches([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const getPercent = (sim) => Math.round(sim * 100);
+  const getPercent = (sim) => Math.round((sim || 0) * 100);
 
   return (
     <div className="admin-container">
       
-      {/* ✨ NEW: Premium Back Button */}
+      {/* ✨ Premium Back Button */}
       <button 
         onClick={() => navigate(-1)}
         style={{
@@ -173,7 +177,7 @@ function AdminMatches() {
                 <h3>{u.name}</h3>
                 <p className="meta">{u.email}</p>
                 <span className="status verified" style={{ width: "fit-content" }}>
-                  Block {u.block}
+                  Block {u.block || "N/A"}
                 </span>
                 <button className="primary-btn">View Matches</button>
               </div>
@@ -182,21 +186,18 @@ function AdminMatches() {
         </div>
       )}
 
-      {/* SELECTED USER HEADER */}
       {selectedUser && (
         <div style={{ textAlign: "center", marginTop: "50px", marginBottom: "20px" }}>
           <h2>Matches for {selectedUser.name}</h2>
         </div>
       )}
 
-      {/* LOADING */}
       {selectedUser && loading && (
         <div style={{ textAlign: "center", color: "#8b5cf6", padding: "20px" }}>
           Finding best matches...
         </div>
       )}
 
-      {/* EMPTY STATE */}
       {selectedUser && !loading && matches.length === 0 && (
         <div className="contact-box" style={{ textAlign: "center", maxWidth: "400px", margin: "0 auto", padding: "30px 20px" }}>
           <SearchX color="#94a3b8" size={32} style={{ margin: "0 auto 10px", display: "block" }} />
@@ -207,18 +208,15 @@ function AdminMatches() {
         </div>
       )}
 
-      {/* MATCHES GRID + PAGINATION CONTROLS */}
       {selectedUser && !loading && matches.length > 0 && (
         <>
           <div className="matches-grid">
             {matches.map((m, index) => {
               const percent = getPercent(m.similarity);
-              
-              // Best match logic
               const isBestMatch = matchPage === 1 && index === 0 && percent > 0;
 
               return (
-                <div key={m.user.id} className="match-card" style={{ position: "relative" }}>
+                <div key={m.user?.id || index} className="match-card" style={{ position: "relative" }}>
                   
                   {isBestMatch && (
                     <span className="badge" style={{ position: "absolute", top: "15px", right: "15px", display: "flex", alignItems: "center", gap: "4px" }}>
@@ -226,16 +224,14 @@ function AdminMatches() {
                     </span>
                   )}
 
-                  <h3>{m.user.name}</h3>
-                  <p className="meta">{m.user.email}</p>
+                  <h3>{m.user?.name || "Unknown User"}</h3>
+                  <p className="meta">{m.user?.email || "No Email"}</p>
 
-                  {/* Compatibility Row */}
                   <div style={{ display: "flex", justifyContent: "space-between", marginTop: "8px" }}>
                     <p className="match-label">Compatibility</p>
                     <p className="percent">{percent}%</p>
                   </div>
 
-                  {/* Progress Bar */}
                   <div className="progress-bar">
                     <div
                       className="progress-fill"
@@ -243,9 +239,8 @@ function AdminMatches() {
                     ></div>
                   </div>
 
-                  {/* Tags */}
                   <div className="tags">
-                    {m.reasons.length === 0 ? (
+                    {!m.reasons || m.reasons.length === 0 ? (
                       <span className="tag">Low compatibility</span>
                     ) : (
                       m.reasons.map((r, i) => (
