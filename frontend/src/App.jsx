@@ -1,5 +1,5 @@
 import {BrowserRouter as Router, Routes, Route} from "react-router-dom";
-import { Linkedin, GithubIcon, Mail } from 'lucide-react';
+
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -55,15 +55,9 @@ function App() {
         {/* 3. Global Footer jo har page par end mein dikhega */}
         <footer className="app-footer">
   <div className="social-links">
-    <a href="https://www.linkedin.com/in/bhagyashree-sethiya-27bbb4333/" target="_blank" rel="noopener noreferrer" title="LinkedIn">
-      <Linkedin size={20} />
-    </a>
-    <a href="https://github.com/BhagyashreeSethiya" target="_blank" rel="noopener noreferrer" title="GitHub">
-      <GithubIcon size={20} />
-    </a>
-    <a href="mailto:bhagyashreesethiya@gmail.com" title="Email">
-      <Mail size={20} />
-    </a>
+    <a href="https://www.linkedin.com/in/bhagyashree-sethiya-27bbb4333/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a href="https://github.com/BhagyashreeSethiya" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="mailto:bhagyashreesethiya@gmail.com">Email</a>
   </div>
   <p>&copy; {new Date().getFullYear()} VMate | Developed by Bhagyashree Sethiya | All Rights Reserved.</p>
 </footer>
@@ -74,5 +68,8 @@ function App() {
 }
 
 export default App;
+
+
+
 
 
