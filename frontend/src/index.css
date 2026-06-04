@@ -1934,6 +1934,39 @@ button.eye-btn-text {
   margin: 0;
   letter-spacing: 0.5px;
 }
+/* =========================
+   🌐 FOOTER & SOCIAL LINKS (Global - Sabhi screens ke liye)
+========================= */
+.app-footer {
+  padding: 16px;
+  margin-top: 30px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  color: #6b7280;
+}
+
+.social-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 12px; 
+}
+
+.social-links a {
+  color: #6b7280;
+  transition: color 0.3s ease, transform 0.2s ease;
+  display: flex;
+  align-items: center;
+}
+
+.social-links a:hover {
+  transform: scale(1.15);
+}
+
+.social-links a:nth-child(1):hover { color: #0a66c2; } /* LinkedIn Blue */
+.social-links a:nth-child(2):hover { color: #111827; } /* GitHub Black */
+.social-links a:nth-child(3):hover { color: #ea4335; } /* Email Red */
 
 /* =========================
    📱 MOBILE RESPONSIVENESS
@@ -1978,11 +2011,6 @@ button.eye-btn-text {
     font-size: 0.9rem;
   }
 
-  /* 👣 Footer Mobile Fix */
-  .app-footer {
-    padding: 16px; /* Extra spacing squeeze ki taaki bottom clear dikhe */
-    margin-top: 30px;
-    font-size: 12px;
-    line-height: 1.4;
-  }
+  
+
 }
