@@ -38,7 +38,8 @@ function ForgotPassword() {
       const data = await res.json();
       
       if (res.ok) {
-        setMsg("Success: Reset link sent to your college email successfully!");
+        setMsg("Password reset via email is currently unavailable. Please contact the system administrator or Developer (Bhagyashree) directly to reset your account credentials.");
+        
         setEmail(""); // Clear input on success
       } else {
         // Agar email database me nahi hoga, toh backend ka detail error handle hoga
@@ -104,7 +105,7 @@ function ForgotPassword() {
             <label>Email Address</label>
             <input
               type="email"
-              placeholder="username202x@vitbhopal.ac.in"
+              placeholder="Enter your registered VIT email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
@@ -118,7 +119,7 @@ function ForgotPassword() {
             className={`primary-btn ${loading ? "btn-loading" : ""}`} 
             disabled={loading}
           >
-            {loading ? "Processing..." : "Send Reset Link"}
+            
           </button>
         </form>
 

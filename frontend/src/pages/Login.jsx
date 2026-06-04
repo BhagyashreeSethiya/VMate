@@ -146,7 +146,7 @@ function Login() {
             disabled={isLoading}
             style={{ width: "100%" }}
           >
-            {isLoading ? "Logging in..." : "Login"}
+            
           </button>
         </form>
 
