@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-// ✨ Imported Eye icons from lucide-react
 import { Eye, EyeOff } from "lucide-react";
 
 function Login() {
@@ -8,8 +7,10 @@ function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   
-  // 👁️ State for password toggle remains the same
   const [showPassword, setShowPassword] = useState(false);
+  
+  // ✨ NEW: Login ka progress track karne ke liye state
+  const [isLoading, setIsLoading] = useState(false);
   
   const navigate = useNavigate();
 
@@ -22,9 +23,9 @@ function Login() {
 
   const handleLogin = async () => {
     setError("");
+    setIsLoading(true); // ✨ Animation Start
 
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, {
         method: "POST",
         headers: {
@@ -44,6 +45,8 @@ function Login() {
       }
     } catch (err) {
       setError("Something went wrong. Try again.");
+    } finally {
+      setIsLoading(false); // ✨ Animation Stop (chahe success ho ya error)
     }
   };
 
@@ -67,14 +70,12 @@ function Login() {
 
         <div className="input-group">
           <label>Password</label>
-          {/* ✨ Wrapper ki width 100% zaroori hai */}
           <div className="password-input-wrapper" style={{ position: "relative", width: "100%", display: "flex" }}>
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              /* ✨ Input ko poori jagah lene do */
               style={{ width: "100%", paddingRight: "40px" }} 
             />
             <button
@@ -83,7 +84,6 @@ function Login() {
               onClick={() => setShowPassword(!showPassword)}
               style={{
                 position: "absolute",
-                
                 right: "12px",
                 top: "50%",
                 transform: "translateY(-50%)",
@@ -105,8 +105,14 @@ function Login() {
           <Link to="/forgot-password">Forgot Password?</Link>
         </p>
 
-        {/* ✨ Added primary-btn class here */}
-        <button  onClick={handleLogin}>Login</button>
+        {/* ✨ Updated: Button with dynamic loading class and disabled state */}
+        <button 
+          className={isLoading ? "btn-loading" : ""}
+          disabled={isLoading}
+          onClick={handleLogin}
+        >
+          Login
+        </button>
 
         <p className="footer-text">
           Don’t have an account? <Link to="/register">Register</Link>

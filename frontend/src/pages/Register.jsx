@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-// ✨ Imported Lucide icons for a premium look
+import { Link, useNavigate } from "react-router-dom"; // ✨ Added useNavigate for redirecting post-success if needed
+// ✨ Imported Lucide icons for premium visual hierarchy
 import { Sparkles, User, Home, Eye, EyeOff } from "lucide-react";
 
 function Register() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -24,7 +25,8 @@ function Register() {
     });
   };
 
-  const handleRegister = async () => {
+  const handleRegister = async (e) => {
+    e.preventDefault(); // ✨ Prevents page reload on form submit
     setLoading(true);
     setMessage("");
 
@@ -35,7 +37,7 @@ function Register() {
     }
 
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
+      // ✨ Fetches securely using environment variables
       const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -46,113 +48,161 @@ function Register() {
 
       if (res.ok) {
         setMessage(data.message || "Registered successfully! Check your email to verify your account.");
+        // Form clear after registration
+        setForm({ name: "", email: "", password: "", hostel: "Boys", block: "", gender: "Male" });
       } else {
         setMessage(data.detail || "Registration failed");
       }
     } catch (err) {
+      console.error(err);
       setMessage("Something went wrong");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
-  // Success ya Error ke hisaab se class decide karna
-  const messageClass = message.toLowerCase().includes("success") ? "message-success" : "message-error";
+  const isSuccess = message.toLowerCase().includes("success");
 
   return (
     <div className="auth-container">
-      {/* 🔹 "register-card" extra class add ki width badhane ke liye */}
+      {/* 🔹 register-card class injected cleanly for auto width-handling */}
       <div className="auth-card register-card">
-        {/* ✨ Replaced ✨ emoji */}
+        
+        {/* ✨ Centered header title aligned matching the auth module */}
         <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Create Account <Sparkles color="#8b5cf6" size={28} />
         </h2>
-        <p className="subtitle" >Join and find your ideal roommate</p>
+        <p className="subtitle" style={{ textAlign: "center" }}>Join and find your ideal roommate</p>
 
-        {message && <div className={`message-box ${messageClass}`}>{message}</div>}
-
-        {/* 🔹 2-Column Layout */}
-        <div className="form-row">
-          
-          {/* COLUMN 1 */}
-          <div className="form-col">
-            {/* ✨ Replaced 👤 emoji */}
-            <h3 className="section-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <User size={20} color="#a39bb8" /> Basic Info
-            </h3>
-
-            <div className="input-group">
-              <label>Name</label>
-              <input name="name" placeholder="Enter your full name" value={form.name} onChange={handleChange} />
-            </div>
-
-            <div className="input-group">
-              <label>Email</label>
-              <input name="email" type="email" placeholder="Enter college email id" value={form.email} onChange={handleChange} />
-            </div>
-
-            <div className="input-group " >
-              <label>Password</label>
-              <div className="password-input-wrapper" >
-              
-              <input
-                name="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Create a password"
-                value={form.password}
-                onChange={handleChange}
-              />
-              {/* ✨ Bonus: Eye icon instead of plain text for Show/Hide */}
-              <button
-                type="button"
-                className="eye-btn-text"
-                onClick={() => setShowPassword(!showPassword)}
-                
-              >
-                {showPassword ? <EyeOff size={18} color="#a39bb8" /> : <Eye size={18} color="#a39bb8" />}
-              </button>
-            </div>
+        {/* ✨ UPGRADED: Unified Glass Box styling across screens */}
+        {message && (
+          <div
+            style={{
+              background: isSuccess ? "rgba(16, 185, 129, 0.1)" : "rgba(239, 68, 68, 0.1)",
+              color: isSuccess ? "#10b981" : "#ef4444",
+              border: isSuccess ? "1px solid rgba(16, 185, 129, 0.2)" : "1px solid rgba(239, 68, 68, 0.2)",
+              padding: "12px",
+              borderRadius: "8px",
+              marginBottom: "20px",
+              textAlign: "center",
+              fontWeight: "600",
+              fontSize: "0.9rem",
+              lineHeight: "1.4"
+            }}
+          >
+            {message}
           </div>
+        )}
+
+        {/* ✨ Form wrapper handles keyboard-based form submissions seamlessly */}
+        <form onSubmit={handleRegister}>
+          <div className="form-row">
+            
+            {/* COLUMN 1: Basic Information */}
+            <div className="form-col">
+              <h3 className="section-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <User size={20} color="#a39bb8" /> Basic Info
+              </h3>
+
+              <div className="input-group">
+                <label>Name</label>
+                <input 
+                  name="name" 
+                  placeholder="Enter your full name" 
+                  value={form.name} 
+                  onChange={handleChange} 
+                  required 
+                />
+              </div>
+
+              <div className="input-group">
+                <label>Email</label>
+                <input 
+                  name="email" 
+                  type="email" 
+                  placeholder="Enter college email id" 
+                  value={form.email} 
+                  onChange={handleChange} 
+                  required 
+                />
+              </div>
+
+              <div className="input-group">
+                <label>Password</label>
+                <div className="password-input-wrapper" style={{ position: "relative" }}>
+                  <input
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Create a password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                  />
+                  {/* ✨ Floating Eye toggle aligned absolutely to balance standard text values */}
+                  <button
+                    type="button"
+                    className="eye-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+                  >
+                    {showPassword ? <EyeOff size={18} color="#a39bb8" /> : <Eye size={18} color="#a39bb8" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* COLUMN 2: College & Location Specifics */}
+            <div className="form-col">
+              <h3 className="section-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <Home size={20} color="#a39bb8" /> Hostel Details
+              </h3>
+
+              <div className="input-group">
+                <label>Gender</label>
+                <select name="gender" value={form.gender} onChange={handleChange} className="form-select">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div className="input-group">
+                <label>Hostel Type</label>
+                <select name="hostel" value={form.hostel} onChange={handleChange} className="form-select">
+                  <option value="Boys">Boys Hostel</option>
+                  <option value="Girls">Girls Hostel</option>
+                </select>
+              </div>
+
+              <div className="input-group">
+                <label>Block</label>
+                <input 
+                  name="block" 
+                  placeholder="e.g., B1, B2" 
+                  value={form.block} 
+                  onChange={handleChange} 
+                  required 
+                />
+              </div>
+            </div>
+
           </div>
 
-          {/* COLUMN 2 */}
-          <div className="form-col">
-            {/* ✨ Replaced 🏠 emoji */}
-            <h3 className="section-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <Home size={20} color="#a39bb8" /> Hostel Details
-            </h3>
+          <button 
+            type="submit" 
+            className="primary-btn" 
+            disabled={loading}
+          >
+            {loading ? "Creating account..." : "Register"}
+          </button>
+        </form>
 
-            <div className="input-group">
-              <label>Gender</label>
-              <select name="gender" value={form.gender} onChange={handleChange} className="form-select">
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div className="input-group">
-              <label>Hostel Type</label>
-              <select name="hostel" value={form.hostel} onChange={handleChange} className="form-select">
-                <option value="Boys">Boys Hostel</option>
-                <option value="Girls">Girls Hostel</option>
-              </select>
-            </div>
-
-            <div className="input-group">
-              <label>Block</label>
-              <input name="block" placeholder="e.g., B1, B2" value={form.block} onChange={handleChange} />
-            </div>
-          </div>
-
-        </div>
-
-        <button type="button" className="primary-btn" onClick={handleRegister} disabled={loading} >
-          {loading ? "Creating account..." : "Register"}
-        </button>
-
-        <p className="footer-text" style={{  marginTop: "20px" }}>
-          Already have an account? <Link to="/"style={{ color: "#8b5cf6", textDecoration: "none" }}>Login</Link>
+        {/* ✨ Styled footer matching look and feel of Login/Forgot pages */}
+        <p className="footer-text" style={{ marginTop: "25px", textAlign: "center", color: "#94a3b8", fontSize: "0.9rem" }}>
+          Already have an account?{" "}
+          <Link to="/" style={{ color: "#8b5cf6", fontWeight: "600", textDecoration: "none", marginLeft: "5px" }}>
+            Login
+          </Link>
         </p>
       </div>
     </div>

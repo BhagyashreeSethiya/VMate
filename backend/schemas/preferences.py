@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional
 
-
 class PreferenceBase(BaseModel):
     sleeping_time: str
     study_time: str
@@ -16,10 +15,10 @@ class PreferenceBase(BaseModel):
 class PreferenceCreate(PreferenceBase):
     pass
 
-
 class PreferenceUpdate(BaseModel):
     sleeping_time: Optional[str] = Field(None, example="10PM-6AM")
-    study_time: Optional[str] = Field(None, example="Night")
+    # ✨ Example updated to reflect our new option, baaki sab safe hai!
+    study_time: Optional[str] = Field(None, example="exam_only") 
     cleanliness_level: Optional[str] = Field(None, example="High")
     cgpa: Optional[float] = Field(None, example=8.5)   # 🔥 FIXED
     noise_tolerance: Optional[str] = Field(None, example="Low")
@@ -27,7 +26,6 @@ class PreferenceUpdate(BaseModel):
     bed_style: Optional[str] = Field(None, example="Flat")
     ac_nonac: Optional[str] = Field(None, example="AC")
     personality: Optional[str] = Field(None, example="Introvert")
-
 
 class PreferenceResponse(PreferenceBase):
     id: int

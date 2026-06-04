@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { User, Lock, Settings, Heart, Users, Mail, Key } from "lucide-react";
+import { User, Lock, Settings, Heart, Users, Mail, Key, LogOut } from "lucide-react"; // ✨ Added LogOut icon for button
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -11,15 +11,13 @@ function Dashboard() {
     navigate("/");
   };
 
-  
-
   return (
     <div className="dashboard-container">
       {/* Header */}
       <div className="dashboard-header">
         <h2>Dashboard</h2>
-        <button className="logout-btn" onClick={handleLogout}>
-          Logout
+        <button className="logout-btn" onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+          <LogOut size={16} /> Logout
         </button>
       </div>
 

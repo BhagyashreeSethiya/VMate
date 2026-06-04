@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// ✨ Only necessary icons imported
 import { User, ArrowLeft } from "lucide-react";
 
 function Profile() {
   const [form, setForm] = useState({});
   const [message, setMessage] = useState("");
+  
+  // ✨ NEW: Actions ke liye individual loading states
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  
   const navigate = useNavigate();
-
   const token = localStorage.getItem("token");
 
   useEffect(() => {
@@ -16,7 +19,6 @@ function Profile() {
 
   const fetchProfile = async () => {
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/users/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -39,9 +41,9 @@ function Profile() {
 
   const handleUpdate = async () => {
     setMessage("");
+    setIsUpdating(true); // ✨ Save animation starts
 
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/users/me`, {
         method: "PATCH",
         headers: {
@@ -59,6 +61,8 @@ function Profile() {
     } catch (err) {
       console.log(err);
       setMessage("Something went wrong");
+    } finally {
+      setIsUpdating(false); // ✨ Save animation stops
     }
   };
 
@@ -66,8 +70,8 @@ function Profile() {
     const confirmDelete = window.confirm("Delete your account?");
     if (!confirmDelete) return;
 
+    setIsDeleting(true); // ✨ Delete animation starts
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/users/me`, {
         method: "DELETE",
         headers: {
@@ -81,13 +85,13 @@ function Profile() {
       }
     } catch (err) {
       console.log(err);
+      setIsDeleting(false); // ✨ Error ke case mein animation stop karenge
     }
   };
 
   return (
     <div className="profile-container">
       <div className="profile-card">
-        {/* ✨ Updated to match Dashboard's exact icon setup: placed first, matching color & size */}
         <h2 className="page-title">
           <User color="#8b5cf6" size={28} /> Your Profile
         </h2>
@@ -98,50 +102,59 @@ function Profile() {
         <div className="form-grid">
           <div className="input-group">
             <label>Name</label>
-            <input name="name" value={form.name || ""} onChange={handleChange} />
+            <input name="name" value={form.name || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
           <div className="input-group">
             <label>Email</label>
-            <input name="email" value={form.email || ""} onChange={handleChange} />
+            <input name="email" value={form.email || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
           <div className="input-group">
             <label>Phone</label>
-            <input name="phone" value={form.phone || ""} onChange={handleChange} />
+            <input name="phone" value={form.phone || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
           <div className="input-group">
             <label>Hostel (boys/girls)</label>
-            <input name="hostel" value={form.hostel || ""} onChange={handleChange} />
+            <input name="hostel" value={form.hostel || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
           <div className="input-group">
             <label>Block (B1, B2...)</label>
-            <input name="block" value={form.block || ""} onChange={handleChange} />
+            <input name="block" value={form.block || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
           <div className="input-group">
             <label>Gender</label>
-            <input name="gender" value={form.gender || ""} onChange={handleChange} />
+            <input name="gender" value={form.gender || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
         </div>
 
         <div className="profile-actions">
-          <button className="primary-btn" onClick={handleUpdate}>
+          {/* ✨ Updated: Added conditional 'btn-loading' class and disabled state */}
+          <button 
+            className={`primary-btn ${isUpdating ? "btn-loading" : ""}`} 
+            onClick={handleUpdate}
+            disabled={isUpdating || isDeleting}
+          >
             Save Changes
           </button>
 
-          <button className="danger-btn" onClick={handleDelete}>
+          {/* ✨ Updated: Added conditional 'btn-loading' class and disabled state */}
+          <button 
+            className={`danger-btn ${isDeleting ? "btn-loading" : ""}`} 
+            onClick={handleDelete}
+            disabled={isUpdating || isDeleting}
+          >
             Delete Account
           </button>
         </div>
 
-        {/* ✨ Kept clean, matching layout flow symmetrically */}
         <button 
           className="back-btn" 
           onClick={() => navigate("/dashboard")}
-         
+          disabled={isUpdating || isDeleting} // loading ke time navigation disabled rakhein
         >
           <ArrowLeft size={20} /> Back
         </button>

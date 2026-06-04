@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from dependencies import get_db, get_current_user, require_role
@@ -22,6 +22,9 @@ def create_or_update_preference(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    # 🛑 Backend Guardrail: Validation for CGPA
+    if preference.cgpa is not None and (preference.cgpa < 0 or preference.cgpa > 10):
+        raise HTTPException(status_code=400, detail="CGPA must be between 0.0 and 10.0")
 
     existing = db.query(Preference).filter(
         Preference.user_id == current_user.id
@@ -73,6 +76,9 @@ def update_my_preference(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    # 🛑 Backend Guardrail: Validation for CGPA on patch update
+    if updated_data.cgpa is not None and (updated_data.cgpa < 0 or updated_data.cgpa > 10):
+        raise HTTPException(status_code=400, detail="CGPA must be between 0.0 and 10.0")
 
     preference = db.query(Preference).filter(
         Preference.user_id == current_user.id

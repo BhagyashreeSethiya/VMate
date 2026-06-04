@@ -226,14 +226,25 @@ body {
 /* =========================
    DASHBOARD
 ========================= */
-
 .dashboard-container {
   padding: 30px;
   color: white;
   max-width: 1100px;
-  margin: 0 auto; /* Centers the whole container */
+  margin: 0 auto;
   box-sizing: border-box;
+  /* ✨ NEW: Entry animation container */
+  animation: fadeUp 0.5s ease-out forwards;
+}
 
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .dashboard-header {
@@ -241,80 +252,72 @@ body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 30px;
-  /* ✨ Header aur cards ki width same rakhne ke liye */
-  
 }
+
 .dashboard-header h2 {
   font-size: 26px;
   margin: 0;
 }
-/* Logout button */
+
+/* ✨ UPGRADED: Synced with Profile's danger-btn for consistency */
 .logout-btn {
-  background: #ef4444;
-  border: none;
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
   padding: 10px 18px; 
   border-radius: 8px;
-  color: white; 
   cursor: pointer; 
   font-weight: 600;
   font-size: 14px;
-  transition: background-color 0.2s ease, transform 0.2s ease; 
+  transition: all 0.2s ease; 
 } 
 
 .logout-btn:hover {
-  background: #dc2626; 
-  transform: translateY(-2px); /* Hover pe halka sa upar aayega */
+  background: #ef4444; 
+  color: white;
+  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .card-grid {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center; /* 👈 Yeh last row ko center karega */
+  justify-content: center;
   gap: 20px; 
   width: 100%;
-  
-  
-  
 }
 
 .dash-card {
- 
   width: 320px; 
-  flex-shrink: 0; /* Shrink hone se rokega */
+  flex-shrink: 0; 
   min-height: 160px;
-  
   display: flex;
   flex-direction: column;
   justify-content: center; 
   
-  /* ✨ UPGRADED: Glassmorphism effect */
+  /* Glassmorphism effect */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   
-  /* Accent border top pe, baaki subtle white */
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-top: 3px solid #8b5cf6; 
 
   padding: 24px;
   border-radius: 12px;
   cursor: pointer;
-
-  min-height: 140px;
   
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .dash-card:hover {
   transform: translateY(-5px); 
-  
-  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4); 
+  box-shadow: 0 12px 25px rgba(139, 92, 246, 0.15); /* ✨ Subtle purple glow matching matches card */
   border-color: #8b5cf6; 
 }
 
 .dash-card h3 {
-  font-size: 20px; /* 👈 Font size thoda chota kiya */
+  font-size: 20px;
   margin: 0 0 10px 0;
   display: flex;
   align-items: center;
@@ -322,9 +325,9 @@ body {
 }
 
 .dash-card p {
- color: #94a3b8;
+  color: #94a3b8;
   line-height: 1.5;
-  font-size: 14px; /* 👈 Subtext thoda crisp kiya */
+  font-size: 14px;
   margin: 0;
 }
 
@@ -333,13 +336,13 @@ body {
 ========================= */
 @media (max-width: 600px) {
   .dashboard-container {
-    padding: 24px 16px; /* Phone par side space kam kiya */
+    padding: 24px 16px;
   }
   .dashboard-header {
-    flex-direction: column; /* 👈 Title aur Logout button ab ek ke neeche ek clean stack honge */
-    align-items: flex-start; /* Sab kuch left-aligned rahega */
-    gap: 16px; /* Dono ke beech achha gap */
-    margin-bottom: 35px; /* 👈 Header ko cards se door kiya taaki stacked look na lage */
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 35px;
     width: 100%;
   }
   .dashboard-header h2 {
@@ -347,23 +350,20 @@ body {
     letter-spacing: -0.5px;
   }
   .logout-btn {
-    width: 100%; /* 👈 Mobile par full-width button professional aur easy-to-tap lagta hai */
+    width: 100%;
     text-align: center;
-    padding: 12px; /* Touch target bada karne ke liye */
+    padding: 12px;
     font-size: 15px;
   }
   .card-grid {
-    
     gap: 20px;
   }
-  
   .dash-card {
     width: 100%;
     max-width: 100%;
     flex-shrink: 1;
     padding: 24px 20px;
     min-height: auto;
-    
   }
 }
 
@@ -1507,6 +1507,11 @@ button.eye-btn-text {
 
 
 @media (max-width: 600px) {
+  .requests-grid {
+    grid-template-columns: 1fr;
+    gap: 40px; /* Space between Incoming and Sent sections */
+  }
+
   .requests-container {
     padding: 24px 16px; /* Container ki padding optimized ki taaki content push na ho */
     margin: 20px 16px;  /* Heavy outer margin ko kam kiya */
@@ -1614,9 +1619,10 @@ button.eye-btn-text {
   justify-content: center;
   gap: 10px;
 }
+
 /* =========================================
-   ADMIN USERS PAGE STYLES
-========================================= */
+   🕵️‍♂️ ADMIN USERS PAGE STYLES
+   ========================================= */
 
 /* Main Container */
 .admin-container {
@@ -1624,6 +1630,30 @@ button.eye-btn-text {
   margin: 0 auto;
   padding: 30px 20px;
   color: #f8fafc;
+}
+
+/* ✨ NEW: Premium Admin Back Button */
+.admin-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 25px;
+  transition: all 0.2s ease;
+  width: fit-content;
+}
+
+.admin-back-btn:hover {
+  color: #8b5cf6;
+  border-color: rgba(139, 92, 246, 0.3);
+  background: rgba(139, 92, 246, 0.05);
 }
 
 .admin-container h2 {
@@ -1638,7 +1668,7 @@ button.eye-btn-text {
   margin-bottom: 30px;
   border-radius: 10px;
   
-  /* ✨ UPGRADED: Glassmorphism Search Bar */
+  /* ✨ Glassmorphism Search Bar */
   background: rgba(30, 41, 59, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1666,19 +1696,19 @@ button.eye-btn-text {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 24px;
-  align-items: start; /* 🔹 Perfect catch: Prevents ugly stretching */
+  align-items: start; /* Prevents ugly stretching */
 }
 
 /* 🃏 Individual User Card */
 .admin-card {
-  /* ✨ UPGRADED: Premium Glass Card */
+  /* ✨ Premium Glass Card */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-top: 4px solid #8b5cf6; /* Signature Neon Purple */
-  border-radius: 16px; /* Smoother modern corners */
+  border-radius: 16px; 
   padding: 24px;
   
   display: flex;
@@ -1747,71 +1777,52 @@ button.eye-btn-text {
   background-color: #7c3aed;
   transform: translateY(-2px);
 }
-/* =========================
-   📱 MOBILE RESPONSIVENESS
-========================= */
-@media (max-width: 600px) {
-  .admin-container {
-    padding: 20px 12px; /* Container ki side spacing optimized ki */
-  }
 
-  .admin-container h2 {
-    font-size: 1.5rem;
-    margin-bottom: 15px;
-  }
+/* 🔢 Cleaned Pagination Layout */
+.admin-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 30px;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
 
-  .search-input {
-    padding: 12px 14px; /* Search bar ko compact kiya phone touch ke liye */
-    margin-bottom: 20px;
-    font-size: 0.95rem;
-  }
+.admin-page-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  color: white;
+  border: none;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
 
-  .admin-grid {
-    gap: 16px; /* Cards ke beech ka gap grid responsive ke sath sleek kiya */
-  }
+.admin-page-btn:not(:disabled) {
+  cursor: pointer;
+}
 
-  .admin-card {
-    padding: 20px 16px; /* Inner card data ko breathing room diya */
-  }
-
-  /* 🔔 Modal Layout Fixes */
-  .modal-content {
-    padding: 24px 16px; /* Modal box compact kiya chote screens ke liye */
-    width: 95%; /* Taaki sides se screen se na chipke */
-  }
-
-  .modal-content h3 {
-    font-size: 1.2rem;
-    padding-bottom: 8px;
-    margin-bottom: 16px;
-  }
-
-  .pref-grid-modal {
-    grid-template-columns: 1fr; /* 👈 2 columns se badal kar ab modal details ek ke neeche ek aayengi */
-    gap: 10px;
-  }
-
-  .pref-grid-modal p {
-    padding: 10px 12px;
-    font-size: 0.85rem; /* Text size chota phone screen wrap prevent karne ke liye */
-  }
+.admin-page-btn:not(:disabled):hover {
+  color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.1);
 }
 
 
 /* =========================================
    MODAL / POP-UP STYLES
-========================================= */
+   ========================================= */
 .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  /* ✨ UPGRADED: Thoda aur dark kiya aur blur badhaya for focus */
   background: rgba(0, 0, 0, 0.75); 
   backdrop-filter: blur(8px); 
   -webkit-backdrop-filter: blur(8px);
-  
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1819,26 +1830,22 @@ button.eye-btn-text {
 }
 
 .modal-content {
-  /* ✨ UPGRADED: Premium Glass Modal */
   background: rgba(30, 41, 59, 0.95);
- 
-  
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-top: 4px solid #8b5cf6; /* Signature Neon Purple Theme */
-  border-radius: 16px; /* Smooth modern corners */
+  border-top: 4px solid #8b5cf6; 
+  border-radius: 16px; 
   padding: 30px;
   width: 90%;
   max-width: 500px;
   position: relative;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 20px rgba(139, 92, 246, 0.15); 
-  /* Jaisa aapne likha tha: Koi animation nahi, bas direct show hoga */
 }
 
 .modal-content h3 {
   margin-top: 0;
   margin-bottom: 20px;
   color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle divider */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
   padding-bottom: 10px;
   font-size: 1.4rem;
 }
@@ -1857,10 +1864,9 @@ button.eye-btn-text {
 
 .close-btn:hover {
   color: #ef4444; 
-  transform: scale(1.1); /* Hover par halka sa pop hoke red hoga */
+  transform: scale(1.1); 
 }
 
-/* Modal Internal Grid */
 .pref-grid-modal {
   display: grid;
   grid-template-columns: 1fr 1fr; 
@@ -1869,7 +1875,6 @@ button.eye-btn-text {
 
 .pref-grid-modal p {
   margin: 0;
-  /* ✨ UPGRADED: Inner Glass Boxes */
   background: rgba(15, 23, 42, 0.5); 
   padding: 12px 14px;
   border-radius: 8px;
@@ -1881,7 +1886,56 @@ button.eye-btn-text {
 
 .pref-grid-modal p:hover {
   background: rgba(15, 23, 42, 0.8);
-  border-color: rgba(139, 92, 246, 0.3); /* Data padhte waqt hover par subtle purple border */
+  border-color: rgba(139, 92, 246, 0.3); 
+}
+
+/* =========================
+   📱 MOBILE RESPONSIVENESS
+========================= */
+@media (max-width: 600px) {
+  .admin-container {
+    padding: 20px 12px; 
+  }
+
+  .admin-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+  }
+
+  .search-input {
+    padding: 12px 14px; 
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .admin-grid {
+    gap: 16px; 
+  }
+
+  .admin-card {
+    padding: 20px 16px; 
+  }
+
+  .modal-content {
+    padding: 24px 16px; 
+    width: 95%; 
+  }
+
+  .modal-content h3 {
+    font-size: 1.2rem;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pref-grid-modal {
+    grid-template-columns: 1fr; 
+    gap: 10px;
+  }
+
+  .pref-grid-modal p {
+    padding: 10px 12px;
+    font-size: 0.85rem; 
+  }
 }
 
 /* =========================
@@ -2013,4 +2067,39 @@ button.eye-btn-text {
 
   
 
+}
+
+/* ✨ Sliding Glow (Shimmer) Animation ke liye CSS ✨ */
+.btn-loading {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none; /* User isko double-click na kar paye */
+  opacity: 0.8;
+}
+
+/* Yeh pseudo-element wo chamakti hui light banayega */
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg); /* Thoda tircha effect dene ke liye */
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -150%;
+  }
+  100% {
+    left: 250%; /* Light wave ko left se right bhejenge */
+  }
 }

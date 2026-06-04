@@ -1,31 +1,33 @@
 import { useEffect, useState } from "react";
-// ✨ Imported Lucide icons to replace emojis
-import { Link, ChevronLeft, ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom"; 
+import { Link, ChevronLeft, ChevronRight, Check, X, ArrowLeft } from "lucide-react";
 
 function Requests() {
+  const navigate = useNavigate();
+  
   const [incoming, setIncoming] = useState([]);
   const [outgoing, setOutgoing] = useState([]);
 
-  // ✨ NAYA: Pagination States for Incoming
+  // Pagination States
   const [incomingPage, setIncomingPage] = useState(1);
   const [incomingTotalPages, setIncomingTotalPages] = useState(1);
 
-  // ✨ NAYA: Pagination States for Outgoing
   const [outgoingPage, setOutgoingPage] = useState(1);
   const [outgoingTotalPages, setOutgoingTotalPages] = useState(1);
 
-  // Pagination Limit (ek page pe kitni requests dikhani hain)
-  const requestsPerPage = 5; 
+  // ✨ Processing state to lock spam/double clicks on accept/reject
+  const [processingId, setProcessingId] = useState(null);
 
+  const requestsPerPage = 5; 
   const token = localStorage.getItem("token");
 
-  // ✨ NAYA: Incoming ke liye alag useEffect taaki sirf page change hone pe incoming fetch ho
+  // Fetch Incoming requests on page change
   useEffect(() => {
     if (!token) return;
     fetchIncoming();
   }, [token, incomingPage]);
 
-  // ✨ NAYA: Outgoing ke liye alag useEffect
+  // Fetch Outgoing requests on page change
   useEffect(() => {
     if (!token) return;
     fetchOutgoing();
@@ -33,7 +35,6 @@ function Requests() {
 
   const fetchIncoming = async () => {
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/incoming?page=${incomingPage}&limit=${requestsPerPage}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -43,7 +44,6 @@ function Requests() {
       if (!res.ok) return;
 
       const data = await res.json();
-      // ✨ NAYA: Naye backend format (data.data aur data.total_pages) ke hisaab se state update
       if (data && data.data) {
         setIncoming(data.data);
         setIncomingTotalPages(data.total_pages);
@@ -51,13 +51,12 @@ function Requests() {
         setIncoming(data || []);
       }
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching incoming requests:", err);
     }
   };
 
   const fetchOutgoing = async () => {
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/outgoing?page=${outgoingPage}&limit=${requestsPerPage}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -67,7 +66,6 @@ function Requests() {
       if (!res.ok) return;
 
       const data = await res.json();
-      // ✨ NAYA: Naye backend format ke hisaab se state update
       if (data && data.data) {
         setOutgoing(data.data);
         setOutgoingTotalPages(data.total_pages);
@@ -75,13 +73,13 @@ function Requests() {
         setOutgoing(data || []);
       }
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching outgoing requests:", err);
     }
   };
 
   const acceptRequest = async (id) => {
+    setProcessingId(id);
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/${id}/accept`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
@@ -89,13 +87,15 @@ function Requests() {
 
       if (res.ok) fetchIncoming();
     } catch (err) {
-      console.log(err);
+      console.error("Error accepting request:", err);
+    } finally {
+      setProcessingId(null);
     }
   };
 
   const rejectRequest = async (id) => {
+    setProcessingId(id);
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/${id}/reject`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
@@ -103,17 +103,51 @@ function Requests() {
 
       if (res.ok) fetchIncoming();
     } catch (err) {
-      console.log(err);
+      console.error("Error rejecting request:", err);
+    } finally {
+      setProcessingId(null);
     }
   };
 
   return (
     <div className="requests-container">
-      {/* ✨ Replaced 🔗 emoji with Lucide Link icon */}
+      
+      {/* ✨ UPGRADED: Sleek Back to Dashboard Navigation Button */}
+      <button 
+        onClick={() => navigate("/dashboard")}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          background: "rgba(255, 255, 255, 0.05)",
+          border: "1px solid rgba(255, 255, 255, 0.1)",
+          color: "#94a3b8",
+          padding: "8px 14px",
+          borderRadius: "8px",
+          cursor: "pointer",
+          fontSize: "0.85rem",
+          fontWeight: "500",
+          marginBottom: "25px",
+          transition: "all 0.2s ease",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.color = "#8b5cf6";
+          e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)";
+          e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.color = "#94a3b8";
+          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
+          e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+        }}
+      >
+        <ArrowLeft size={16} /> Back to Dashboard
+      </button>
+
       <h2 className="flex-center">
         <Link color="#8b5cf6" size={28} /> Connections
       </h2>
-      <p className="subtitle text-center ">Manage your roommate requests</p>
+      <p className="subtitle text-center">Manage your roommate requests</p>
 
       <div className="requests-grid">
         
@@ -129,8 +163,22 @@ function Requests() {
                 <p className="name">{req.sender?.name || "Unknown User"}</p>
                 {req.status === "pending" ? (
                   <div className="actions">
-                    <button className="accept-btn" onClick={() => acceptRequest(req.id)}>Accept</button>
-                    <button className="reject-btn" onClick={() => rejectRequest(req.id)}>Reject</button>
+                    <button 
+                      className="accept-btn" 
+                      onClick={() => acceptRequest(req.id)}
+                      disabled={processingId === req.id}
+                      style={{ display: "flex", alignItems: "center", gap: "4px" }}
+                    >
+                      <Check size={16} /> {processingId === req.id ? "..." : "Accept"}
+                    </button>
+                    <button 
+                      className="reject-btn" 
+                      onClick={() => rejectRequest(req.id)}
+                      disabled={processingId === req.id}
+                      style={{ display: "flex", alignItems: "center", gap: "4px" }}
+                    >
+                      <X size={16} /> {processingId === req.id ? "..." : "Reject"}
+                    </button>
                   </div>
                 ) : (
                   <span className={`status ${req.status}`}>{req.status}</span>
@@ -139,9 +187,8 @@ function Requests() {
             ))
           )}
 
-          {/* ✨ FIXED: Buttons ab condition se bahar hain, hamesha dikhenge agar pages > 1 hain */}
           {incomingTotalPages > 1 && (
-            <div className="mini-pagination" >
+            <div className="mini-pagination">
               <button 
                 className="page-btn"
                 onClick={() => setIncomingPage(prev => Math.max(prev - 1, 1))} 
@@ -176,9 +223,8 @@ function Requests() {
             ))
           )}
 
-          {/* ✨ FIXED: Sent ke buttons bhi bahar nikal diye */}
           {outgoingTotalPages > 1 && (
-            <div className="mini-pagination" >
+            <div className="mini-pagination">
               <button 
                 className="page-btn"
                 onClick={() => setOutgoingPage(prev => Math.max(prev - 1, 1))} 

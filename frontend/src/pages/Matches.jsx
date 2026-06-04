@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-// ✨ Imported Lucide icons to replace emojis
+import { useNavigate } from "react-router-dom"; // ✨ Imported useNavigate
 import { 
   Sparkles, 
   Star, 
@@ -13,7 +13,8 @@ import {
   Clock, 
   X,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  ArrowLeft // ✨ Imported ArrowLeft for Back Button
 } from "lucide-react";
 
 function Matches() {
@@ -23,11 +24,15 @@ function Matches() {
   const [blockedUsers, setBlockedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // ✨ NEW: Specific action loading state track karne ke liye (e.g., "connect-123", "block-456")
+  const [actionLoading, setActionLoading] = useState(null);
+
   // Pagination States
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1); 
   const matchesPerPage = 6; 
 
+  const navigate = useNavigate(); // ✨ Initialized navigate
   const token = localStorage.getItem("token");
 
   useEffect(() => {
@@ -38,7 +43,6 @@ function Matches() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
 
-        // ✨ Hardcoded IPs replaced with Environment Variable
         const res1 = await fetch(
           `${import.meta.env.VITE_API_URL}/matches/me?page=${currentPage}&limit=${matchesPerPage}`, 
           { headers }
@@ -82,6 +86,7 @@ function Matches() {
 
   // 🔹 SEND REQUEST
   const sendRequest = async (receiver_id) => {
+    setActionLoading(`connect-${receiver_id}`); // ✨ Animation Start
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/send?receiver_id=${receiver_id}`, {
         method: "POST",
@@ -90,30 +95,25 @@ function Matches() {
       
       if (res.ok) {
         const data = await res.json(); 
-        
         setOutgoingRequests((prev) => [
           ...prev, 
-          { 
-            id: data.id, 
-            receiver: { id: receiver_id }, 
-            status: "pending" 
-          }
+          { id: data.id, receiver: { id: receiver_id }, status: "pending" }
         ]);
-        
-        console.log("UI updated to Pending/Sent successfully!");
       } else {
         const errorData = await res.json();
-        console.error("Backend Error:", errorData);
-        alert(errorData.error || errorData.detail || "Something went wrong. Please try again.");
+        alert(errorData.error || errorData.detail || "Something went wrong.");
       }
     } catch (err) { 
       console.log(err); 
       alert("Network error: Could not connect to the server.");
+    } finally {
+      setActionLoading(null); // ✨ Animation Stop
     }
   };
 
   // 🔹 CANCEL REQUEST
   const cancelRequest = async (request_id) => {
+    setActionLoading(`cancel-${request_id}`); // ✨ Animation Start
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/requests/${request_id}`, {
         method: "DELETE",
@@ -122,11 +122,13 @@ function Matches() {
       if (res.ok) {
         setOutgoingRequests((prev) => prev.filter((r) => r.id !== request_id));
       }
-    } catch (err) { console.log(err); }
+    } catch (err) { console.log(err); } 
+    finally { setActionLoading(null); }
   };
 
   // 🔹 BLOCK
   const blockUser = async (user_id) => {
+    setActionLoading(`block-${user_id}`); // ✨ Animation Start
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/block/${user_id}`, {
         method: "POST",
@@ -136,10 +138,12 @@ function Matches() {
         setBlockedUsers((prev) => [...prev, user_id]);
       }
     } catch (err) { console.log(err); }
+    finally { setActionLoading(null); }
   };
 
   // 🔹 UNBLOCK
   const unblockUser = async (user_id) => {
+    setActionLoading(`unblock-${user_id}`); // ✨ Animation Start
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/block/${user_id}`, {
         method: "DELETE",
@@ -149,11 +153,11 @@ function Matches() {
         setBlockedUsers((prev) => prev.filter((id) => id !== user_id));
       }
     } catch (err) { console.log(err); }
+    finally { setActionLoading(null); }
   };
 
   const getPercentage = (sim) => Math.round(sim * 100);
   
-  //  Helper function updated to return Lucide icons with colors instead of emojis
   const getMatchInfo = (sim) => {
     if (sim > 0.8) return { text: "Excellent match", icon: <Flame size={18} color="#fbbf24" /> };
     if (sim > 0.5) return { text: "Good match", icon: <ThumbsUp size={18} color="#34d399" /> };
@@ -170,7 +174,6 @@ function Matches() {
 
   return (
     <div className="matches-container">
-      {/* ✨ Replaced ✨ emoji */}
       <h2 className="page-title">
         <Sparkles color="#8b5cf6" size={28} /> Your Matches
       </h2>
@@ -179,7 +182,7 @@ function Matches() {
       {loading ? (
         <div className="loader-container">
           <div className="spinner"></div>
-        <p className="loader-text">Finding best matches for you...</p>
+          <p className="loader-text">Finding best matches for you...</p>
         </div>
       ) : matches.length === 0 ? (
         <p className="loading-text">No matches found</p>
@@ -200,7 +203,6 @@ function Matches() {
                   key={match.user.id}
                   className={`match-card ${absoluteIndex === 0 ? "best-match" : ""} ${isBlocked ? "blocked" : ""}`}
                 >
-                  {/* ✨ Replaced ⭐ emoji */}
                   {absoluteIndex === 0 && (
                     <span className="badge" >
                       <Star size={14} fill="currentColor" /> Best Match
@@ -212,7 +214,6 @@ function Matches() {
                     {match.user.hostel} • {match.user.block}
                   </p>
 
-                  {/* ✨ Replaced match label emojis */}
                   <p className="match-label" >
                     {matchInfo.icon} {matchInfo.text}
                   </p>
@@ -233,7 +234,6 @@ function Matches() {
 
                   {contact && (
                     <div className="contact-box">
-                      {/* ✨ Replaced 📧 and 📞 emojis */}
                       <p >
                         <Mail size={16} color="#a39bb8" /> {contact.email}
                       </p>
@@ -248,40 +248,56 @@ function Matches() {
                   <div className="action-buttons">
                     {isBlocked ? (
                       <>
-                      <p className="blocked-text">
-                        {/* ✨ Added Red color for Blocked */}
+                        <p className="blocked-text">
                           <Ban size={18} color="#ef4444" /> Blocked
                         </p>
-                        <button className="btn-outline" onClick={() => unblockUser(match.user.id)}>Unblock</button>
+                        {/* ✨ Added Loading to Unblock */}
+                        <button 
+                          className={`btn-outline ${actionLoading === `unblock-${match.user.id}` ? "btn-loading" : ""}`} 
+                          onClick={() => unblockUser(match.user.id)}
+                          disabled={!!actionLoading}
+                        >
+                          Unblock
+                        </button>
                       </>
                     ) : (
                       <>
                         {contact ? (
-                          // ✨ Added Green color for Connected
-                          <button 
-                            disabled 
-                            className="btn-success">
-                            
-                          
+                          <button disabled className="btn-success">
                             <CheckCircle size={18} color="#10b981" /> Connected
                           </button>
                         ) : request ? (
                           <>
-                            {/* ✨ Added Yellow color for Request Sent */}
-                            <button 
-                              disabled 
-                              className="btn-warning"
-                            >
+                            <button disabled className="btn-warning">
                               <Clock size={18} color="#eab308" /> Request Sent
                             </button>
-                            <button className="btn-danger" onClick={() => cancelRequest(request.id)} >
+                            {/* ✨ Added Loading to Cancel */}
+                            <button 
+                              className={`btn-danger ${actionLoading === `cancel-${request.id}` ? "btn-loading" : ""}`} 
+                              onClick={() => cancelRequest(request.id)} 
+                              disabled={!!actionLoading}
+                            >
                               <X size={18} /> Cancel
                             </button>
                           </>
                         ) : (
-                          <button onClick={() => sendRequest(match.user.id)}>Connect</button>
+                          /* ✨ Added Loading to Connect */
+                          <button 
+                            className={actionLoading === `connect-${match.user.id}` ? "btn-loading" : ""}
+                            onClick={() => sendRequest(match.user.id)}
+                            disabled={!!actionLoading}
+                          >
+                            Connect
+                          </button>
                         )}
-                        <button className="btn-danger" onClick={() => blockUser(match.user.id)}>Block</button>
+                        {/* ✨ Added Loading to Block */}
+                        <button 
+                          className={`btn-danger ${actionLoading === `block-${match.user.id}` ? "btn-loading" : ""}`} 
+                          onClick={() => blockUser(match.user.id)}
+                          disabled={!!actionLoading}
+                        >
+                          Block
+                        </button>
                       </>
                     )}
                   </div>
@@ -292,7 +308,6 @@ function Matches() {
 
           {totalPages > 1 && (
             <div className="pagination-controls">
-              {/* ✨ Replaced arrows with Lucide Chevron icons */}
               <button onClick={handlePrevPage} disabled={currentPage === 1} >
                 <ChevronLeft size={18} /> Previous
               </button>
@@ -306,6 +321,17 @@ function Matches() {
           )}
         </>
       )}
+      
+      {/* ✨ Added Consistent Back Button at the bottom */}
+      <div style={{ marginTop: "30px", display: "flex", justifyContent: "center" }}>
+        <button 
+          className="back-btn" 
+          onClick={() => navigate("/dashboard")}
+        >
+          <ArrowLeft size={20} /> Back
+        </button>
+      </div>
+
     </div>
   );
 }

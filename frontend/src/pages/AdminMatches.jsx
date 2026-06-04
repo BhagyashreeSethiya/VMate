@@ -6,7 +6,8 @@ import {
   SearchX, 
   Star, 
   ChevronLeft, 
-  ChevronRight 
+  ChevronRight,
+  ArrowLeft // ✨ NEW: Added ArrowLeft for Back Button
 } from "lucide-react";
 
 function AdminMatches() {
@@ -18,7 +19,7 @@ function AdminMatches() {
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // ✨ NAYI STATES: Matches ki pagination ke liye
+  // Matches ki pagination ke liye
   const [matchPage, setMatchPage] = useState(1);
   const [matchTotalPages, setMatchTotalPages] = useState(1);
 
@@ -31,7 +32,6 @@ function AdminMatches() {
 
   const fetchUsers = async () => {
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/users/admin`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -73,7 +73,6 @@ function AdminMatches() {
     setLoading(true);
 
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(
         `${import.meta.env.VITE_API_URL}/matches/${user.id}?page=${page}&limit=6`,
         {
@@ -106,7 +105,40 @@ function AdminMatches() {
 
   return (
     <div className="admin-container">
-      {/* ✨ Replaced ❤️ emoji */}
+      
+      {/* ✨ NEW: Premium Back Button */}
+      <button 
+        onClick={() => navigate(-1)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          background: "rgba(255, 255, 255, 0.05)",
+          border: "1px solid rgba(255, 255, 255, 0.1)",
+          color: "#94a3b8",
+          padding: "8px 14px",
+          borderRadius: "8px",
+          cursor: "pointer",
+          fontSize: "0.85rem",
+          fontWeight: "500",
+          marginBottom: "25px",
+          transition: "all 0.2s ease",
+          width: "fit-content"
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.color = "#8b5cf6";
+          e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)";
+          e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.color = "#94a3b8";
+          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
+          e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+        }}
+      >
+        <ArrowLeft size={16} /> Back
+      </button>
+
       <h2 style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <Heart color="#8b5cf6" size={28} /> Matches Dashboard
       </h2>
@@ -167,7 +199,6 @@ function AdminMatches() {
       {/* EMPTY STATE */}
       {selectedUser && !loading && matches.length === 0 && (
         <div className="contact-box" style={{ textAlign: "center", maxWidth: "400px", margin: "0 auto", padding: "30px 20px" }}>
-          {/* ✨ Replaced 👀 emoji with SearchX icon */}
           <SearchX color="#94a3b8" size={32} style={{ margin: "0 auto 10px", display: "block" }} />
           <p>No matches found</p>
           <span style={{ color: "#94a3b8", fontSize: "0.85rem", display: "block", marginTop: "5px" }}>
@@ -183,13 +214,12 @@ function AdminMatches() {
             {matches.map((m, index) => {
               const percent = getPercent(m.similarity);
               
-              // ✨ Best match logic
+              // Best match logic
               const isBestMatch = matchPage === 1 && index === 0 && percent > 0;
 
               return (
                 <div key={m.user.id} className="match-card" style={{ position: "relative" }}>
                   
-                  {/* ✨ Replaced ⭐ emoji */}
                   {isBestMatch && (
                     <span className="badge" style={{ position: "absolute", top: "15px", right: "15px", display: "flex", alignItems: "center", gap: "4px" }}>
                       <Star size={14} fill="currentColor" /> Best Match
@@ -234,7 +264,6 @@ function AdminMatches() {
           {/* MATCHES PAGINATION BUTTONS */}
           {matchTotalPages > 1 && (
             <div className="mini-pagination" style={{ display: "flex", justifyContent: "space-between", marginTop: "25px", fontSize: "14px" }}>
-              {/* ✨ Replaced arrows with Chevron icons */}
               <button 
                 style={{ display: "flex", alignItems: "center", gap: "4px", background: "transparent", color: "white", border: "none", cursor: matchPage > 1 ? "pointer" : "not-allowed", opacity: matchPage > 1 ? 1 : 0.5 }}
                 onClick={() => fetchMatches(selectedUser, Math.max(matchPage - 1, 1))} 

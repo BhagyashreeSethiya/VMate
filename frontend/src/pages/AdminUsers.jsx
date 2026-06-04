@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// ✨ Imported Lucide icons to replace all emojis
 import { 
   Users, 
   ChevronLeft, 
@@ -13,7 +12,8 @@ import {
   Bed, 
   Snowflake, 
   BedDouble, 
-  Smile 
+  Smile,
+  ArrowLeft // ✨ Added Lucide icon for Back Button
 } from "lucide-react";
 
 function AdminUsers() {
@@ -21,9 +21,9 @@ function AdminUsers() {
   const [search, setSearch] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // ✨ NAYI STATES: Frontend Pagination ke liye
+  // Frontend Pagination States
   const [currentPage, setCurrentPage] = useState(1);
-  const usersPerPage = 6; // Ek page par kitne users dikhane hain
+  const usersPerPage = 6; 
 
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
@@ -34,7 +34,6 @@ function AdminUsers() {
 
   const fetchUsers = async () => {
     try {
-      // ✨ Hardcoded IP replaced with Environment Variable
       const res = await fetch(`${import.meta.env.VITE_API_URL}/users/admin`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -49,18 +48,17 @@ function AdminUsers() {
       const data = await res.json();
       setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.log(err);
+      console.error("Failed to fetch admin users:", err);
       setUsers([]);
     }
   };
 
-  // 🔍 Search Handling (Reset page to 1 when searching)
   const handleSearch = (e) => {
     setSearch(e.target.value);
-    setCurrentPage(1); // Jab bhi kuch type ho, page 1 par wapas aao
+    setCurrentPage(1); 
   };
 
-  // 1. Pehle users ko filter karo search query ke hisaab se
+  // Filter users by search query
   const filteredUsers = users.filter((user) => {
     const q = search.toLowerCase();
     return (
@@ -70,14 +68,22 @@ function AdminUsers() {
     );
   });
 
-  // ✨ 2. Pagination Logic: Filtered users ko slice karo current page ke hisaab se
+  // Pagination Logic
   const totalPages = Math.ceil(filteredUsers.length / usersPerPage) || 1;
   const startIndex = (currentPage - 1) * usersPerPage;
   const currentUsers = filteredUsers.slice(startIndex, startIndex + usersPerPage);
 
   return (
     <div className="admin-container">
-      {/* ✨ Replaced 👥 emoji */}
+      
+      {/* ✨ NEW: Premium Back Button (Navigates to previous screen/dashboard) */}
+      <button 
+        onClick={() => navigate(-1)} 
+        className="admin-back-btn"
+      >
+        <ArrowLeft size={16} /> Back
+      </button>
+
       <h2 style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <Users color="#8b5cf6" size={28} /> All Users
       </h2>
@@ -91,13 +97,12 @@ function AdminUsers() {
       />
 
       {filteredUsers.length === 0 ? (
-        <p>No users found</p>
+        <p className="meta" style={{ textAlign: "center", marginTop: "40px" }}>No users found</p>
       ) : (
         <>
           <div className="admin-grid">
-            {/* ✨ CHANGED: filteredUsers.map ki jagah currentUsers.map */}
             {currentUsers.map((user) => (
-              <div key={user.id} className="card admin-card">
+              <div key={user.id} className="admin-card">
                 <h3>{user.name}</h3>
                 <p className="meta">{user.email}</p>
                 <p className="meta">{user.hostel} • {user.block}</p>
@@ -116,13 +121,14 @@ function AdminUsers() {
             ))}
           </div>
 
-          {/* ✨ PAGINATION CONTROLS with Lucide icons */}
+          {/* ✨ Cleaned Pagination Controls (Classes applied instead of inline styles) */}
           {totalPages > 1 && (
-            <div className="mini-pagination" style={{ display: "flex", justifyContent: "space-between", marginTop: "25px", fontSize: "14px" }}>
+            <div className="admin-pagination">
               <button 
-                style={{ display: "flex", alignItems: "center", gap: "4px", background: "transparent", color: "white", border: "none", cursor: currentPage > 1 ? "pointer" : "not-allowed", opacity: currentPage > 1 ? 1 : 0.5 }}
+                className="admin-page-btn"
                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))} 
                 disabled={currentPage === 1}
+                style={{ opacity: currentPage > 1 ? 1 : 0.5 }}
               >
                 <ChevronLeft size={16} /> Prev
               </button>
@@ -130,9 +136,10 @@ function AdminUsers() {
               <span>Page {currentPage} of {totalPages}</span>
               
               <button 
-                style={{ display: "flex", alignItems: "center", gap: "4px", background: "transparent", color: "white", border: "none", cursor: currentPage < totalPages ? "pointer" : "not-allowed", opacity: currentPage < totalPages ? 1 : 0.5 }}
+                className="admin-page-btn"
                 onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))} 
                 disabled={currentPage === totalPages}
+                style={{ opacity: currentPage < totalPages ? 1 : 0.5 }}
               >
                 Next <ChevronRight size={16} />
               </button>
@@ -153,7 +160,6 @@ function AdminUsers() {
             
             {selectedUser.preference ? (
               <div className="pref-grid-modal">
-                {/* ✨ Replaced emojis with neatly aligned Lucide icons */}
                 <p style={{ display: "flex", alignItems: "center", gap: "8px" }}><Moon size={16} color="#a39bb8" /> <strong>Sleep:</strong> {selectedUser.preference.sleeping_time || "-"}</p>
                 <p style={{ display: "flex", alignItems: "center", gap: "8px" }}><BookOpen size={16} color="#a39bb8" /> <strong>Study:</strong> {selectedUser.preference.study_time || "-"}</p>
                 <p style={{ display: "flex", alignItems: "center", gap: "8px" }}><Sparkles size={16} color="#a39bb8" /> <strong>Clean:</strong> {selectedUser.preference.cleanliness_level || "-"}</p>
@@ -165,7 +171,7 @@ function AdminUsers() {
                 <p style={{ display: "flex", alignItems: "center", gap: "8px" }}><Smile size={16} color="#a39bb8" /> <strong>Vibe:</strong> {selectedUser.preference.personality || "-"}</p>
               </div>
             ) : (
-              <p style={{ color: "gray", marginTop: "20px" }}>No preferences set by this user.</p>
+              <p style={{ color: "gray", marginTop: "20px", textAlign: "center" }}>No preferences set by this user.</p>
             )}
           </div>
         </div>
