@@ -42,7 +42,7 @@ function Register() {
     // 🎓 2. Domain Validation Lock
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.endsWith("@vitbhopal.ac.in")) {
-      setMessage("Failed: Only official @vitbhopal.ac.in email addresses are allowed.");
+      setMessage("Failed: Use only VIT email address .");
       setLoading(false);
       return;
     }
@@ -141,7 +141,7 @@ function Register() {
                 <input 
                   name="email" 
                   type="email" 
-                  placeholder="username202x@vitbhopal.ac.in" 
+                  placeholder="Enter your VIT email" 
                   value={form.email} 
                   onChange={handleChange} 
                   disabled={loading}

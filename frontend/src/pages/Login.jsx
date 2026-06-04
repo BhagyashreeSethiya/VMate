@@ -33,12 +33,12 @@ function Login() {
 
     // 🎓 2. Validity Checks
     if (!targetEmail.endsWith("@vitbhopal.ac.in")) {
-      setError("Failed: Access Denied. Only @vitbhopal.ac.in emails are allowed.");
+      setError("Failed: Invalid email.");
       return;
     }
 
     if (password.length < 6) {
-      setError("Failed: Password must be at least 6 characters long.");
+      setError("Failed: Wrong Password.");
       return;
     }
 
@@ -96,7 +96,7 @@ function Login() {
             <label>Email</label>
             <input
               type="email"
-              placeholder="username202x@vitbhopal.ac.in"
+              placeholder="Enter your VIT email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isLoading}

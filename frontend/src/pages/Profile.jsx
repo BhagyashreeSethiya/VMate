@@ -58,7 +58,7 @@ function Profile() {
 
     // 🎓 2. Domain Validation Lock
     if (!email.trim().toLowerCase().endsWith("@vitbhopal.ac.in")) {
-      setMessage("Failed: Use only college email address.");
+      setMessage("Failed: Use only VIT email address.");
       return;
     }
 
