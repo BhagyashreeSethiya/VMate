@@ -63,8 +63,8 @@ function Register() {
     }
 
     // Updated according to the new block details
-    const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "SB"];
-    const validGirlsBlocks = ["G1", "G2", "SG"];
+    const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"];
+    const validGirlsBlocks = ["G1", "G2", "SB"];
 
     if (hostel === "Boys" && !validBoysBlocks.includes(cleanBlock)) {
       setMessage("Failed: Invalid Block. Valid Boys blocks are B1 to B8, and SB.");

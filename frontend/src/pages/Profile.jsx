@@ -92,8 +92,8 @@ function Profile() {
       cleanBlock = (normalizedHostel === "boys" ? "B" : "G") + cleanBlock;
     }
 
-    const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "SB"];
-    const validGirlsBlocks = ["G1", "G2", "SG"];
+    const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"];
+    const validGirlsBlocks = ["G1", "G2", "SB"];
 
     if (normalizedHostel === "boys" && !validBoysBlocks.includes(cleanBlock)) {
       setMessage("Failed: Invalid Block. Valid Boys blocks are B1 to B8, and SB.");
@@ -279,7 +279,7 @@ function Profile() {
           </div>
 
           <div className="input-group">
-            <label>Block (B1-B8, SB, G1, G2, SG)</label>
+            <label>Block (B1-B8, SB, G1, G2)</label>
             <input name="block" placeholder="e.g. B1, SB, G1" value={form.block || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 

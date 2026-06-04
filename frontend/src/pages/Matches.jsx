@@ -63,9 +63,15 @@ function Matches() {
         const contactsData = await res3.json();
         const outgoingData = await res4.json();
 
+        // ✨ FIX: Robust Data Parsing applied here
         if (matchesResponse && matchesResponse.data) {
+          // If backend sends { data: [...], total_pages: x }
           setMatches(matchesResponse.data);
-          setTotalPages(matchesResponse.total_pages);
+          setTotalPages(matchesResponse.total_pages || 1);
+        } else if (Array.isArray(matchesResponse)) {
+          // If backend directly sends an array [...]
+          setMatches(matchesResponse);
+          setTotalPages(1);
         } else {
           setMatches([]);
         }
