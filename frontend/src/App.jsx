@@ -1,5 +1,5 @@
 import {BrowserRouter as Router, Routes, Route} from "react-router-dom";
-import { Linkedin, Github, Mail } from 'lucide-react';
+import { Linkedin, GithubIcon, Mail } from 'lucide-react';
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -59,7 +59,7 @@ function App() {
       <Linkedin size={20} />
     </a>
     <a href="https://github.com/BhagyashreeSethiya" target="_blank" rel="noopener noreferrer" title="GitHub">
-      <Github size={20} />
+      <GithubIcon size={20} />
     </a>
     <a href="mailto:bhagyashreesethiya@gmail.com" title="Email">
       <Mail size={20} />
