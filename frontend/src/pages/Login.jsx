@@ -96,7 +96,7 @@ function Login() {
             <label>Email</label>
             <input
               type="email"
-              placeholder="Enter your VIT email"
+              placeholder="Enter your registered email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isLoading}
