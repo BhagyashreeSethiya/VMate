@@ -31,8 +31,7 @@ function Profile() {
       setForm(data);
     } catch (err) {
       console.log(err);
-    }  finally {
-      // ✨ Data aa gaya (ya error aa gaya), ab skeleton hatado
+    } finally {
       setIsFetching(false); 
     }
   };
@@ -47,7 +46,6 @@ function Profile() {
   const handleUpdate = async () => {
     setMessage("");
 
-    // Destructure variables for clean validation lookup
     const { name, email, phone, hostel, block, gender } = form;
 
     // 🔒 1. Mandatory Fields Guard
@@ -62,7 +60,7 @@ function Profile() {
       return;
     }
 
-    // 📱 3. Phone Format Regex (Check only if the user has entered something)
+    // 📱 3. Phone Format Regex
     if (phone?.trim()) {
       const phoneRegex = /^[0-9]{10}$/;
       if (!phoneRegex.test(phone.trim())) {
@@ -71,41 +69,41 @@ function Profile() {
       }
     }
 
-    // 🏢 4. Standardization Rules for Hostel and Gender
-    const normalizedHostel = hostel.trim().toLowerCase();
-    if (normalizedHostel !== "boys" && normalizedHostel !== "girls") {
-      setMessage("Failed: Hostel input must be exactly 'boys' or 'girls'.");
+    // 🏢 4. Standardization Rules (Strict Title Case Sync)
+    const trimmedHostel = hostel.trim();
+    if (trimmedHostel !== "Boys" && trimmedHostel !== "Girls") {
+      setMessage("Failed: Hostel must be 'Boys' or 'Girls'.");
       return;
     }
 
-    const normalizedGender = gender.trim().toLowerCase();
-    if (normalizedGender !== "male" && normalizedGender !== "female") {
-      setMessage("Failed: Gender input must be exactly 'male' or 'female'.");
+    const trimmedGender = gender.trim();
+    if (trimmedGender !== "Male" && trimmedGender !== "Female" && trimmedGender !== "Other") {
+      setMessage("Failed: Gender must be 'Male', 'Female', or 'Other'.");
       return;
     }
 
     // 🏢 5. Block formatting & Strict Validation
     let cleanBlock = block.trim().toUpperCase();
     
-    // Auto-format: If user types just "1", convert to "B1" or "G1" based on hostel selection
+    // Auto-format: e.g., converts "1" to "B1" or "G1"
     if (/^\d+$/.test(cleanBlock)) {
-      cleanBlock = (normalizedHostel === "boys" ? "B" : "G") + cleanBlock;
+      cleanBlock = (trimmedHostel === "Boys" ? "B" : "G") + cleanBlock;
     }
 
     const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"];
     const validGirlsBlocks = ["G1", "G2", "SB"];
 
-    if (normalizedHostel === "boys" && !validBoysBlocks.includes(cleanBlock)) {
+    if (trimmedHostel === "Boys" && !validBoysBlocks.includes(cleanBlock)) {
       setMessage("Failed: Invalid Block. Valid Boys blocks are B1 to B8, and SB.");
       return;
     }
 
-    if (normalizedHostel === "girls" && !validGirlsBlocks.includes(cleanBlock)) {
+    if (trimmedHostel === "Girls" && !validGirlsBlocks.includes(cleanBlock)) {
       setMessage("Failed: Invalid Block. Valid Girls blocks are G1, G2, and SG.");
       return;
     }
 
-    setIsUpdating(true); // ✨ Save animation starts
+    setIsUpdating(true);
 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/users/me`, {
@@ -117,17 +115,16 @@ function Profile() {
         body: JSON.stringify({
           ...form,
           email: email.trim().toLowerCase(),
-          phone: phone?.trim() || "", // Send trimmed phone or empty string
-          hostel: normalizedHostel,
-          gender: normalizedGender,
-          block: cleanBlock // Updated with clean formatted block
+          phone: phone?.trim() || "", 
+          hostel: trimmedHostel,
+          gender: trimmedGender,
+          block: cleanBlock 
         }),
       });
 
       if (res.ok) {
         setMessage("Success: Saved. Your profile is updated."); 
-        // Local state ko bhi sync kar dete hain taaki input field updated dikhe
-        setForm(prev => ({ ...prev, block: cleanBlock }));
+        setForm(prev => ({ ...prev, block: cleanBlock, hostel: trimmedHostel, gender: trimmedGender }));
       } else {
         const data = await res.json();
         setMessage(`Failed: ${data.detail || "Couldn’t update profile."}`);
@@ -136,7 +133,7 @@ function Profile() {
       console.log(err);
       setMessage("Failed: Something went wrong. Please check network connection.");
     } finally {
-      setIsUpdating(false); // ✨ Save animation stops
+      setIsUpdating(false); 
     }
   };
 
@@ -144,7 +141,7 @@ function Profile() {
     const confirmDelete = window.confirm("Are you absolutely sure you want to delete your account? This cannot be undone.");
     if (!confirmDelete) return;
 
-    setIsDeleting(true); // ✨ Delete animation starts
+    setIsDeleting(true); 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/users/me`, {
         method: "DELETE",
@@ -169,22 +166,13 @@ function Profile() {
 
   const isSuccess = message.toLowerCase().includes("success");
 
-  // ==========================================================================
-  // ✨ SKELETON UI: Page load hone se pehle yeh dikhega
-  // ==========================================================================
   if (isFetching) {
     return (
       <div className="profile-container">
         <div className="profile-card" style={{ position: "relative" }}>
-          
-          {/* Skeleton Back Button */}
           <div className="skeleton-box" style={{ height: "35px", width: "160px", borderRadius: "8px", marginBottom: "25px" }}></div>
-
-          {/* Skeleton Headers */}
           <div className="skeleton-box" style={{ height: "32px", width: "220px", marginBottom: "10px", borderRadius: "6px" }}></div>
           <div className="skeleton-box" style={{ height: "20px", width: "280px", marginBottom: "30px", borderRadius: "6px" }}></div>
-
-          {/* Skeleton Form Grid */}
           <div className="form-grid">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="input-group">
@@ -193,8 +181,6 @@ function Profile() {
               </div>
             ))}
           </div>
-
-          {/* Skeleton Buttons */}
           <div className="profile-actions" style={{ marginTop: "30px", display: "flex", gap: "15px" }}>
             <div className="skeleton-box" style={{ height: "45px", flex: 1, borderRadius: "8px" }}></div>
             <div className="skeleton-box" style={{ height: "45px", width: "150px", borderRadius: "8px" }}></div>
@@ -204,14 +190,10 @@ function Profile() {
     );
   }
 
-  // ==========================================================================
-  // ✨ ORIGINAL UI: Data aane ke baad main page render hoga
-  // ==========================================================================
   return (
     <div className="profile-container">
       <div className="profile-card" style={{ position: "relative" }}>
         
-        {/* ✨ Premium Back Navigation Trigger */}
         <button 
           onClick={() => navigate("/dashboard")}
           type="button"
@@ -240,7 +222,6 @@ function Profile() {
         </h2>
         <p className="subtitle">Keep your details updated</p>
 
-        {/* ✨ Upgraded Glassmorphism Message Box */}
         {message && (
           <div
             style={{
@@ -273,9 +254,13 @@ function Profile() {
             <input name="phone" placeholder="9876543210 (Optional)" value={form.phone || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
+          {/* ✨ Dropdown for Hostel Type to avoid typos */}
           <div className="input-group">
-            <label>Hostel (boys/girls)</label>
-            <input name="hostel" placeholder="boys or girls" value={form.hostel || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
+            <label>Hostel</label>
+            <select name="hostel" value={form.hostel || "Boys"} onChange={handleChange} disabled={isUpdating || isDeleting} className="form-select" style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" }}>
+              <option value="Boys" style={{ background: "#1e1b4b" }}>Boys Hostel</option>
+              <option value="Girls" style={{ background: "#1e1b4b" }}>Girls Hostel</option>
+            </select>
           </div>
 
           <div className="input-group">
@@ -283,9 +268,14 @@ function Profile() {
             <input name="block" placeholder="e.g. B1, SB, G1" value={form.block || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
+          {/* ✨ Dropdown for Gender to prevent match failures */}
           <div className="input-group">
-            <label>Gender (male/female)</label>
-            <input name="gender" placeholder="male or female" value={form.gender || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
+            <label>Gender</label>
+            <select name="gender" value={form.gender || "Male"} onChange={handleChange} disabled={isUpdating || isDeleting} className="form-select" style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" }}>
+              <option value="Male" style={{ background: "#1e1b4b" }}>Male</option>
+              <option value="Female" style={{ background: "#1e1b4b" }}>Female</option>
+              <option value="Other" style={{ background: "#1e1b4b" }}>Other</option>
+            </select>
           </div>
         </div>
 

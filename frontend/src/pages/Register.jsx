@@ -29,7 +29,6 @@ function Register() {
     setLoading(true);
     setMessage("");
 
-    // Destructure for easy validation
     const { name, email, password, hostel, block, gender } = form;
 
     // 🔒 1. Mandatory Fields Guard
@@ -62,7 +61,6 @@ function Register() {
       cleanBlock = (hostel === "Boys" ? "B" : "G") + cleanBlock;
     }
 
-    // Updated according to the new block details
     const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"];
     const validGirlsBlocks = ["G1", "G2", "SB"];
 
@@ -94,7 +92,6 @@ function Register() {
 
       if (res.ok) {
         setMessage(data.message || "Success: Registered successfully! Check your email to verify.");
-        // Form clear after registration
         setForm({ name: "", email: "", password: "", hostel: "Boys", block: "", gender: "Male" });
       } else {
         setMessage(`Failed: ${data.detail || "Registration failed. Try again."}`);
@@ -124,13 +121,8 @@ function Register() {
               background: isSuccess ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
               color: isSuccess ? "#34d399" : "#f87171",
               border: isSuccess ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
-              padding: "12px",
-              borderRadius: "8px",
-              marginBottom: "20px",
-              textAlign: "center",
-              fontWeight: "600",
-              fontSize: "0.9rem",
-              lineHeight: "1.4"
+              padding: "12px", borderRadius: "8px", marginBottom: "20px",
+              textAlign: "center", fontWeight: "600", fontSize: "0.9rem", lineHeight: "1.4"
             }}
           >
             {message.replace("Failed: ", "").replace("Success: ", "")}
