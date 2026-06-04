@@ -141,13 +141,12 @@ function Login() {
           </p>
 
           <button 
-            type="submit"
-            className={isLoading ? "btn-loading" : ""}
-            disabled={isLoading}
-            style={{ width: "100%" }}
-          >
-            Login
-          </button>
+          className={isLoading ? "btn-loading" : ""}
+          disabled={isLoading}
+          onClick={handleLogin}
+        >
+          Login
+        </button>
         </form>
 
         <p className="footer-text" style={{ marginTop: "20px", textAlign: "center" }}>

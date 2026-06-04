@@ -42,7 +42,7 @@ function Register() {
     // 🎓 2. Domain Validation Lock
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.endsWith("@vitbhopal.ac.in")) {
-      setMessage("Failed: Use only VIT email address .");
+      setMessage("Failed: Use only VIT email address.");
       setLoading(false);
       return;
     }
@@ -54,8 +54,29 @@ function Register() {
       return;
     }
 
-    // 🏢 4. Block formatting (e.g., changing ' b1 ' to 'B1')
-    const cleanBlock = block.trim().toUpperCase();
+    // 🏢 4. Block formatting & Strict Validation
+    let cleanBlock = block.trim().toUpperCase();
+    
+    // Auto-format: If user types just "1", convert to "B1" or "G1" based on hostel selection
+    if (/^\d+$/.test(cleanBlock)) {
+      cleanBlock = (hostel === "Boys" ? "B" : "G") + cleanBlock;
+    }
+
+    // Updated according to the new block details
+    const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "SB"];
+    const validGirlsBlocks = ["G1", "G2", "SG"];
+
+    if (hostel === "Boys" && !validBoysBlocks.includes(cleanBlock)) {
+      setMessage("Failed: Invalid Block. Valid Boys blocks are B1 to B8, and SB.");
+      setLoading(false);
+      return;
+    }
+
+    if (hostel === "Girls" && !validGirlsBlocks.includes(cleanBlock)) {
+      setMessage("Failed: Invalid Block. Valid Girls blocks are G1, G2, and SG.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/register`, {
@@ -199,7 +220,7 @@ function Register() {
                 <label>Block</label>
                 <input 
                   name="block" 
-                  placeholder="e.g., B1, B2, G1" 
+                  placeholder="e.g., B1, B2, G1, SB" 
                   value={form.block} 
                   onChange={handleChange} 
                   disabled={loading}
@@ -209,15 +230,13 @@ function Register() {
 
           </div>
 
-          {/* ✨ Shimmer Loading Button */}
-          
-<button 
-  type="submit" 
-  className={`primary-btn ${loading ? "btn-loading" : ""}`} 
-  disabled={loading}
->
-  {loading ? "Creating account..." : "Register"}
-</button>
+          <button 
+            type="submit" 
+            className={`primary-btn ${loading ? "btn-loading" : ""}`} 
+            disabled={loading}
+          >
+            {loading ? "Creating account..." : "Register"}
+          </button>
         </form>
 
         <p className="footer-text" style={{ marginTop: "25px", textAlign: "center", color: "#94a3b8", fontSize: "0.9rem" }}>

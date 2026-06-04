@@ -31,7 +31,7 @@ function Profile() {
       setForm(data);
     } catch (err) {
       console.log(err);
-    } finally {
+    }  finally {
       // ✨ Data aa gaya (ya error aa gaya), ab skeleton hatado
       setIsFetching(false); 
     }
@@ -84,6 +84,27 @@ function Profile() {
       return;
     }
 
+    // 🏢 5. Block formatting & Strict Validation
+    let cleanBlock = block.trim().toUpperCase();
+    
+    // Auto-format: If user types just "1", convert to "B1" or "G1" based on hostel selection
+    if (/^\d+$/.test(cleanBlock)) {
+      cleanBlock = (normalizedHostel === "boys" ? "B" : "G") + cleanBlock;
+    }
+
+    const validBoysBlocks = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "SB"];
+    const validGirlsBlocks = ["G1", "G2", "SG"];
+
+    if (normalizedHostel === "boys" && !validBoysBlocks.includes(cleanBlock)) {
+      setMessage("Failed: Invalid Block. Valid Boys blocks are B1 to B8, and SB.");
+      return;
+    }
+
+    if (normalizedHostel === "girls" && !validGirlsBlocks.includes(cleanBlock)) {
+      setMessage("Failed: Invalid Block. Valid Girls blocks are G1, G2, and SG.");
+      return;
+    }
+
     setIsUpdating(true); // ✨ Save animation starts
 
     try {
@@ -98,12 +119,15 @@ function Profile() {
           email: email.trim().toLowerCase(),
           phone: phone?.trim() || "", // Send trimmed phone or empty string
           hostel: normalizedHostel,
-          gender: normalizedGender
+          gender: normalizedGender,
+          block: cleanBlock // Updated with clean formatted block
         }),
       });
 
       if (res.ok) {
         setMessage("Success: Saved. Your profile is updated."); 
+        // Local state ko bhi sync kar dete hain taaki input field updated dikhe
+        setForm(prev => ({ ...prev, block: cleanBlock }));
       } else {
         const data = await res.json();
         setMessage(`Failed: ${data.detail || "Couldn’t update profile."}`);
@@ -255,8 +279,8 @@ function Profile() {
           </div>
 
           <div className="input-group">
-            <label>Block (B1, B2, G1...)</label>
-            <input name="block" placeholder="e.g. B2" value={form.block || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
+            <label>Block (B1-B8, SB, G1, G2, SG)</label>
+            <input name="block" placeholder="e.g. B1, SB, G1" value={form.block || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
           <div className="input-group">

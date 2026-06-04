@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Lock, ArrowLeft } from "lucide-react"; // ✨ Added ArrowLeft for premium back button
+import { Lock } from "lucide-react"; 
 
 function ForgotPassword() {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ function ForgotPassword() {
       return;
     }
 
-    setLoading(true);
+    loading(true);
 
     // 🌐 3. Real Backend API Hit (Database Verification)
     try {
@@ -39,7 +39,6 @@ function ForgotPassword() {
       
       if (res.ok) {
         setMsg("Password reset via email is currently unavailable. Please contact the system administrator or Developer (Bhagyashree) directly to reset your account credentials.");
-        
         setEmail(""); // Clear input on success
       } else {
         // Agar email database me nahi hoga, toh backend ka detail error handle hoga
@@ -58,27 +57,6 @@ function ForgotPassword() {
   return (
     <div className="auth-container">
       <div className="auth-card" style={{ position: "relative" }}> 
-        
-        {/* ✨ Premium Back Button for layout consistency across all pages */}
-        <button 
-          onClick={() => navigate("/")}
-          type="button"
-          style={{
-            display: "flex", alignItems: "center", gap: "6px",
-            background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
-            color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
-            cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
-            marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-          }}
-        >
-          <ArrowLeft size={16} /> Back to Login
-        </button>
         
         <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginTop: "0" }}>
           <Lock color="#8b5cf6" size={28} /> Forgot Password
