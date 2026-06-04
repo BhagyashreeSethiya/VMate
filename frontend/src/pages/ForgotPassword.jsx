@@ -119,7 +119,7 @@ function ForgotPassword() {
             className={`primary-btn ${loading ? "btn-loading" : ""}`} 
             disabled={loading}
           >
-            
+            Send Reset Link
           </button>
         </form>
 
