@@ -38,7 +38,7 @@ function Preferences() {
 
     let updatedForm = { ...form, [name]: value };
 
-    // Reset dependent fields
+    // Reset dependent fields if bed type changes
     if (name === "bed_type") {
       updatedForm.ac_nonac = "";
       updatedForm.bed_style = "";
@@ -56,7 +56,6 @@ function Preferences() {
 
     const fetchInitialData = async () => {
       try {
-        // Parallel execution for optimized performance 🚀
         const prefPromise = fetch(`${import.meta.env.VITE_API_URL}/preferences/me`, {
           headers: { Authorization: `Bearer ${token}` },
         }).then((res) => (res.ok ? res.json() : null));
@@ -75,7 +74,6 @@ function Preferences() {
       } catch (err) {
         console.error("Error fetching preferences setup data:", err);
       } finally {
-        // ✨ Dono data aa chuke hain, ab skeleton ko hatado
         setIsFetching(false);
       }
     };
@@ -83,57 +81,74 @@ function Preferences() {
     fetchInitialData();
   }, [token]);
 
-  // 🔹 Bed type rules
-  const getAllowedBedTypes = () => {
-    if (hostel.toLowerCase() === "girls") {
-      if (block === "G1" || block === "1" || block === "block1") {
-        return ["single", "double", "three", "four", "five", "six", "eight"];
-      }
-      if (block === "G2" || block === "2" || block === "block2") {
-        return ["double", "three", "four"];
-      }
-    }
-
-    if (block === "B1" || block === "1" || block === "block1") {
-      return ["single", "double", "three", "four", "five", "six", "eight"];
-    }
-
-    return ["double", "three", "four"];
+  // 🏢 Block categorizer helper
+  const getBlockGroup = () => {
+    if (!block) return "";
+    const clean = block.trim().toUpperCase();
+    if (clean === "B1") return "B1";
+    if (["B2", "B3", "B4", "B5", "B6", "B7", "B8"].includes(clean)) return "B2_B8";
+    if (clean === "G1") return "G1";
+    if (clean === "G2") return "G2";
+    if (clean === "SB") return "SB";
+    return "";
   };
 
-  // 🔹 AC + Bed style rules
-  const getAllowedOptions = () => {
-    const bt = form.bed_type;
-    if (!bt) return { ac: [], bedStyle: [] };
+  // 🔹 Strict Bed Type Rules based on exact combinations
+  const getAllowedBedTypes = () => {
+    const bg = getBlockGroup();
+    if (bg === "B1") return ["double", "three", "four", "five", "six", "eight"];
+    if (bg === "B2_B8") return ["double", "three", "four"];
+    if (bg === "G1") return ["single", "double", "three", "four", "five", "six", "eight"];
+    if (bg === "G2") return ["double", "three", "four"];
+    if (bg === "SB") return ["single", "double", "three", "four", "five", "six", "eight"];
+    return []; // Fallback until block loads
+  };
 
-    switch (bt) {
-      case "single":
-        return { ac: ["NonAC"], bedStyle: ["flat"] };
-      case "double":
-      case "three":
-        return { ac: ["AC", "NonAC"], bedStyle: ["flat"] };
-      case "four":
-        return { 
-          ac: form.bed_style === "bunker" ? ["NonAC"] : ["AC", "NonAC"],
-          bedStyle: ["flat", "bunker"]
-        };
-      case "five":
-        return { ac: ["NonAC"], bedStyle: ["flat"] };
-      case "six":
-        return { ac: ["AC", "NonAC"], bedStyle: ["flat"] };
-      case "eight":
-        return { ac: ["NonAC"], bedStyle: ["flat"] };
-      default:
-        return { ac: [], bedStyle: [] };
+  // 🔹 AC + Bed style rules mapped perfectly to your requirements
+  const getAllowedOptions = () => {
+    const bg = getBlockGroup();
+    const bt = form.bed_type;
+    const bs = form.bed_style; // Check what user has currently selected for style
+    const ac = form.ac_nonac; // Check what user has currently selected for AC
+
+    if (!bt || !bg) return { ac: [], bedStyle: [] };
+
+    let allowedAC = [];
+    let allowedBS = [];
+
+    if (bt === "single") {
+      allowedAC = ["NonAC"];
+      allowedBS = ["flat"];
+    } else if (bt === "double" || bt === "three") {
+      allowedAC = ["AC", "NonAC"];
+      allowedBS = ["flat"];
+    } else if (bt === "four") {
+      if (bg === "B1" || bg === "G1") {
+        // Here AC Bunker is not allowed. 
+        // If they pick bunker, lock AC to NonAC. If they pick AC, lock style to Flat.
+        allowedAC = bs === "bunker" ? ["NonAC"] : ["AC", "NonAC"];
+        allowedBS = ac === "AC" ? ["flat"] : ["flat", "bunker"];
+      } else if (bg === "B2_B8" || bg === "G2" || bg === "SB") {
+        // Everything is allowed here (AC Flat, NonAC Flat, AC Bunker, NonAC Bunker)
+        allowedAC = ["AC", "NonAC"];
+        allowedBS = ["flat", "bunker"];
+      }
+    } else if (bt === "five" || bt === "eight") {
+      allowedAC = ["NonAC"];
+      allowedBS = ["flat"];
+    } else if (bt === "six") {
+      allowedAC = ["AC", "NonAC"];
+      allowedBS = ["flat"];
     }
+
+    return { ac: allowedAC, bedStyle: allowedBS };
   };
 
   const allowed = getAllowedOptions();
 
-  // ✅ UX FIX: Validate bed selection when block/hostel loads
+  // ✅ Automatically clear invalid selections if blocks logic changes
   useEffect(() => {
     const allowedBeds = getAllowedBedTypes();
-
     if (form.bed_type && !allowedBeds.includes(form.bed_type)) {
       setForm((prev) => ({
         ...prev,
@@ -142,7 +157,7 @@ function Preferences() {
         bed_style: "",
       }));
     }
-  }, [hostel, block, form.bed_type]);
+  }, [block, form.bed_type]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -182,23 +197,16 @@ function Preferences() {
     return (
       <div className="pref-container">
         <div className="pref-card" style={{ position: "relative" }}>
-          
-          {/* Skeleton Back Trigger */}
           <div className="skeleton-box" style={{ height: "35px", width: "160px", borderRadius: "8px", marginBottom: "25px" }}></div>
 
-          {/* Skeleton Title Section */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "35px" }}>
             <div className="skeleton-box" style={{ height: "32px", width: "240px", marginBottom: "10px", borderRadius: "6px" }} ></div>
             <div className="skeleton-box" style={{ height: "18px", width: "340px", borderRadius: "4px" }} ></div>
           </div>
 
-          {/* Skeleton Sections Loop */}
           {[1, 2, 3].map((sectionIndex) => (
             <div key={sectionIndex} className="pref-section" style={{ marginBottom: "25px" }}>
-              {/* Section Header */}
               <div className="skeleton-box" style={{ height: "24px", width: "130px", marginBottom: "15px", borderRadius: "4px" }}></div>
-              
-              {/* Input Layout Elements Grid */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "20px" }}>
                 {[1, 2, 3].map((inputIndex) => (
                   <div key={inputIndex} className="input-group">
@@ -210,7 +218,6 @@ function Preferences() {
             </div>
           ))}
 
-          {/* Bottom Save Action Button */}
           <div className="skeleton-box" style={{ height: "46px", width: "100%", borderRadius: "8px", marginTop: "15px" }}></div>
         </div>
       </div>
@@ -218,13 +225,12 @@ function Preferences() {
   }
 
   // ==========================================================================
-  // ✨ ORIGINAL UI: Jab data ready ho jaye tab poora form dikhao
+  // ✨ ORIGINAL UI
   // ==========================================================================
   return (
     <div className="pref-container">
       <div className="pref-card" style={{ position: "relative" }}>
         
-        {/* ✨ Premium Back Button Placement */}
         <button 
           onClick={() => navigate("/dashboard")}
           type="button"
@@ -254,7 +260,6 @@ function Preferences() {
 
         <form onSubmit={handleSubmit}>
           
-          {/* Lifestyle Section */}
           <div className="pref-section">
             <h3 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <Bed size={20} color="#a39bb8" /> Lifestyle
@@ -295,7 +300,6 @@ function Preferences() {
             </div>
           </div>
 
-          {/* Room Section */}
           <div className="pref-section">
             <h3 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <Home size={20} color="#a39bb8" /> Room
@@ -356,7 +360,6 @@ function Preferences() {
             </div>
           </div>
 
-          {/* Personal Section */}
           <div className="pref-section">
             <h3 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <Brain size={20} color="#a39bb8" /> Personal
@@ -398,7 +401,6 @@ function Preferences() {
             </div>
           </div>
 
-          {/* Upgraded Alert Box */}
           {message && (
             <div
               style={{
@@ -413,7 +415,6 @@ function Preferences() {
             </div>
           )}
 
-          {/* ✨ Button contains existing .btn-loading rules */}
           <button 
             type="submit" 
             className={`primary-btn ${loading ? "btn-loading" : ""}`} 
