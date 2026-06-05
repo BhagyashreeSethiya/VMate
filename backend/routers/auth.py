@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, BackgroundTasks
+from fastapi import APIRouter, Depends, BackgroundTasks, Request
 from sqlalchemy.orm import Session
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
@@ -36,12 +36,16 @@ from core.exceptions import (
     ForbiddenException
 )
 
+# 🛡️ Main.py se limiter import kar rahe hain
+from main import limiter 
+
 router = APIRouter(prefix="/auth", tags=["Auth"])
 security = HTTPBearer()
 
-# 🔹 REGISTER
+# 🔹 REGISTER (Limited to 5 per minute per IP to prevent spam)
 @router.post("/register")
-async def register(user: UserRegister, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+async def register(request: Request, user: UserRegister, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     print("\n========== REGISTER API HIT ==========")
     print("EMAIL RECEIVED:", user.email)
 
@@ -135,9 +139,10 @@ def verify_email(token: str, db: Session = Depends(get_db)):
     return {"message": "Email verified successfully"}
 
 
-# 🔹 LOGIN (Kept identical to your code, logic is perfect)
+# 🔹 LOGIN (Limited to 5 attempts per minute to prevent brute-force attacks)
 @router.post("/login")
-def login(user: UserLogin, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def login(request: Request, user: UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == user.email).first()
 
     if not db_user or not verify_password(user.password, db_user.hashed_password):
@@ -159,7 +164,7 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
         "role": db_user.role
     }
 
-# 🔹 REFRESH TOKEN (Identical)
+# 🔹 REFRESH TOKEN
 @router.post("/refresh")
 def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
     try:
@@ -194,7 +199,7 @@ def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
         "token_type": "bearer"
     }
 
-# 🔹 REVOKE REFRESH TOKEN (Identical)
+# 🔹 REVOKE REFRESH TOKEN 
 @router.post("/revoke")
 def revoke(data: RefreshRequest):
     try:
@@ -208,7 +213,7 @@ def revoke(data: RefreshRequest):
     revoke_refresh_jti(jti)
     return {"message": "Refresh token revoked"}
 
-# 🔹 LOGOUT (Identical)
+# 🔹 LOGOUT 
 @router.post("/logout")
 def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
     token = credentials.credentials
@@ -226,9 +231,10 @@ def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
     blacklist_access_jti(jti, ttl)
     return {"message": "Logged out successfully"}
 
-# 🔹 FORGOT PASSWORD
+# 🔹 FORGOT PASSWORD (Limited to 3 per hour to save email quota)
 @router.post("/forgot-password")
-async def forgot_password(email: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+@limiter.limit("3/hour")
+async def forgot_password(request: Request, email: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == email).first()
 
     if user and user.is_verified:

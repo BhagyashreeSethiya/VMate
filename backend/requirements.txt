@@ -16,3 +16,4 @@ scikit-learn>=1.8.0
 sqlalchemy>=2.0.48
 starlette>=0.52.1
 uvicorn>=0.42.0
+slowapi>=0.1.9
