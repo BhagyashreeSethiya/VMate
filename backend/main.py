@@ -3,10 +3,9 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-# 🛡️ Slowapi (Rate Limiting) ke liye imports
-from slowapi import Limiter, _rate_limit_exceeded_responder
-from slowapi.util import get_remote_address
+# 🛡️ Slowapi exceptions aur naya limiter import kiya (Circular import aur error fix)
 from slowapi.errors import RateLimitExceeded
+from core.limiter import limiter
 
 # ✨ Apni settings file ko import kiya
 from core.config import settings
@@ -20,10 +19,6 @@ from core.exceptions import AppException
 from core.logging_middleware import LoggingMiddleware
 from core.request_id_middleware import RequestIDMiddleware
 from core.asgi_middleware import SimpleASGIMiddleware
-
-# 🛡️ Limiter initialize kiya jo user ke IP (get_remote_address) se track karega
-# Isko globally rakha hai taaki baaki files isko import kar sakein
-limiter = Limiter(key_func=get_remote_address)
 
 app = FastAPI()
 
@@ -66,5 +61,12 @@ app.include_router(block.router)
 app.add_exception_handler(AppException, app_exception_handler)
 app.add_exception_handler(Exception, generic_exception_handler)
 
-# 🛡️ Slowapi Exception Handler (Jab koi limit cross karega toh yeh 429 error bhejega)
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_responder)
+# 🛡️ NAYA: Apna Custom Rate Limit Handler (Import crash fix ke liye)
+def custom_rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Too many requests. Please try again after a minute."}
+    )
+
+# Naye handler ko FastAPI mein add kar diya
+app.add_exception_handler(RateLimitExceeded, custom_rate_limit_handler)

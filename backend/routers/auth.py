@@ -36,8 +36,8 @@ from core.exceptions import (
     ForbiddenException
 )
 
-# 🛡️ Main.py se limiter import kar rahe hain
-from main import limiter 
+# 🛡️ CIRCULAR IMPORT FIX: Ab limiter ko core se import kar rahe hain (main.py se nahi)
+from core.limiter import limiter 
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 security = HTTPBearer()
