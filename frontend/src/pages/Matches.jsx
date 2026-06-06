@@ -50,8 +50,8 @@ function Matches() {
   const [contacts, setContacts] = useState([]);
   const [outgoingRequests, setOutgoingRequests] = useState([]);
   const [blockedUsers, setBlockedUsers] = useState([]);
-  const [currentUserPrefs, setCurrentUserPrefs] = useState(null); // ✨ Need this to compare
-  const [selectedMatch, setSelectedMatch] = useState(null); // ✨ State for the modal
+  const [currentUserPrefs, setCurrentUserPrefs] = useState(null); 
+  const [selectedMatch, setSelectedMatch] = useState(null); 
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
 
@@ -126,7 +126,6 @@ function Matches() {
     fetchData();
   }, [token, currentPage, navigate, baseUrl]); 
 
-  // ... (sendRequest, cancelRequest, blockUser, unblockUser functions stay exactly the same)
   const sendRequest = async (receiver_id) => {
     setActionLoading(`connect-${receiver_id}`); 
     try {
@@ -221,9 +220,9 @@ function Matches() {
                     <div className="progress-fill" style={{ width: `${percent}%` }}></div>
                   </div>
 
-                  {/* ✨ Detail Button added next to percentage */}
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
-                    <p className="percent" style={{ margin: 0 }}>{percent}% compatible</p>
+                  {/* ✨ Detail Button using the custom class */}
+                  <div className="percent-compare-row" style={{ marginBottom: "15px" }}>
+                    <p className="percent">{percent}% compatible</p>
                     <button 
                       className="view-details-btn"
                       onClick={() => setSelectedMatch(match)}
@@ -237,7 +236,7 @@ function Matches() {
                     {!match.reasons || match.reasons.length === 0 ? (
                       <span className="tag">Low compatibility</span>
                     ) : (
-                      match.reasons.slice(0, 2).map((r, i) => <span key={i} className="tag">{r}</span>) // Only showing top 2 here to save space
+                      match.reasons.slice(0, 2).map((r, i) => <span key={i} className="tag">{r}</span>) 
                     )}
                   </div>
 
