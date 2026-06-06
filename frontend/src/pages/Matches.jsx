@@ -110,7 +110,6 @@ function Matches() {
 
         if (res5.status === "fulfilled" && res5.value.ok) {
           const prefData = await res5.value.json();
-          // ✨ Fixed: Backend returns object directly
           setCurrentUserPrefs(prefData);
         }
 
@@ -217,16 +216,11 @@ function Matches() {
                   <div className="progress-bar">
                     <div className="progress-fill" style={{ width: `${percent}%` }}></div>
                   </div>
-
-                  <div className="percent-compare-row" style={{ marginBottom: "15px" }}>
-                    <p className="percent">{percent}% compatible</p>
-                    <button 
-                      className="view-details-btn"
-                      onClick={() => setSelectedMatch(match)}
-                    >
-                      <Info size={14} /> Compare
-                    </button>
-                  </div>
+                  
+                  {/* Percentage shown simply below the bar now */}
+                  <p className="percent" style={{ marginBottom: "20px", color: "#a39bb8", fontSize: "0.9rem" }}>
+                    {percent}% compatible
+                  </p>
 
                   {contact && (
                     <div className="contact-box">
@@ -235,7 +229,33 @@ function Matches() {
                     </div>
                   )}
 
-                  <div className="action-buttons">
+                  <div className="action-buttons" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                    
+                    {/* 🔹 NEW: Full-width Premium Compare Button placed exactly above Connect */}
+                    <button 
+                      className="compare-full-btn" 
+                      style={{ 
+                        width: "100%", 
+                        padding: "10px", 
+                        borderRadius: "8px", 
+                        backgroundColor: "rgba(139, 92, 246, 0.1)", 
+                        border: "1px solid #8b5cf6", 
+                        color: "#c4b5fd", 
+                        display: "flex", 
+                        justifyContent: "center", 
+                        alignItems: "center", 
+                        gap: "8px", 
+                        cursor: "pointer", 
+                        fontWeight: "500",
+                        transition: "all 0.2s ease"
+                      }}
+                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.2)"}
+                      onMouseOut={(e) => e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.1)"}
+                      onClick={() => setSelectedMatch(match)}
+                    >
+                      <Info size={16} /> Compare Breakdown
+                    </button>
+
                     {isBlocked ? (
                       <>
                         <p className="blocked-text"><Ban size={18} color="#ef4444" /> Blocked</p>
@@ -276,9 +296,8 @@ function Matches() {
         <button className="back-btn" onClick={() => navigate("/dashboard")}><ArrowLeft size={20} /> Back</button>
       </div>
 
-      {/* 🔹 NEW: Compatibility Breakdown Modal */}
+      {/* 🔹 Compatibility Breakdown Modal */}
       {selectedMatch && (() => {
-        // ✨ Fixed: Checking both direct 'preference' and nested 'user.preference'
         const matchPrefsData = selectedMatch.preference || (selectedMatch.user && selectedMatch.user.preference) || {}; 
         const breakdown = getCompatibilityBreakdown(currentUserPrefs, matchPrefsData);
 
