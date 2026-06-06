@@ -15,7 +15,7 @@ import {
   Snowflake, BedDouble, Smile, Lightbulb, Sparkles, MapPin
 } from "lucide-react";
 
-// ✨ Helper function for Compatibility Breakdown (Same as Matches.jsx)
+// ✨ Updated Helper function with CGPA Logic
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
@@ -42,6 +42,27 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
 
     if (!userVal && !matchVal) return; 
 
+    // 🎓 SPECIAL CHECK FOR CGPA (Difference <= 0.5)
+    if (feature.key === "cgpa" && userVal && matchVal) {
+      const userNum = parseFloat(userVal);
+      const matchNum = parseFloat(matchVal);
+
+      if (!isNaN(userNum) && !isNaN(matchNum)) {
+        if (Math.abs(userNum - matchNum) <= 0.5) {
+          breakdown.matches.push({ 
+            ...feature, 
+            // Admin text (removed "your" since admin is viewing this)
+            value: `${matchVal} (Similar to student's ${userVal})` 
+          });
+          return;
+        } else {
+          breakdown.mismatches.push({ ...feature, userVal, matchVal });
+          return;
+        }
+      }
+    }
+
+    // 🔸 Default String Comparison
     const cleanUserVal = String(userVal || "").toLowerCase().trim();
     const cleanMatchVal = String(matchVal || "").toLowerCase().trim();
 
@@ -65,10 +86,10 @@ function AdminMatches() {
   const [filtered, setFiltered] = useState([]);
 
   const [selectedUser, setSelectedUser] = useState(null);
-  const [selectedUserPrefs, setSelectedUserPrefs] = useState(null); // Store base user's preferences
+  const [selectedUserPrefs, setSelectedUserPrefs] = useState(null); 
   
   const [matches, setMatches] = useState([]);
-  const [selectedMatchForModal, setSelectedMatchForModal] = useState(null); // For Modal
+  const [selectedMatchForModal, setSelectedMatchForModal] = useState(null); 
   const [loading, setLoading] = useState(false);
 
   const [matchPage, setMatchPage] = useState(1);
@@ -123,12 +144,10 @@ function AdminMatches() {
     setLoading(true);
 
     try {
-      // 1. Fetch matches for the user
       const resMatches = await fetch(`${baseUrl}/matches/${user.id}?page=${page}&limit=6`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       
-      // 2. Fetch the selected user's preferences for the comparison breakdown
       const resPrefs = await fetch(`${baseUrl}/preferences/${user.id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -137,7 +156,7 @@ function AdminMatches() {
         const prefData = await resPrefs.json();
         setSelectedUserPrefs(prefData);
       } else {
-        setSelectedUserPrefs(user.preference || null); // Fallback
+        setSelectedUserPrefs(user.preference || null); 
       }
 
       if (resMatches.ok) {
@@ -306,7 +325,6 @@ function AdminMatches() {
                     )}
                   </div>
 
-                  {/* ✨ Added the Comparison Button here */}
                   <div className="action-buttons" style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "auto" }}>
                     <button 
                       className="compare-full-btn" 
@@ -360,7 +378,6 @@ function AdminMatches() {
         </>
       )}
 
-      {/* 🔹 Compatibility Breakdown Modal for Admin */}
       {selectedMatchForModal && (() => {
         const matchPrefsData = selectedMatchForModal.preference || (selectedMatchForModal.user && selectedMatchForModal.user.preference) || {}; 
         const matchProfileData = selectedMatchForModal.user || {}; 

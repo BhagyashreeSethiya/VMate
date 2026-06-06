@@ -1,192 +1,159 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Lock, Eye, EyeOff, Loader2, ArrowLeft } from "lucide-react"; // ✨ NEW: Loader2 & ArrowLeft added
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { KeyRound, CheckCircle2 } from "lucide-react";
 
 function ResetPassword() {
-  const [searchParams] = useSearchParams();
-const token = searchParams.get("token");
+  const { token } = useParams(); // URL se token extract karega
   const navigate = useNavigate();
-
-  const [password, setPassword] = useState("");
+  
+  const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [msg, setMsg] = useState("");
-  const [loading, setLoading] = useState(false); 
+  const [loading, setLoading] = useState(false);
+  const [isValidating, setIsValidating] = useState(true);
+  const [isTokenValid, setIsTokenValid] = useState(false);
+  const [resetSuccess, setResetSuccess] = useState(false);
 
-  // Eye icon toggle states
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
 
+  // 1. Component load hote hi token verify karo (Backend GET route use karke)
   useEffect(() => {
-    if (!token) {
-      setMsg("Invalid reset link.");
-      return;
-    }
+    const verifyToken = async () => {
+      try {
+        const res = await fetch(`${baseUrl}/auth/reset-password/${token}`);
+        if (res.ok) {
+          setIsTokenValid(true);
+        } else {
+          setMsg("Failed: This password reset link is invalid or has expired.");
+        }
+      } catch (err) {
+        setMsg("Failed: Server error. Please try again later.");
+      } finally {
+        setIsValidating(false);
+      }
+    };
+    
+    if (token) verifyToken();
+  }, [token, baseUrl]);
 
-    fetch(`${import.meta.env.VITE_API_URL}/auth/reset-password/${token}`)
-      .then((res) => {
-        if (!res.ok) throw new Error();
-        return res.json();
-      })
-      .then(() => setMsg(""))
-      .catch(() => setMsg("Invalid or expired token."));
-  }, [token]);
-
-  const handleReset = async (e) => {
+  // 2. Naya password submit karo (Backend PATCH route)
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
 
-    // ✨ Mandatory & Validity Checks
-    if (!password.trim() || !confirmPassword.trim()) {
-      setMsg("Failed: Please fill all fields.");
-      return;
-    }
-
-    if (password.length < 6) {
+    if (newPassword.length < 6) {
       setMsg("Failed: Password must be at least 6 characters long.");
       return;
     }
 
-    if (password !== confirmPassword) {
+    if (newPassword !== confirmPassword) {
       setMsg("Failed: Passwords do not match.");
       return;
     }
 
     setLoading(true);
+
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/reset-password/${token}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ new_password: password }),
-        }
-      );
+      const res = await fetch(`${baseUrl}/auth/reset-password/${token}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ new_password: newPassword }),
+      });
 
       const data = await res.json();
 
       if (res.ok) {
-        setMsg("Success: Password reset successful. Redirecting...");
-        setPassword("");
-        setConfirmPassword("");
-        setTimeout(() => navigate("/login"), 2000); // Redirect to login
+        setMsg("Success: Password has been reset successfully!");
+        setResetSuccess(true);
+        // Optional: Redirect to login after 3 seconds
+        setTimeout(() => navigate("/"), 3000);
       } else {
-        setMsg(`Failed: ${data.detail || "Failed to reset password."}`);
+        setMsg(`Failed: ${data.detail || "Something went wrong"}`);
       }
-    } catch {
-      setMsg("Failed: Something went wrong. Try again.");
+    } catch (err) {
+      setMsg("Failed: Network error. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   const isSuccess = msg.toLowerCase().includes("success");
-  const isError = msg.toLowerCase().includes("fail") || msg.toLowerCase().includes("invalid") || msg.toLowerCase().includes("expired");
 
   return (
-    <div className="auth-container"> 
-      <div className="auth-card" style={{ position: "relative" }}> 
+    <div className="auth-container">
+      <div className="auth-card" style={{ position: "relative" }}>
         
-        {/* ✨ Premium Back Button */}
-        <button 
-          onClick={() => navigate("/login")} // Token se aaya hai, sidha piche login pe jaye toh better
-          style={{
-            display: "flex", alignItems: "center", gap: "6px",
-            background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)",
-            color: "#94a3b8", padding: "8px 14px", borderRadius: "8px",
-            cursor: "pointer", fontSize: "0.85rem", fontWeight: "500",
-            marginBottom: "25px", transition: "all 0.2s ease", width: "fit-content"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-          }}
-        >
-          <ArrowLeft size={16} /> Back to Login
-        </button>
-
         <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginTop: "0" }}>
-          <Lock color="#8b5cf6" size={28} /> Reset Password
+          {resetSuccess ? <CheckCircle2 color="#10b981" size={28} /> : <KeyRound color="#8b5cf6" size={28} />}
+          {resetSuccess ? "Password Reset!" : "Set New Password"}
         </h2>
-        <p className="subtitle" style={{ textAlign: "center" }}>Create a secure new password for your account</p>
 
-        {/* Upgraded Alert Styling */}
+        {/* Dynamic Alert Styling */}
         {msg && (
           <div
             style={{
               background: isSuccess ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
               color: isSuccess ? "#34d399" : "#f87171",
               border: isSuccess ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
-              padding: "12px", borderRadius: "8px", marginBottom: "20px",
-              textAlign: "center", fontWeight: "600", fontSize: "0.9rem"
+              padding: "12px", borderRadius: "8px", marginBottom: "20px", marginTop: "15px",
+              textAlign: "center", fontSize: "0.9rem", fontWeight: "600", lineHeight: "1.4"
             }}
           >
             {msg.replace("Failed: ", "").replace("Success: ", "")}
           </div>
         )}
 
-        <form onSubmit={handleReset}>
-          {/* New Password Input Field */}
-          <div className="input-group">
-            <label>New Password</label>
-            <div className="password-input-wrapper" style={{ position: "relative" }}>
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter new password (min 6 chars)"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isError && msg.includes("token")} // Token error pe disable
-              />
-              <button
-                type="button" 
-                className="eye-btn"
-                onClick={() => setShowPassword(!showPassword)}
-                style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
-              >
-                {showPassword ? <EyeOff size={20} color="#a39bb8" /> : <Eye size={20} color="#a39bb8" />}
-              </button>
-            </div>
+        {isValidating ? (
+          <p style={{ textAlign: "center", color: "#94a3b8", padding: "20px 0" }}>Verifying security token...</p>
+        ) : !isTokenValid && !resetSuccess ? (
+          <div style={{ textAlign: "center", marginTop: "20px" }}>
+            <Link to="/forgot-password" style={{ color: "#8b5cf6", fontWeight: "600", textDecoration: "none" }}>
+              Request a new reset link
+            </Link>
           </div>
+        ) : !resetSuccess ? (
+          <>
+            <p className="subtitle" style={{ textAlign: "center" }}>Enter your new strong password below</p>
+            <form onSubmit={handleSubmit}>
+              <div className="input-group">
+                <label>New Password</label>
+                <input
+                  type="password"
+                  placeholder="Enter new password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                />
+              </div>
 
-          {/* Confirm Password Input Field */}
-          <div className="input-group">
-            <label>Confirm Password</label>
-            <div className="password-input-wrapper" style={{ position: "relative" }}>
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                disabled={isError && msg.includes("token")} 
-              />
-              <button
-                type="button" 
-                className="eye-btn"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+              <div className="input-group">
+                <label>Confirm Password</label>
+                <input
+                  type="password"
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                />
+              </div>
+
+              <button 
+                type="submit" 
+                className={`primary-btn ${loading ? "btn-loading" : ""}`} 
+                disabled={loading}
               >
-                {showConfirmPassword ? <EyeOff size={20} color="#a39bb8" /> : <Eye size={20} color="#a39bb8" />}
+                {loading ? "Updating..." : "Update Password"}
               </button>
-            </div>
+            </form>
+          </>
+        ) : (
+          <div style={{ textAlign: "center", marginTop: "20px" }}>
+             <p style={{ color: "#94a3b8", marginBottom: "20px" }}>Redirecting to login...</p>
+             <button onClick={() => navigate("/")} className="primary-btn">Go to Login</button>
           </div>
-
-          {/* Primary Submit Button with Animation */}
-          <button
-            type="submit"
-            className={`primary-btn ${loading ? "loading" : ""}`}
-            disabled={loading || (isError && msg.includes("token"))}
-            style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "10px" }}
-          >
-            {loading ? (
-              <>
-                <Loader2 className="animate-spin" size={18} /> Resetting...
-              </>
-            ) : (
-              "Reset Password"
-            )}
-          </button>
-        </form>
+        )}
       </div>
     </div>
   );

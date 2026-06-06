@@ -6,17 +6,14 @@ import {
   ChevronLeft, ChevronRight, ArrowLeft, Info,
   Moon, BookOpen, GraduationCap, Volume2, Bed, 
   Snowflake, BedDouble, Smile, Lightbulb,
-  MapPin // 🔹 Sirf Block ke liye icon
+  MapPin 
 } from "lucide-react";
 
-// ✨ Helper function updated to check Profile data (Block only) as well as Preferences
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
   const allFeatures = [
-    // 🔹 Only Block from User Profile
     { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true },
-    // 🔸 Existing Preferences
     { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
     { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
     { key: "class_timing", label: "Class Routine", icon: <Clock size={16} /> }, 
@@ -33,13 +30,30 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
   const breakdown = { matches: [], mismatches: [] };
 
   allFeatures.forEach((feature) => {
-    // 🔹 Get values from either Profile (block) or Preferences
     const userVal = feature.fromProfile ? userProfile?.[feature.key] : userPrefs?.[feature.key];
     const matchVal = feature.fromProfile ? matchProfile?.[feature.key] : matchPrefs?.[feature.key];
 
     if (!userVal && !matchVal) return; 
 
-    // Convert to lowercase for safe comparison (e.g., "G1" == "g1")
+    // ✨ SPECIAL CHECK FOR CGPA: Difference <= 0.5 is considered a match
+    if (feature.key === "cgpa" && userVal && matchVal) {
+      const userNum = parseFloat(userVal);
+      const matchNum = parseFloat(matchVal);
+
+      if (!isNaN(userNum) && !isNaN(matchNum)) {
+        if (Math.abs(userNum - matchNum) <= 0.5) {
+          breakdown.matches.push({ 
+            ...feature, 
+            value: `${matchVal} (Similar to your ${userVal})` 
+          });
+          return;
+        } else {
+          breakdown.mismatches.push({ ...feature, userVal: userVal || "Not set", matchVal: matchVal || "Not set" });
+          return;
+        }
+      }
+    }
+
     const cleanUserVal = String(userVal || "").toLowerCase().trim();
     const cleanMatchVal = String(matchVal || "").toLowerCase().trim();
 
@@ -319,7 +333,6 @@ function Matches() {
         <button className="back-btn" onClick={() => navigate("/dashboard")}><ArrowLeft size={20} /> Back</button>
       </div>
 
-      {/* 🔹 Compatibility Breakdown Modal */}
       {selectedMatch && (() => {
         const matchPrefsData = selectedMatch.preference || (selectedMatch.user && selectedMatch.user.preference) || {}; 
         const matchProfileData = selectedMatch.user || {}; 
@@ -385,4 +398,4 @@ function Matches() {
   );
 }
 
-export default Matches;0
+export default Matches;
