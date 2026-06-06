@@ -6,7 +6,10 @@ import {
   Star, 
   ChevronLeft, 
   ChevronRight,
-  ArrowLeft 
+  ArrowLeft,
+  Flame, 
+  ThumbsUp, 
+  AlertTriangle 
 } from "lucide-react";
 
 function AdminMatches() {
@@ -81,7 +84,6 @@ function AdminMatches() {
 
       if (res.ok) {
         const data = await res.json();
-        // ✨ Extra safety: Checking if data is structured correctly based on backend
         if (data && Array.isArray(data.data)) {
           setMatches(data.data);
           setMatchTotalPages(data.total_pages || 1);
@@ -104,6 +106,13 @@ function AdminMatches() {
   };
 
   const getPercent = (sim) => Math.round((sim || 0) * 100);
+
+  // ✨ Added helper for Match Icons & Labels
+  const getMatchInfo = (sim) => {
+    if (sim > 0.8) return { text: "Excellent match", icon: <Flame size={18} color="#fbbf24" /> };
+    if (sim > 0.5) return { text: "Good match", icon: <ThumbsUp size={18} color="#34d399" /> };
+    return { text: "Could be better", icon: <AlertTriangle size={18} color="#f87171" /> };
+  };
 
   return (
     <div className="admin-container">
@@ -200,9 +209,10 @@ function AdminMatches() {
             {matches.map((m, index) => {
               const percent = getPercent(m.similarity);
               const isBestMatch = matchPage === 1 && index === 0 && percent > 0;
+              const matchInfo = getMatchInfo(m.similarity);
 
               return (
-                <div key={m.user?.id || index} className="match-card" style={{ position: "relative" }}>
+                <div key={m.user?.id || index} className={`match-card ${isBestMatch ? "best-match" : ""}`} style={{ position: "relative" }}>
                   
                   {isBestMatch && (
                     <span className="badge" style={{ position: "absolute", top: "15px", right: "15px", display: "flex", alignItems: "center", gap: "4px" }}>
@@ -211,12 +221,11 @@ function AdminMatches() {
                   )}
 
                   <h3>{m.user?.name || "Unknown User"}</h3>
-                  <p className="meta">{m.user?.email || "No Email"}</p>
+                  <p className="meta">
+                    {m.user?.email || "No Email"} • Block {m.user?.block || "N/A"}
+                  </p>
 
-                  <div style={{ display: "flex", justifyContent: "space-between", marginTop: "8px" }}>
-                    <p className="match-label">Compatibility</p>
-                    <p className="percent">{percent}%</p>
-                  </div>
+                  <p className="match-label">{matchInfo.icon} {matchInfo.text}</p>
 
                   <div className="progress-bar">
                     <div
@@ -225,11 +234,19 @@ function AdminMatches() {
                     ></div>
                   </div>
 
-                  <div className="tags">
-                    {!m.reasons || m.reasons.length === 0 ? (
-                      <span className="tag">Low compatibility</span>
+                  <div style={{ marginBottom: "10px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                    <p className="percent" style={{ color: "#a39bb8", fontSize: "0.95rem", fontWeight: "600" }}>
+                      {percent}% compatible
+                    </p>
+                    
+                    {m.reasons && m.reasons.length > 0 ? (
+                      <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9 }}>
+                        ✨ {m.reasons.join(" • ")}
+                      </p>
                     ) : (
-                      m.reasons.map((r, i) => <span key={i} className="tag">{r}</span>)
+                      <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9 }}>
+                        ✨ Low compatibility
+                      </p>
                     )}
                   </div>
 
