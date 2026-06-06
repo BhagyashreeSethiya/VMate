@@ -2136,3 +2136,145 @@ button.eye-btn-text {
     left: 250%; /* Light wave ko left se right bhejenge */
   }
 }
+
+/* =========================================
+   COMPATIBILITY BREAKDOWN MODAL STYLES
+   ========================================= */
+.view-details-btn {
+  background: rgba(139, 92, 246, 0.1);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.view-details-btn:hover {
+  background: rgba(139, 92, 246, 0.2);
+  color: #fff;
+}
+
+.breakdown-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.breakdown-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.breakdown-container::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 10px;
+}
+
+.breakdown-section {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.section-title {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.success-title { color: #34d399; }
+.warning-title { color: #fbbf24; }
+
+.pref-list-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-item {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  background: rgba(52, 211, 153, 0.1);
+  border-left: 3px solid #34d399;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.mismatch-item {
+  background: rgba(251, 191, 36, 0.05);
+  border-left: 3px solid #fbbf24;
+  padding: 10px 12px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mismatch-header {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fcd34d;
+  font-size: 0.95rem;
+}
+
+.mismatch-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.user-pref, .match-pref {
+  flex: 1;
+  text-align: center;
+  color: #e2e8f0;
+}
+
+.vs-text {
+  color: #94a3b8;
+  font-weight: bold;
+  font-size: 0.8rem;
+  margin: 0 10px;
+  text-transform: uppercase;
+}
+
+.icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.value-text {
+  color: #fff;
+}
+
+.empty-state {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #94a3b8;
+  font-style: italic;
+  text-align: center;
+  padding: 10px 0;
+}

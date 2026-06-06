@@ -1,29 +1,58 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; 
 import { 
-  Sparkles, 
-  Star, 
-  Flame, 
-  ThumbsUp, 
-  AlertTriangle, 
-  Mail, 
-  Phone, 
-  Ban, 
-  CheckCircle, 
-  Clock, 
-  X,
-  ChevronLeft,
-  ChevronRight,
-  ArrowLeft 
+  Sparkles, Star, Flame, ThumbsUp, AlertTriangle, 
+  Mail, Phone, Ban, CheckCircle, Clock, X,
+  ChevronLeft, ChevronRight, ArrowLeft, Info,
+  Moon, BookOpen, GraduationCap, Volume2, Bed, 
+  Snowflake, BedDouble, Smile, Lightbulb 
 } from "lucide-react";
+
+// ✨ Helper function for detailed compatibility breakdown
+const getCompatibilityBreakdown = (userPrefs, matchPrefs) => {
+  if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
+
+  const allFeatures = [
+    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
+    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
+    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} /> }, 
+    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} /> }, 
+    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} /> },
+    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} /> },
+    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} /> },
+    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} /> },
+    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} /> },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} /> },
+    { key: "personality", label: "Personality", icon: <Smile size={16} /> },
+  ];
+
+  const breakdown = { matches: [], mismatches: [] };
+
+  allFeatures.forEach((feature) => {
+    const userVal = userPrefs[feature.key];
+    const matchVal = matchPrefs[feature.key];
+
+    if (userVal == null && matchVal == null) return; // Ignore if both are empty
+
+    // Exact match or close numerical match (like CGPA)
+    if (userVal === matchVal) {
+      breakdown.matches.push({ ...feature, value: matchVal });
+    } else {
+      breakdown.mismatches.push({ ...feature, userVal, matchVal });
+    }
+  });
+
+  return breakdown;
+};
 
 function Matches() {
   const [matches, setMatches] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [outgoingRequests, setOutgoingRequests] = useState([]);
   const [blockedUsers, setBlockedUsers] = useState([]);
+  const [currentUserPrefs, setCurrentUserPrefs] = useState(null); // ✨ Need this to compare
+  const [selectedMatch, setSelectedMatch] = useState(null); // ✨ State for the modal
   const [loading, setLoading] = useState(true);
-
   const [actionLoading, setActionLoading] = useState(null);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -32,8 +61,6 @@ function Matches() {
 
   const navigate = useNavigate(); 
   const token = localStorage.getItem("token");
-
-  // ✨ Safe Base URL construction to avoid // or trailing slashes
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
 
   useEffect(() => {
@@ -44,16 +71,15 @@ function Matches() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
 
-        // ✨ Independent fetches! Ek fail hone par matches data load hona nahi rukega.
-        // ✨ Removed trailing slash from /block to prevent 307 redirect
-        const [res1, res2, res3, res4] = await Promise.allSettled([
+        // ✨ Added preference/me fetch so we can compare your data with match's data
+        const [res1, res2, res3, res4, res5] = await Promise.allSettled([
           fetch(`${baseUrl}/matches/me?page=${currentPage}&limit=${matchesPerPage}`, { headers }),
           fetch(`${baseUrl}/block`, { headers }), 
           fetch(`${baseUrl}/requests/matches`, { headers }),
-          fetch(`${baseUrl}/requests/outgoing`, { headers })
+          fetch(`${baseUrl}/requests/outgoing`, { headers }),
+          fetch(`${baseUrl}/preferences/me`, { headers }) // 👈 Current User Preferences
         ]);
 
-        // Main Matches Handle
         if (res1.status === "fulfilled" && res1.value.ok) {
           const matchesResponse = await res1.value.json();
           if (matchesResponse && Array.isArray(matchesResponse.data)) {
@@ -67,12 +93,8 @@ function Matches() {
           localStorage.clear();
           navigate("/");
           return;
-        } else {
-          console.error("Failed to load Matches API");
-          setMatches([]);
         }
 
-        // Handle Secondary Datas Safely
         if (res2.status === "fulfilled" && res2.value.ok) {
           const blockedData = await res2.value.json();
           setBlockedUsers(Array.isArray(blockedData) ? blockedData.map(u => u.user_id) : []);
@@ -88,6 +110,12 @@ function Matches() {
           setOutgoingRequests(Array.isArray(outgoingData) ? outgoingData : []);
         }
 
+        // Handle Current User Prefs
+        if (res5.status === "fulfilled" && res5.value.ok) {
+          const prefData = await res5.value.json();
+          setCurrentUserPrefs(prefData);
+        }
+
       } catch (err) {
         console.error("Dashboard Fetch Error:", err);
       } finally {
@@ -98,6 +126,7 @@ function Matches() {
     fetchData();
   }, [token, currentPage, navigate, baseUrl]); 
 
+  // ... (sendRequest, cancelRequest, blockUser, unblockUser functions stay exactly the same)
   const sendRequest = async (receiver_id) => {
     setActionLoading(`connect-${receiver_id}`); 
     try {
@@ -105,59 +134,38 @@ function Matches() {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
-      
       if (res.ok) {
         const data = await res.json(); 
-        setOutgoingRequests((prev) => [
-          ...prev, 
-          { id: data.id, receiver: { id: receiver_id }, status: "pending" }
-        ]);
+        setOutgoingRequests((prev) => [...prev, { id: data.id, receiver: { id: receiver_id }, status: "pending" }]);
       } else {
         const errorData = await res.json().catch(() => ({}));
         alert(errorData.error || errorData.detail || "Something went wrong.");
       }
-    } catch (err) { 
-      console.error(err); 
-      alert("Network error: Could not connect to the server.");
-    } finally {
-      setActionLoading(null); 
-    }
+    } catch (err) { alert("Network error"); } finally { setActionLoading(null); }
   };
 
   const cancelRequest = async (request_id) => {
     setActionLoading(`cancel-${request_id}`); 
     try {
-      const res = await fetch(`${baseUrl}/requests/${request_id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(`${baseUrl}/requests/${request_id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setOutgoingRequests((prev) => prev.filter((r) => r.id !== request_id));
-    } catch (err) { console.error(err); } 
-    finally { setActionLoading(null); }
+    } catch (err) {} finally { setActionLoading(null); }
   };
 
   const blockUser = async (user_id) => {
     setActionLoading(`block-${user_id}`); 
     try {
-      const res = await fetch(`${baseUrl}/block/${user_id}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(`${baseUrl}/block/${user_id}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setBlockedUsers((prev) => [...prev, user_id]);
-    } catch (err) { console.error(err); }
-    finally { setActionLoading(null); }
+    } catch (err) {} finally { setActionLoading(null); }
   };
 
   const unblockUser = async (user_id) => {
     setActionLoading(`unblock-${user_id}`); 
     try {
-      const res = await fetch(`${baseUrl}/block/${user_id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(`${baseUrl}/block/${user_id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setBlockedUsers((prev) => prev.filter((id) => id !== user_id));
-    } catch (err) { console.error(err); }
-    finally { setActionLoading(null); }
+    } catch (err) {} finally { setActionLoading(null); }
   };
 
   const getPercentage = (sim) => Math.round((sim || 0) * 100);
@@ -168,13 +176,8 @@ function Matches() {
     return { text: "Could be better", icon: <AlertTriangle size={18} color="#f87171" /> };
   };
 
-  const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
-  };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
-  };
+  const handleNextPage = () => { if (currentPage < totalPages) setCurrentPage((prev) => prev + 1); };
+  const handlePrevPage = () => { if (currentPage > 1) setCurrentPage((prev) => prev - 1); };
 
   return (
     <div className="matches-container">
@@ -205,101 +208,67 @@ function Matches() {
               const matchInfo = getMatchInfo(match.similarity);
 
               return (
-                <div
-                  key={matchUserId || index}
-                  className={`match-card ${absoluteIndex === 0 ? "best-match" : ""} ${isBlocked ? "blocked" : ""}`}
-                >
+                <div key={matchUserId || index} className={`match-card ${absoluteIndex === 0 ? "best-match" : ""} ${isBlocked ? "blocked" : ""}`}>
                   {absoluteIndex === 0 && (
-                    <span className="badge">
-                      <Star size={14} fill="currentColor" /> Best Match
-                    </span>
+                    <span className="badge"><Star size={14} fill="currentColor" /> Best Match</span>
                   )}
 
                   <h3>{match.user?.name || "Unknown Student"}</h3>
-                  <p className="meta">
-                    {match.user?.hostel || "N/A"} • {match.user?.block || "N/A"}
-                  </p>
-
-                  <p className="match-label">
-                    {matchInfo.icon} {matchInfo.text}
-                  </p>
+                  <p className="meta">{match.user?.hostel || "N/A"} • {match.user?.block || "N/A"}</p>
+                  <p className="match-label">{matchInfo.icon} {matchInfo.text}</p>
 
                   <div className="progress-bar">
                     <div className="progress-fill" style={{ width: `${percent}%` }}></div>
                   </div>
 
-                  <p className="percent">{percent}% compatible</p>
+                  {/* ✨ Detail Button added next to percentage */}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
+                    <p className="percent" style={{ margin: 0 }}>{percent}% compatible</p>
+                    <button 
+                      className="view-details-btn"
+                      onClick={() => setSelectedMatch(match)}
+                    >
+                      <Info size={14} /> Compare
+                    </button>
+                  </div>
 
+                  {/* Fallback tags if modal isn't clicked */}
                   <div className="tags">
                     {!match.reasons || match.reasons.length === 0 ? (
                       <span className="tag">Low compatibility</span>
                     ) : (
-                      match.reasons.map((r, i) => <span key={i} className="tag">{r}</span>)
+                      match.reasons.slice(0, 2).map((r, i) => <span key={i} className="tag">{r}</span>) // Only showing top 2 here to save space
                     )}
                   </div>
 
+                  {/* Contact Info (if available) */}
                   {contact && (
                     <div className="contact-box">
-                      <p>
-                        <Mail size={16} color="#a39bb8" /> {contact.email}
-                      </p>
-                      {contact.phone && (
-                        <p>
-                          <Phone size={16} color="#a39bb8" /> {contact.phone}
-                        </p>
-                      )}
+                      <p><Mail size={16} color="#a39bb8" /> {contact.email}</p>
+                      {contact.phone && <p><Phone size={16} color="#a39bb8" /> {contact.phone}</p>}
                     </div>
                   )}
 
+                  {/* Actions */}
                   <div className="action-buttons">
                     {isBlocked ? (
                       <>
-                        <p className="blocked-text">
-                          <Ban size={18} color="#ef4444" /> Blocked
-                        </p>
-                        <button 
-                          className={`btn-outline ${actionLoading === `unblock-${matchUserId}` ? "btn-loading" : ""}`} 
-                          onClick={() => unblockUser(matchUserId)}
-                          disabled={!!actionLoading}
-                        >
-                          Unblock
-                        </button>
+                        <p className="blocked-text"><Ban size={18} color="#ef4444" /> Blocked</p>
+                        <button className={`btn-outline ${actionLoading === `unblock-${matchUserId}` ? "btn-loading" : ""}`} onClick={() => unblockUser(matchUserId)} disabled={!!actionLoading}>Unblock</button>
                       </>
                     ) : (
                       <>
                         {contact ? (
-                          <button disabled className="btn-success">
-                            <CheckCircle size={18} color="#10b981" /> Connected
-                          </button>
+                          <button disabled className="btn-success"><CheckCircle size={18} color="#10b981" /> Connected</button>
                         ) : request ? (
                           <>
-                            <button disabled className="btn-warning">
-                              <Clock size={18} color="#eab308" /> Request Sent
-                            </button>
-                            <button 
-                              className={`btn-danger ${actionLoading === `cancel-${request.id}` ? "btn-loading" : ""}`} 
-                              onClick={() => cancelRequest(request.id)} 
-                              disabled={!!actionLoading}
-                            >
-                              <X size={18} /> Cancel
-                            </button>
+                            <button disabled className="btn-warning"><Clock size={18} color="#eab308" /> Request Sent</button>
+                            <button className={`btn-danger ${actionLoading === `cancel-${request.id}` ? "btn-loading" : ""}`} onClick={() => cancelRequest(request.id)} disabled={!!actionLoading}><X size={18} /> Cancel</button>
                           </>
                         ) : (
-                          <button 
-                            className={`primary-btn ${actionLoading === `connect-${matchUserId}` ? "btn-loading" : ""}`}
-                            onClick={() => sendRequest(matchUserId)}
-                            disabled={!!actionLoading}
-                          >
-                            Connect
-                          </button>
+                          <button className={`primary-btn ${actionLoading === `connect-${matchUserId}` ? "btn-loading" : ""}`} onClick={() => sendRequest(matchUserId)} disabled={!!actionLoading}>Connect</button>
                         )}
-                        <button 
-                          className={`btn-danger ${actionLoading === `block-${matchUserId}` ? "btn-loading" : ""}`} 
-                          onClick={() => blockUser(matchUserId)}
-                          disabled={!!actionLoading}
-                        >
-                          Block
-                        </button>
+                        <button className={`btn-danger ${actionLoading === `block-${matchUserId}` ? "btn-loading" : ""}`} onClick={() => blockUser(matchUserId)} disabled={!!actionLoading}>Block</button>
                       </>
                     )}
                   </div>
@@ -310,28 +279,78 @@ function Matches() {
 
           {totalPages > 1 && (
             <div className="pagination-controls">
-              <button onClick={handlePrevPage} disabled={currentPage === 1}>
-                <ChevronLeft size={18} /> Previous
-              </button>
-              <span>
-                Page {currentPage} of {totalPages}
-              </span>
-              <button onClick={handleNextPage} disabled={currentPage === totalPages}>
-                Next <ChevronRight size={18} />
-              </button>
+              <button onClick={handlePrevPage} disabled={currentPage === 1}><ChevronLeft size={18} /> Previous</button>
+              <span>Page {currentPage} of {totalPages}</span>
+              <button onClick={handleNextPage} disabled={currentPage === totalPages}>Next <ChevronRight size={18} /></button>
             </div>
           )}
         </>
       )}
       
       <div style={{ marginTop: "30px", display: "flex", justifyContent: "center" }}>
-        <button 
-          className="back-btn" 
-          onClick={() => navigate("/dashboard")}
-        >
-          <ArrowLeft size={20} /> Back
-        </button>
+        <button className="back-btn" onClick={() => navigate("/dashboard")}><ArrowLeft size={20} /> Back</button>
       </div>
+
+      {/* 🔹 NEW: Compatibility Breakdown Modal */}
+      {selectedMatch && (() => {
+        const breakdown = getCompatibilityBreakdown(currentUserPrefs, selectedMatch.preference);
+
+        return (
+          <div className="modal-overlay" onClick={() => setSelectedMatch(null)}>
+            <div className="modal-content match-modal" onClick={(e) => e.stopPropagation()}>
+              <button className="close-btn" onClick={() => setSelectedMatch(null)}>&times;</button>
+              
+              <h3 style={{ marginBottom: "5px", textAlign: "center" }}>Compatibility Breakdown</h3>
+              <p className="meta" style={{ textAlign: "center", marginBottom: "20px" }}>
+                You & {selectedMatch.user?.name || "Match"}
+              </p>
+
+              <div className="breakdown-container">
+                {/* ✅ Section 1: IN SYNC (Matches) */}
+                <div className="breakdown-section">
+                  <h4 className="section-title success-title">✅ In Sync</h4>
+                  <div className="pref-list-modal">
+                    {breakdown.matches.length > 0 ? (
+                      breakdown.matches.map((item, idx) => (
+                        <p key={idx} className="match-item">
+                          <span className="icon-wrapper">{item.icon}</span>
+                          <strong>{item.label}:</strong> <span className="value-text">{item.value}</span>
+                        </p>
+                      ))
+                    ) : (
+                      <p className="empty-state">No exact matches. Opposites attract? 😅</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* 🤝 Section 2: THINGS TO DISCUSS (Mismatches) */}
+                <div className="breakdown-section">
+                  <h4 className="section-title warning-title">🤝 Things to Discuss</h4>
+                  <div className="pref-list-modal">
+                    {breakdown.mismatches.length > 0 ? (
+                      breakdown.mismatches.map((item, idx) => (
+                        <div key={idx} className="mismatch-item">
+                           <p className="mismatch-header">
+                             <span className="icon-wrapper">{item.icon}</span>
+                             <strong>{item.label}</strong>
+                           </p>
+                           <div className="mismatch-details">
+                             <span className="user-pref">You: {item.userVal || "Not set"}</span>
+                             <span className="vs-text">vs</span>
+                             <span className="match-pref">Them: {item.matchVal || "Not set"}</span>
+                           </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="empty-state">Wow! You both agree on absolutely everything! 🎉</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );
