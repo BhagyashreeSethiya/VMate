@@ -9,8 +9,55 @@ import {
   ArrowLeft,
   Flame, 
   ThumbsUp, 
-  AlertTriangle 
+  AlertTriangle,
+  Info,
+  Moon, BookOpen, GraduationCap, Volume2, Bed, 
+  Snowflake, BedDouble, Smile, Lightbulb, Sparkles, MapPin
 } from "lucide-react";
+
+// ✨ Helper function for Compatibility Breakdown (Same as Matches.jsx)
+const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
+  if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
+
+  const allFeatures = [
+    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true },
+    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
+    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
+    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} /> }, 
+    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} /> }, 
+    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} /> },
+    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} /> },
+    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} /> },
+    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} /> },
+    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} /> },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} /> },
+    { key: "personality", label: "Personality", icon: <Smile size={16} /> },
+  ];
+
+  const breakdown = { matches: [], mismatches: [] };
+
+  allFeatures.forEach((feature) => {
+    const userVal = feature.fromProfile ? userProfile?.[feature.key] : userPrefs?.[feature.key];
+    const matchVal = feature.fromProfile ? matchProfile?.[feature.key] : matchPrefs?.[feature.key];
+
+    if (!userVal && !matchVal) return; 
+
+    const cleanUserVal = String(userVal || "").toLowerCase().trim();
+    const cleanMatchVal = String(matchVal || "").toLowerCase().trim();
+
+    if (cleanUserVal === cleanMatchVal && cleanUserVal !== "") {
+      breakdown.matches.push({ ...feature, value: matchVal });
+    } else {
+      breakdown.mismatches.push({ ...feature, userVal: userVal || "Not set", matchVal: matchVal || "Not set" });
+    }
+  });
+
+  return breakdown;
+};
+
+// Dummy Clock component reference for the array mapping above
+const Clock = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+
 
 function AdminMatches() {
   const [users, setUsers] = useState([]);
@@ -18,7 +65,10 @@ function AdminMatches() {
   const [filtered, setFiltered] = useState([]);
 
   const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedUserPrefs, setSelectedUserPrefs] = useState(null); // Store base user's preferences
+  
   const [matches, setMatches] = useState([]);
+  const [selectedMatchForModal, setSelectedMatchForModal] = useState(null); // For Modal
   const [loading, setLoading] = useState(false);
 
   const [matchPage, setMatchPage] = useState(1);
@@ -27,7 +77,6 @@ function AdminMatches() {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
-  // ✨ Safe Base URL (removes extra slashes at the end)
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
 
   useEffect(() => {
@@ -37,9 +86,7 @@ function AdminMatches() {
   const fetchUsers = async () => {
     try {
       const res = await fetch(`${baseUrl}/users/admin`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (res.status === 401) {
@@ -76,14 +123,25 @@ function AdminMatches() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${baseUrl}/matches/${user.id}?page=${page}&limit=6`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      // 1. Fetch matches for the user
+      const resMatches = await fetch(`${baseUrl}/matches/${user.id}?page=${page}&limit=6`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      
+      // 2. Fetch the selected user's preferences for the comparison breakdown
+      const resPrefs = await fetch(`${baseUrl}/preferences/${user.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
-      if (res.ok) {
-        const data = await res.json();
+      if (resPrefs.ok) {
+        const prefData = await resPrefs.json();
+        setSelectedUserPrefs(prefData);
+      } else {
+        setSelectedUserPrefs(user.preference || null); // Fallback
+      }
+
+      if (resMatches.ok) {
+        const data = await resMatches.json();
         if (data && Array.isArray(data.data)) {
           setMatches(data.data);
           setMatchTotalPages(data.total_pages || 1);
@@ -93,7 +151,6 @@ function AdminMatches() {
           setMatchTotalPages(1);
         }
       } else {
-        console.error(`Failed to fetch matches. Status: ${res.status}`);
         setMatches([]);
         setMatchTotalPages(1);
       }
@@ -107,7 +164,6 @@ function AdminMatches() {
 
   const getPercent = (sim) => Math.round((sim || 0) * 100);
 
-  // ✨ Added helper for Match Icons & Labels
   const getMatchInfo = (sim) => {
     if (sim > 0.8) return { text: "Excellent match", icon: <Flame size={18} color="#fbbf24" /> };
     if (sim > 0.5) return { text: "Good match", icon: <ThumbsUp size={18} color="#34d399" /> };
@@ -234,7 +290,7 @@ function AdminMatches() {
                     ></div>
                   </div>
 
-                  <div style={{ marginBottom: "10px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                  <div style={{ marginBottom: "15px", display: "flex", flexDirection: "column", gap: "4px" }}>
                     <p className="percent" style={{ color: "#a39bb8", fontSize: "0.95rem", fontWeight: "600" }}>
                       {percent}% compatible
                     </p>
@@ -248,6 +304,33 @@ function AdminMatches() {
                         ✨ Low compatibility
                       </p>
                     )}
+                  </div>
+
+                  {/* ✨ Added the Comparison Button here */}
+                  <div className="action-buttons" style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "auto" }}>
+                    <button 
+                      className="compare-full-btn" 
+                      style={{ 
+                        width: "100%", 
+                        padding: "10px", 
+                        borderRadius: "8px", 
+                        backgroundColor: "rgba(139, 92, 246, 0.1)", 
+                        border: "1px solid #8b5cf6", 
+                        color: "#c4b5fd", 
+                        display: "flex", 
+                        justifyContent: "center", 
+                        alignItems: "center", 
+                        gap: "8px", 
+                        cursor: "pointer", 
+                        fontWeight: "500",
+                        transition: "all 0.2s ease"
+                      }}
+                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.2)"}
+                      onMouseOut={(e) => e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.1)"}
+                      onClick={() => setSelectedMatchForModal(m)}
+                    >
+                      <Info size={16} /> Compatibility Breakdown
+                    </button>
                   </div>
 
                 </div>
@@ -276,6 +359,68 @@ function AdminMatches() {
           )}
         </>
       )}
+
+      {/* 🔹 Compatibility Breakdown Modal for Admin */}
+      {selectedMatchForModal && (() => {
+        const matchPrefsData = selectedMatchForModal.preference || (selectedMatchForModal.user && selectedMatchForModal.user.preference) || {}; 
+        const matchProfileData = selectedMatchForModal.user || {}; 
+        
+        const breakdown = getCompatibilityBreakdown(selectedUserPrefs, matchPrefsData, selectedUser, matchProfileData);
+
+        return (
+          <div className="modal-overlay" onClick={() => setSelectedMatchForModal(null)}>
+            <div className="modal-content match-modal" onClick={(e) => e.stopPropagation()}>
+              <button className="close-btn" onClick={() => setSelectedMatchForModal(null)}>&times;</button>
+              
+              <h3 style={{ marginBottom: "5px", textAlign: "center" }}>Compatibility Breakdown</h3>
+              <p className="meta" style={{ textAlign: "center", marginBottom: "20px" }}>
+                {selectedUser?.name} & {selectedMatchForModal.user?.name}
+              </p>
+
+              <div className="breakdown-container">
+                <div className="breakdown-section">
+                  <h4 className="section-title success-title">✅ In Sync</h4>
+                  <div className="pref-list-modal">
+                    {breakdown.matches.length > 0 ? (
+                      breakdown.matches.map((item, idx) => (
+                        <p key={idx} className="match-item">
+                          <span className="icon-wrapper">{item.icon}</span>
+                          <strong>{item.label}:</strong> <span className="value-text">{item.value}</span>
+                        </p>
+                      ))
+                    ) : (
+                      <p className="empty-state">No exact matches. Opposites attract? 😅</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="breakdown-section">
+                  <h4 className="section-title warning-title">🤝 Things to Discuss</h4>
+                  <div className="pref-list-modal">
+                    {breakdown.mismatches.length > 0 ? (
+                      breakdown.mismatches.map((item, idx) => (
+                        <div key={idx} className="mismatch-item">
+                           <p className="mismatch-header">
+                             <span className="icon-wrapper">{item.icon}</span>
+                             <strong>{item.label}</strong>
+                           </p>
+                           <div className="mismatch-details">
+                             <span className="user-pref">{selectedUser?.name.split(" ")[0]}: {item.userVal}</span>
+                             <span className="vs-text">vs</span>
+                             <span className="match-pref">Them: {item.matchVal}</span>
+                           </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="empty-state">Wow! They agree on absolutely everything! 🎉</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );
