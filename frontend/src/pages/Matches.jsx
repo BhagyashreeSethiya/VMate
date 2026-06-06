@@ -44,7 +44,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
         if (Math.abs(userNum - matchNum) <= 0.5) {
           breakdown.matches.push({ 
             ...feature, 
-            value: `${matchVal} (Similar to your ${userVal})` 
+            value: "Similar CGPA"
           });
           return;
         } else {

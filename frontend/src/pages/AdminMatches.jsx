@@ -52,7 +52,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
           breakdown.matches.push({ 
             ...feature, 
             // Admin text (removed "your" since admin is viewing this)
-            value: `${matchVal} (Similar to student's ${userVal})` 
+            value: "Similar CGPA" 
           });
           return;
         } else {
