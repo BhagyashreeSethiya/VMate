@@ -7,6 +7,8 @@ function Preferences() {
   const [form, setForm] = useState({
     sleeping_time: "",
     study_time: "",
+    class_timing: "", // ✨ Naya field
+    sleep_lighting: "", // ✨ Naya field
     cleanliness_level: "",
     cgpa: "",
     noise_tolerance: "",
@@ -20,7 +22,6 @@ function Preferences() {
   const [block, setBlock] = useState("");
   const [message, setMessage] = useState("");
   
-  // ✨ Initial page load states for skeleton UI
   const [isFetching, setIsFetching] = useState(true); 
   const [loading, setLoading] = useState(false); 
 
@@ -47,7 +48,6 @@ function Preferences() {
     setForm(updatedForm);
   };
 
-  // 🔹 Fetch preferences + user info concurrently
   useEffect(() => {
     if (!token) {
       setIsFetching(false);
@@ -81,7 +81,6 @@ function Preferences() {
     fetchInitialData();
   }, [token]);
 
-  // 🏢 Block categorizer helper
   const getBlockGroup = () => {
     if (!block) return "";
     const clean = block.trim().toUpperCase();
@@ -93,7 +92,6 @@ function Preferences() {
     return "";
   };
 
-  // 🔹 Strict Bed Type Rules based on exact combinations
   const getAllowedBedTypes = () => {
     const bg = getBlockGroup();
     if (bg === "B1") return ["double", "three", "four", "five", "six", "eight"];
@@ -101,15 +99,14 @@ function Preferences() {
     if (bg === "G1") return ["single", "double", "three", "four", "five", "six", "eight"];
     if (bg === "G2") return ["double", "three", "four"];
     if (bg === "SB") return ["single", "double", "three", "four", "five", "six", "eight"];
-    return []; // Fallback until block loads
+    return []; 
   };
 
-  // 🔹 AC + Bed style rules mapped perfectly to your requirements
   const getAllowedOptions = () => {
     const bg = getBlockGroup();
     const bt = form.bed_type;
-    const bs = form.bed_style; // Check what user has currently selected for style
-    const ac = form.ac_nonac; // Check what user has currently selected for AC
+    const bs = form.bed_style; 
+    const ac = form.ac_nonac; 
 
     if (!bt || !bg) return { ac: [], bedStyle: [] };
 
@@ -124,12 +121,9 @@ function Preferences() {
       allowedBS = ["flat"];
     } else if (bt === "four") {
       if (bg === "B1" || bg === "G1") {
-        // Here AC Bunker is not allowed. 
-        // If they pick bunker, lock AC to NonAC. If they pick AC, lock style to Flat.
         allowedAC = bs === "bunker" ? ["NonAC"] : ["AC", "NonAC"];
         allowedBS = ac === "AC" ? ["flat"] : ["flat", "bunker"];
       } else if (bg === "B2_B8" || bg === "G2" || bg === "SB") {
-        // Everything is allowed here (AC Flat, NonAC Flat, AC Bunker, NonAC Bunker)
         allowedAC = ["AC", "NonAC"];
         allowedBS = ["flat", "bunker"];
       }
@@ -146,7 +140,6 @@ function Preferences() {
 
   const allowed = getAllowedOptions();
 
-  // ✅ Automatically clear invalid selections if blocks logic changes
   useEffect(() => {
     const allowedBeds = getAllowedBedTypes();
     if (form.bed_type && !allowedBeds.includes(form.bed_type)) {
@@ -190,9 +183,6 @@ function Preferences() {
 
   const isSuccess = message.toLowerCase().includes("success");
 
-  // ==========================================================================
-  // ✨ SKELETON UI: Initial Data load hote waqt yeh dikhega
-  // ==========================================================================
   if (isFetching) {
     return (
       <div className="pref-container">
@@ -224,9 +214,6 @@ function Preferences() {
     );
   }
 
-  // ==========================================================================
-  // ✨ ORIGINAL UI
-  // ==========================================================================
   return (
     <div className="pref-container">
       <div className="pref-card" style={{ position: "relative" }}>
@@ -286,6 +273,30 @@ function Preferences() {
                 <option value="late night">Late Night (1 AM – 3 AM)</option>
                 <option value="flexible">Flexible Hours</option> 
                 <option value="exam_only">Exam time only</option>
+              </select>
+            </div>
+
+            {/* ✨ Naya Class Timing Field */}
+            <div className="input-group">
+              <label>Class Timings</label>
+              <select name="class_timing" value={form.class_timing} onChange={handleChange} required>
+                <option value="">Select</option>
+                <option value="before_lunch">Before Lunch</option>
+                <option value="after_lunch">After Lunch</option>
+                <option value="mixed">Mixed</option>
+                <option value="flexible">Flexible (can vary from sem to sem)</option>
+              </select>
+            </div>
+
+            {/* ✨ Naya Sleep Lighting Field */}
+            <div className="input-group">
+              <label>Sleep Lighting</label>
+              <select name="sleep_lighting" value={form.sleep_lighting} onChange={handleChange} required>
+                <option value="">Select</option>
+                <option value="zero_light">Needs Zero Light</option>
+                <option value="study_lamp">Study Lamp Okay</option>
+                <option value="tubelight_ok">Okay with Tubelight (only when needed)</option>
+                <option value="exam_only">Study Lamp Okay (exams/urgent work only)</option>
               </select>
             </div>
 
@@ -429,4 +440,4 @@ function Preferences() {
   );
 }
 
-export default Preferences;
+export default Preferences;  
