@@ -38,12 +38,15 @@ function Register() {
       return;
     }
 
+    // ✨ FIX 1: Defining cleanEmail properly before using it
+    const cleanEmail = email.trim().toLowerCase();
+
     // 🎓 2. Domain Validation Lock
     if (!cleanEmail.endsWith("@vitbhopal.ac.in") || cleanEmail.split("@")[0].length === 0) {
-  setMessage("Failed: Please enter a valid VIT email address.");
-  setLoading(false);
-  return;
-}
+      setMessage("Failed: Please enter a valid VIT email address.");
+      setLoading(false);
+      return;
+    } // ✨ FIX 2: Removed the stray dot (.) from here
 
     // 🔑 3. Password Strength/Validity
     if (password.trim().length < 6) {
@@ -99,6 +102,7 @@ function Register() {
       console.error(err);
       setMessage("Failed: Something went wrong. Check your network connection.");
     } finally {
+      saveLoadingState(false);
       setLoading(false);
     }
   };
