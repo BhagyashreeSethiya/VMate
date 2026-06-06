@@ -8,9 +8,9 @@ function Register() {
     name: "",
     email: "",
     password: "",
-    hostel: "Boys", 
+    hostel: "", // Initially empty to force selection
     block: "",
-    gender: "Male",
+    gender: "", // Initially empty to force selection
   });
 
   const [message, setMessage] = useState("");
@@ -31,14 +31,14 @@ function Register() {
 
     const { name, email, password, hostel, block, gender } = form;
 
-    // 🔒 1. Mandatory Fields Guard
-    if (!name.trim() || !email.trim() || !password.trim() || !block.trim()) {
+    // 🔒 1. Mandatory Fields Guard (Added hostel & gender validation)
+    if (!name.trim() || !email.trim() || !password.trim() || !block.trim() || !hostel || !gender) {
       setMessage("Failed: All fields are mandatory. Please fill them out.");
       setLoading(false);
       return;
     }
 
-    // ✨ FIX 1: Defining cleanEmail properly before using it
+    // Pehle email ko clean/declare karo
     const cleanEmail = email.trim().toLowerCase();
 
     // 🎓 2. Domain Validation Lock
@@ -46,7 +46,7 @@ function Register() {
       setMessage("Failed: Please enter a valid VIT email address.");
       setLoading(false);
       return;
-    } // ✨ FIX 2: Removed the stray dot (.) from here
+    }
 
     // 🔑 3. Password Strength/Validity
     if (password.trim().length < 6) {
@@ -93,8 +93,9 @@ function Register() {
       const data = await res.json();
 
       if (res.ok) {
-        setMessage(data.message || "Success: Registered successfully! Check your email to verify.");
-        setForm({ name: "", email: "", password: "", hostel: "Boys", block: "", gender: "Male" });
+        // Explicitly set custom success message
+        setMessage("Success: Registered successfully! Please check your VIT email to verify.");
+        setForm({ name: "", email: "", password: "", hostel: "", block: "", gender: "" });
       } else {
         setMessage(`Failed: ${data.detail || "Registration failed. Try again."}`);
       }
@@ -102,7 +103,6 @@ function Register() {
       console.error(err);
       setMessage("Failed: Something went wrong. Check your network connection.");
     } finally {
-      saveLoadingState(false);
       setLoading(false);
     }
   };
@@ -197,15 +197,16 @@ function Register() {
               <div className="input-group">
                 <label>Gender</label>
                 <select name="gender" value={form.gender} onChange={handleChange} className="form-select" disabled={loading}>
+                  <option value="" disabled>Select Gender</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
-                  <option value="Other">Other</option>
                 </select>
               </div>
 
               <div className="input-group">
                 <label>Hostel Type</label>
                 <select name="hostel" value={form.hostel} onChange={handleChange} className="form-select" disabled={loading}>
+                  <option value="" disabled>Select Hostel</option>
                   <option value="Boys">Boys Hostel</option>
                   <option value="Girls">Girls Hostel</option>
                 </select>

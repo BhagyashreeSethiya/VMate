@@ -75,7 +75,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
             </html>
             """
             # ✨ Background task se email bheja (No await needed!)
-            background_tasks.add_task(send_email, "Roommate Finder Email Verification", existing_user.email, html_body)
+            background_tasks.add_task(send_email, "VIT BHOPAL-VMate Email Verification", existing_user.email, html_body)
 
             return {"message": "Registered successfully (Verification resent)"}
 
@@ -115,7 +115,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     </html>
     """
     # ✨ Background task se email bheja
-    background_tasks.add_task(send_email, "Roommate Finder Email Verification", new_user.email, html_body)
+    background_tasks.add_task(send_email, "VIT BHOPAL-VMate Email Verification", new_user.email, html_body)
 
     return {"message": "Registered successfully"}
 
@@ -148,9 +148,9 @@ def login(request: Request, user: UserLogin, db: Session = Depends(get_db)):
     if not db_user or not verify_password(user.password, db_user.hashed_password):
         raise UnauthorizedException("Invalid credentials")
     
-    # Note: Aapne yahan is_verified comment out kiya hua hai. Production me ise on karna zaroori hai!
-    #if not db_user.is_verified:
-        #raise UnauthorizedException("Please verify your email first")
+    
+    if not db_user.is_verified:
+        raise UnauthorizedException("Please verify your email first")
 
     access_token, access_jti = create_access_token({"user_id": db_user.id, "role": db_user.role})
     refresh_token, refresh_jti = create_refresh_token(db_user.id)
@@ -268,8 +268,8 @@ def reset_password(token: str, data: ResetPasswordRequest, db: Session = Depends
 
     if not user or user.reset_token_expiry < datetime.utcnow():
         raise UnauthorizedException("Invalid or expired token")
-    #if not user.is_verified:
-        #raise BadRequestException("Email not verified")
+    if not user.is_verified:
+        raise BadRequestException("Email not verified")
     if verify_password(data.new_password, user.hashed_password):
         raise BadRequestException("New password cannot be same as old password")
 

@@ -9,7 +9,7 @@ def send_email(subject: str, email_to: str, body: str):
 
     msg = MIMEMultipart("alternative")
     # Sender name 'Roommate Finder' dikhega jisse spam filter thoda relax ho
-    msg["From"] = f"Roommate Finder <{sender_email}>"
+    msg["From"] = f"VIT BHOPAL-VMate <{sender_email}>"
     msg["To"] = email_to
     msg["Subject"] = subject
 

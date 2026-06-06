@@ -20,13 +20,14 @@ function ForgotPassword() {
       return;
     }
 
-    // 🎓 2. Domain Validity Check (@vitbhopal.ac.in)
-    if (!targetEmail.endsWith("@vitbhopal.ac.in")) {
-      setMsg("Failed: Access Denied. Only @vitbhopal.ac.in emails are allowed.");
+    // 🎓 2. Domain Validity & Prefix Check (@vitbhopal.ac.in)
+    if (!targetEmail.endsWith("@vitbhopal.ac.in") || targetEmail.split("@")[0].length === 0) {
+      setMsg("Failed: Access Denied. Only valid @vitbhopal.ac.in emails are allowed.");
       return;
     }
 
-    loading(true);
+    // ✨ FIX 1: Correct state setter function called
+    setLoading(true);
 
     // 🌐 3. Real Backend API Hit (Database Verification)
     try {
@@ -38,14 +39,15 @@ function ForgotPassword() {
       const data = await res.json();
       
       if (res.ok) {
-        setMsg("Password reset via email is currently unavailable. Please contact the system administrator or Developer (Bhagyashree) directly to reset your account credentials.");
+        // ✨ FIX 2: Added "Success: " prefix so the alert box turns GREEN beautifully
+        setMsg("Success: Password reset request received. However, email service is currently unavailable. Please contact the system administrator or Developer (Bhagyashree) directly to reset your credentials.");
         setEmail(""); // Clear input on success
       } else {
         // Agar email database me nahi hoga, toh backend ka detail error handle hoga
         setMsg(`Failed: ${data.detail || "This email is not registered in our database."}`);
       }
     } catch (err) {
-      console.log(err);
+      console.error(err);
       setMsg("Failed: Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -91,13 +93,13 @@ function ForgotPassword() {
             />
           </div>
 
-          {/* ✨ Restored consistent shimmering 'btn-loading' class & text logic */}
+          {/* ✨ FIX 3: Made button text dynamic according to loading state */}
           <button 
             type="submit" 
             className={`primary-btn ${loading ? "btn-loading" : ""}`} 
             disabled={loading}
           >
-            Send Reset Link
+            {loading ? "Sending..." : "Send Reset Link"}
           </button>
         </form>
 
