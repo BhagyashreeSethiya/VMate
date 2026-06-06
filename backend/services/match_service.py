@@ -10,7 +10,7 @@ from models.block import Block
 # Feature weights
 # ---------------------------
 WEIGHTS = np.array([
-    1, 1, 1, 1, 1,   # ordinal
+    1, 1, 1, 1, 1, 1, 1, # ordinal (✨ NAYA: 2 naye 1s add kiye class_timing aur sleep_lighting ke liye)
     3,               # bed capacity (important)
     3,               # AC (important)
     2,               # bed style (bunker/flat)
@@ -20,10 +20,9 @@ WEIGHTS = np.array([
 # ---------------------------
 # GLOBAL MIN-MAX SCALER
 # ---------------------------
-# Order: [sleep, study, clean, cgpa, noise]
-GLOBAL_MIN = [0, 0, 0, 0.0, 0]       # Sabki lowest possible values
-# ✨ NAYA: study_time ki max limit ab 6 kar di hai "flexible" ke liye
-GLOBAL_MAX = [2, 6, 2, 10.0, 2]      # Sabki highest possible values
+# Order: [sleep, study, clean, cgpa, noise, class_timing, sleep_lighting]
+GLOBAL_MIN = [0, 0, 0, 0.0, 0, 0, 0]       
+GLOBAL_MAX = [2, 6, 2, 10.0, 2, 3, 3]      # ✨ NAYA: 3 aur 3 max limits set ki naye fields ke liye
 
 ordinal_scaler = MinMaxScaler()
 ordinal_scaler.fit([GLOBAL_MIN, GLOBAL_MAX])
@@ -35,13 +34,18 @@ ordinal_scaler.fit([GLOBAL_MIN, GLOBAL_MAX])
 def preference_to_vector(pref):
 
     # -------- ORDINAL FEATURES --------
-    # ✨ NAYA: "flexible": 6 add kar diya dictionary mein
     ordinal = [
         {"early": 0, "normal": 1, "late": 2}.get(pref.sleeping_time, 1),
         {"morning": 0, "afternoon": 1, "evening": 2, "night": 3, "late night": 4, "exam_only": 5, "flexible": 6}.get(pref.study_time, 2),
         {"low": 0, "medium": 1, "high": 2}.get(pref.cleanliness_level, 1),
-        float(pref.cgpa),
+        float(pref.cgpa) if pref.cgpa is not None else 5.0, # Safe fallback
         {"low": 0, "medium": 1, "high": 2}.get(pref.noise_tolerance, 1),
+        
+        # ✨ NAYA: Class Timing
+        {"before_lunch": 0, "after_lunch": 1, "mixed": 2, "flexible": 3}.get(pref.class_timing, 2),
+        
+        # ✨ NAYA: Sleep Lighting
+        {"zero_light": 0, "study_lamp": 1, "tubelight_ok": 2, "exam_only": 3}.get(pref.sleep_lighting, 1),
     ]
 
     # -------- APPLY MINMAX SCALER --------
@@ -88,7 +92,6 @@ def preference_to_vector(pref):
 # ---------------------------
 def match(db, user_id: int, k:int =10):
 
-    # 🔹 FIXED: Added joinedload for performance
     user = db.query(User).options(joinedload(User.preference)).filter(User.id == user_id).first()
 
     if not user or not user.preference:
@@ -102,7 +105,6 @@ def match(db, user_id: int, k:int =10):
     blocked_ids = {b.blocker_id for b in blocked_users} | {b.blocked_id for b in blocked_users}
 
     # -------- CANDIDATES --------
-    # 🔹 FIXED: Added joinedload for performance
     query = db.query(User).options(joinedload(User.preference)).filter(
         User.id != user_id,
         User.gender == user.gender
@@ -116,7 +118,6 @@ def match(db, user_id: int, k:int =10):
         return []
 
     # -------- USER VECTOR --------
-    # 🔹 FIXED: Removed leftover tuple unpacking and fit=True
     user_vec = preference_to_vector(user.preference)
 
     other_vecs = []
@@ -126,7 +127,6 @@ def match(db, user_id: int, k:int =10):
         if not other.preference:
             continue
 
-        # 🔹 FIXED: Removed scaler argument
         vec = preference_to_vector(other.preference)
         other_vecs.append(vec)
         valid_users.append(other)
@@ -149,11 +149,22 @@ def match(db, user_id: int, k:int =10):
         if user.preference.sleeping_time == other.preference.sleeping_time:
             reasons.append("Similar sleeping time")
 
-        # ✨ NAYA: Smart Study Time Logic
         if user.preference.study_time == other.preference.study_time:
             reasons.append("Similar study time")
         elif "flexible" in [user.preference.study_time, other.preference.study_time]:
             reasons.append("Compatible study time (Flexible)")
+
+        # ✨ NAYA: Class Timing Reasons
+        if user.preference.class_timing == other.preference.class_timing:
+            reasons.append("Similar class schedule")
+        elif "flexible" in [user.preference.class_timing, other.preference.class_timing]:
+            reasons.append("Compatible class schedule (Flexible)")
+
+        # ✨ NAYA: Sleep Lighting Reasons
+        if user.preference.sleep_lighting == other.preference.sleep_lighting:
+            reasons.append("Similar lighting preference")
+        elif "tubelight_ok" in [user.preference.sleep_lighting, other.preference.sleep_lighting]:
+            reasons.append("Compatible lighting (Adjustable)")
 
         if user.preference.cleanliness_level == other.preference.cleanliness_level:
             reasons.append("Similar cleanliness level")
@@ -179,12 +190,13 @@ def match(db, user_id: int, k:int =10):
         if user.block == other.block:
             reasons.append("Same hostel block")
 
-        # -------- BLOCK BOOST --------
+        # -------- MODIFIERS --------
+        
+        # Block Boost
         if user.block == other.block:
             sim *= 1.05
 
-        # reward matches
-        sim += len(reasons) * 0.07
+        # 🔥 FIXED: Removed the buggy `sim += len(reasons) * 0.07`
 
         # HARD PENALTIES
         HIGH = 0.75
@@ -210,5 +222,4 @@ def match(db, user_id: int, k:int =10):
     # -------- SORT --------
     results.sort(key=lambda x: x["similarity"], reverse=True)
 
-    
     return results[:k]

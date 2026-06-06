@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Float
+from sqlalchemy import Column, Integer, String, Float, ForeignKey
 from sqlalchemy.orm import relationship
 from db.database import Base
 
@@ -18,6 +18,10 @@ class Preference(Base):
     ac_nonac = Column(String)
     bed_style = Column(String)
     personality = Column(String)
+    
+    # ✨ Naye fields yahan add kiye hain
+    class_timing = Column(String)
+    sleep_lighting = Column(String)
    
     # relationship
     user = relationship("User", back_populates="preference")
