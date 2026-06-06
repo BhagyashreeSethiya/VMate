@@ -39,12 +39,11 @@ function Register() {
     }
 
     // 🎓 2. Domain Validation Lock
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail.endsWith("@vitbhopal.ac.in")) {
-      setMessage("Failed: Use only VIT email address.");
-      setLoading(false);
-      return;
-    }
+    if (!cleanEmail.endsWith("@vitbhopal.ac.in") || cleanEmail.split("@")[0].length === 0) {
+  setMessage("Failed: Please enter a valid VIT email address.");
+  setLoading(false);
+  return;
+}
 
     // 🔑 3. Password Strength/Validity
     if (password.trim().length < 6) {

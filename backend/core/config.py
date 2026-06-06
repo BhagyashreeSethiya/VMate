@@ -4,8 +4,9 @@ class Settings(BaseSettings):
     # Jo variables ke aage default value nahi hai, unhe Pydantic automatically "Required" maan lega.
     DATABASE_URL: str
     SECRET_KEY: str
-    RESEND_API_KEY: str
-    EMAIL_FROM: str
+    
+    EMAIL_HOST_USER: str
+    EMAIL_HOST_PASSWORD: str
 
     ALGORITHM: str = "HS256"
     FRONTEND_URL: str = "http://localhost:5173"
