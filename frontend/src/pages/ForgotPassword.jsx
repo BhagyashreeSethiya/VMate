@@ -40,7 +40,7 @@ function ForgotPassword() {
       
       if (res.ok) {
         // ✨ FIX 2: Added "Success: " prefix so the alert box turns GREEN beautifully
-        setMsg("Success: Password reset request received. However, email service is currently unavailable. Please contact the system administrator or Developer (Bhagyashree) directly to reset your credentials.");
+        setMsg("Success: Check your VIT Email for password reset link.");
         setEmail(""); // Clear input on success
       } else {
         // Agar email database me nahi hoga, toh backend ka detail error handle hoga

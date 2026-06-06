@@ -3,7 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Lock, Eye, EyeOff, Loader2, ArrowLeft } from "lucide-react"; // ✨ NEW: Loader2 & ArrowLeft added
 
 function ResetPassword() {
-  const { token } = useParams();
+  const [searchParams] = useSearchParams();
+const token = searchParams.get("token");
   const navigate = useNavigate();
 
   const [password, setPassword] = useState("");
