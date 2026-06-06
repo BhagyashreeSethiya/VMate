@@ -244,7 +244,7 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
         db.commit()
 
         # ✨ Dynamic Frontend URL
-        reset_link = f"{settings.FRONTEND_URL}/reset-password?token={token}"
+        reset_link = f"{settings.FRONTEND_URL}/reset-password/{token}"
         
         # ✨ Background tasks
         background_tasks.add_task(send_email, "Reset Password", user.email, f"Reset here: <a href='{reset_link}'>Click Here</a>")
