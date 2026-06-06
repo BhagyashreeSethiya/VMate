@@ -11,9 +11,10 @@ class PreferenceBase(BaseModel):
     ac_nonac: str
     bed_style: str
     personality: str
-    # ✨ Naye fields add kiye hain
-    class_timing: str
-    sleep_lighting: str
+    
+    # ✨ TEMPORARY FIX: Inko Optional banaiye taaki Response crash na ho
+    class_timing: Optional[str] = None
+    sleep_lighting: Optional[str] = None
 
 class PreferenceCreate(PreferenceBase):
     pass
@@ -29,7 +30,6 @@ class PreferenceUpdate(BaseModel):
     ac_nonac: Optional[str] = Field(None, example="AC")
     personality: Optional[str] = Field(None, example="Introvert")
     
-    # ✨ Naye fields update model mein bhi add kiye hain
     class_timing: Optional[str] = Field(None, example="Flexible (can vary from sem to sem)")
     sleep_lighting: Optional[str] = Field(None, example="Only during exams/urgent work")
 
