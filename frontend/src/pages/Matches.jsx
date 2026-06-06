@@ -32,13 +32,12 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs) => {
     const userVal = userPrefs[feature.key];
     const matchVal = matchPrefs[feature.key];
 
-    if (userVal == null && matchVal == null) return; // Ignore if both are empty
+    if (!userVal && !matchVal) return; 
 
-    // Exact match or close numerical match (like CGPA)
     if (userVal === matchVal) {
       breakdown.matches.push({ ...feature, value: matchVal });
     } else {
-      breakdown.mismatches.push({ ...feature, userVal, matchVal });
+      breakdown.mismatches.push({ ...feature, userVal: userVal || "Not set", matchVal: matchVal || "Not set" });
     }
   });
 
@@ -71,13 +70,12 @@ function Matches() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
 
-        // ✨ Added preference/me fetch so we can compare your data with match's data
         const [res1, res2, res3, res4, res5] = await Promise.allSettled([
           fetch(`${baseUrl}/matches/me?page=${currentPage}&limit=${matchesPerPage}`, { headers }),
           fetch(`${baseUrl}/block`, { headers }), 
           fetch(`${baseUrl}/requests/matches`, { headers }),
           fetch(`${baseUrl}/requests/outgoing`, { headers }),
-          fetch(`${baseUrl}/preferences/me`, { headers }) // 👈 Current User Preferences
+          fetch(`${baseUrl}/preferences/me`, { headers }) 
         ]);
 
         if (res1.status === "fulfilled" && res1.value.ok) {
@@ -110,9 +108,9 @@ function Matches() {
           setOutgoingRequests(Array.isArray(outgoingData) ? outgoingData : []);
         }
 
-        // Handle Current User Prefs
         if (res5.status === "fulfilled" && res5.value.ok) {
           const prefData = await res5.value.json();
+          // ✨ Fixed: Backend returns object directly
           setCurrentUserPrefs(prefData);
         }
 
@@ -220,7 +218,6 @@ function Matches() {
                     <div className="progress-fill" style={{ width: `${percent}%` }}></div>
                   </div>
 
-                  {/* ✨ Detail Button using the custom class */}
                   <div className="percent-compare-row" style={{ marginBottom: "15px" }}>
                     <p className="percent">{percent}% compatible</p>
                     <button 
@@ -231,16 +228,6 @@ function Matches() {
                     </button>
                   </div>
 
-                  {/* Fallback tags if modal isn't clicked */}
-                  <div className="tags">
-                    {!match.reasons || match.reasons.length === 0 ? (
-                      <span className="tag">Low compatibility</span>
-                    ) : (
-                      match.reasons.slice(0, 2).map((r, i) => <span key={i} className="tag">{r}</span>) 
-                    )}
-                  </div>
-
-                  {/* Contact Info (if available) */}
                   {contact && (
                     <div className="contact-box">
                       <p><Mail size={16} color="#a39bb8" /> {contact.email}</p>
@@ -248,7 +235,6 @@ function Matches() {
                     </div>
                   )}
 
-                  {/* Actions */}
                   <div className="action-buttons">
                     {isBlocked ? (
                       <>
@@ -292,7 +278,9 @@ function Matches() {
 
       {/* 🔹 NEW: Compatibility Breakdown Modal */}
       {selectedMatch && (() => {
-        const breakdown = getCompatibilityBreakdown(currentUserPrefs, selectedMatch.preference);
+        // ✨ Fixed: Checking both direct 'preference' and nested 'user.preference'
+        const matchPrefsData = selectedMatch.preference || (selectedMatch.user && selectedMatch.user.preference) || {}; 
+        const breakdown = getCompatibilityBreakdown(currentUserPrefs, matchPrefsData);
 
         return (
           <div className="modal-overlay" onClick={() => setSelectedMatch(null)}>
@@ -305,7 +293,6 @@ function Matches() {
               </p>
 
               <div className="breakdown-container">
-                {/* ✅ Section 1: IN SYNC (Matches) */}
                 <div className="breakdown-section">
                   <h4 className="section-title success-title">✅ In Sync</h4>
                   <div className="pref-list-modal">
@@ -322,7 +309,6 @@ function Matches() {
                   </div>
                 </div>
 
-                {/* 🤝 Section 2: THINGS TO DISCUSS (Mismatches) */}
                 <div className="breakdown-section">
                   <h4 className="section-title warning-title">🤝 Things to Discuss</h4>
                   <div className="pref-list-modal">
@@ -334,9 +320,9 @@ function Matches() {
                              <strong>{item.label}</strong>
                            </p>
                            <div className="mismatch-details">
-                             <span className="user-pref">You: {item.userVal || "Not set"}</span>
+                             <span className="user-pref">You: {item.userVal}</span>
                              <span className="vs-text">vs</span>
-                             <span className="match-pref">Them: {item.matchVal || "Not set"}</span>
+                             <span className="match-pref">Them: {item.matchVal}</span>
                            </div>
                         </div>
                       ))
