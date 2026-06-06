@@ -5,14 +5,18 @@ import {
   Mail, Phone, Ban, CheckCircle, Clock, X,
   ChevronLeft, ChevronRight, ArrowLeft, Info,
   Moon, BookOpen, GraduationCap, Volume2, Bed, 
-  Snowflake, BedDouble, Smile, Lightbulb 
+  Snowflake, BedDouble, Smile, Lightbulb,
+  MapPin // 🔹 Sirf Block ke liye icon
 } from "lucide-react";
 
-// ✨ Helper function for detailed compatibility breakdown
-const getCompatibilityBreakdown = (userPrefs, matchPrefs) => {
+// ✨ Helper function updated to check Profile data (Block only) as well as Preferences
+const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
   const allFeatures = [
+    // 🔹 Only Block from User Profile
+    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true },
+    // 🔸 Existing Preferences
     { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
     { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
     { key: "class_timing", label: "Class Routine", icon: <Clock size={16} /> }, 
@@ -29,12 +33,17 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs) => {
   const breakdown = { matches: [], mismatches: [] };
 
   allFeatures.forEach((feature) => {
-    const userVal = userPrefs[feature.key];
-    const matchVal = matchPrefs[feature.key];
+    // 🔹 Get values from either Profile (block) or Preferences
+    const userVal = feature.fromProfile ? userProfile?.[feature.key] : userPrefs?.[feature.key];
+    const matchVal = feature.fromProfile ? matchProfile?.[feature.key] : matchPrefs?.[feature.key];
 
     if (!userVal && !matchVal) return; 
 
-    if (userVal === matchVal) {
+    // Convert to lowercase for safe comparison (e.g., "G1" == "g1")
+    const cleanUserVal = String(userVal || "").toLowerCase().trim();
+    const cleanMatchVal = String(matchVal || "").toLowerCase().trim();
+
+    if (cleanUserVal === cleanMatchVal && cleanUserVal !== "") {
       breakdown.matches.push({ ...feature, value: matchVal });
     } else {
       breakdown.mismatches.push({ ...feature, userVal: userVal || "Not set", matchVal: matchVal || "Not set" });
@@ -49,7 +58,10 @@ function Matches() {
   const [contacts, setContacts] = useState([]);
   const [outgoingRequests, setOutgoingRequests] = useState([]);
   const [blockedUsers, setBlockedUsers] = useState([]);
+  
   const [currentUserPrefs, setCurrentUserPrefs] = useState(null); 
+  const [currentUserProfile, setCurrentUserProfile] = useState(null); 
+  
   const [selectedMatch, setSelectedMatch] = useState(null); 
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
@@ -70,12 +82,13 @@ function Matches() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
 
-        const [res1, res2, res3, res4, res5] = await Promise.allSettled([
+        const [res1, res2, res3, res4, res5, res6] = await Promise.allSettled([
           fetch(`${baseUrl}/matches/me?page=${currentPage}&limit=${matchesPerPage}`, { headers }),
           fetch(`${baseUrl}/block`, { headers }), 
           fetch(`${baseUrl}/requests/matches`, { headers }),
           fetch(`${baseUrl}/requests/outgoing`, { headers }),
-          fetch(`${baseUrl}/preferences/me`, { headers }) 
+          fetch(`${baseUrl}/preferences/me`, { headers }),
+          fetch(`${baseUrl}/users/me`, { headers }) 
         ]);
 
         if (res1.status === "fulfilled" && res1.value.ok) {
@@ -111,6 +124,11 @@ function Matches() {
         if (res5.status === "fulfilled" && res5.value.ok) {
           const prefData = await res5.value.json();
           setCurrentUserPrefs(prefData);
+        }
+
+        if (res6 && res6.status === "fulfilled" && res6.value.ok) {
+          const profileData = await res6.value.json();
+          setCurrentUserProfile(profileData);
         }
 
       } catch (err) {
@@ -217,10 +235,17 @@ function Matches() {
                     <div className="progress-fill" style={{ width: `${percent}%` }}></div>
                   </div>
                   
-                  {/* Percentage shown simply below the bar now */}
-                  <p className="percent" style={{ marginBottom: "20px", color: "#a39bb8", fontSize: "0.9rem" }}>
-                    {percent}% compatible
-                  </p>
+                  <div style={{ marginBottom: "20px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                    <p className="percent" style={{ color: "#a39bb8", fontSize: "0.95rem", fontWeight: "600" }}>
+                      {percent}% compatible
+                    </p>
+                    
+                    {match.reasons && match.reasons.length > 0 && (
+                      <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9 }}>
+                        ✨ {match.reasons.join(" • ")}
+                      </p>
+                    )}
+                  </div>
 
                   {contact && (
                     <div className="contact-box">
@@ -230,8 +255,6 @@ function Matches() {
                   )}
 
                   <div className="action-buttons" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                    
-                    {/* 🔹 NEW: Full-width Premium Compare Button placed exactly above Connect */}
                     <button 
                       className="compare-full-btn" 
                       style={{ 
@@ -253,7 +276,7 @@ function Matches() {
                       onMouseOut={(e) => e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.1)"}
                       onClick={() => setSelectedMatch(match)}
                     >
-                      <Info size={16} /> Compare Breakdown
+                      <Info size={16} /> Compatibility Breakdown
                     </button>
 
                     {isBlocked ? (
@@ -299,7 +322,9 @@ function Matches() {
       {/* 🔹 Compatibility Breakdown Modal */}
       {selectedMatch && (() => {
         const matchPrefsData = selectedMatch.preference || (selectedMatch.user && selectedMatch.user.preference) || {}; 
-        const breakdown = getCompatibilityBreakdown(currentUserPrefs, matchPrefsData);
+        const matchProfileData = selectedMatch.user || {}; 
+        
+        const breakdown = getCompatibilityBreakdown(currentUserPrefs, matchPrefsData, currentUserProfile, matchProfileData);
 
         return (
           <div className="modal-overlay" onClick={() => setSelectedMatch(null)}>
