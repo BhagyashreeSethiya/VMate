@@ -12,26 +12,27 @@ import {
   AlertTriangle,
   Info,
   Moon, BookOpen, GraduationCap, Volume2, Bed, 
-  Snowflake, BedDouble, Smile, Lightbulb, Sparkles, MapPin
+  Snowflake, BedDouble, Smile, Lightbulb, Sparkles, MapPin,
+  Clock, CheckCircle, MessageSquare // Added missing icons
 } from "lucide-react";
 
-// ✨ Updated Helper function with CGPA Logic
+// ✨ Updated Helper function with CGPA Logic (Admin visible)
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
   const allFeatures = [
-    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true },
-    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
-    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
-    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} /> }, 
-    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} /> }, 
-    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} /> },
-    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} /> },
-    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} /> },
-    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} /> },
-    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} /> },
-    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} /> },
-    { key: "personality", label: "Personality", icon: <Smile size={16} /> },
+    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true, priority: "high" },
+    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, priority: "high" },
+    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, priority: "high" },
+    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} />, priority: "medium" },
+    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} />, priority: "medium" },
+    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} />, priority: "medium" },
+    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} />, priority: "medium" },
+    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} />, priority: "low" }, 
+    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} />, priority: "low" }, 
+    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} />, priority: "low" },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, priority: "low" },
+    { key: "personality", label: "Personality", icon: <Smile size={16} />, priority: "low" },
   ];
 
   const breakdown = { matches: [], mismatches: [] };
@@ -42,7 +43,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
 
     if (!userVal && !matchVal) return; 
 
-    // 🎓 SPECIAL CHECK FOR CGPA (Difference <= 0.5)
+    // 🎓 SPECIAL CHECK FOR CGPA (Difference <= 0.5) - Admin sees exact values
     if (feature.key === "cgpa" && userVal && matchVal) {
       const userNum = parseFloat(userVal);
       const matchNum = parseFloat(matchVal);
@@ -51,8 +52,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
         if (Math.abs(userNum - matchNum) <= 0.5) {
           breakdown.matches.push({ 
             ...feature, 
-            // Admin text (removed "your" since admin is viewing this)
-            value: "Similar CGPA" 
+            value: `Similar Range (${matchVal})` // Show actual value for admin
           });
           return;
         } else {
@@ -75,10 +75,6 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
 
   return breakdown;
 };
-
-// Dummy Clock component reference for the array mapping above
-const Clock = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
-
 
 function AdminMatches() {
   const [users, setUsers] = useState([]);
@@ -187,6 +183,25 @@ function AdminMatches() {
     if (sim > 0.8) return { text: "Excellent match", icon: <Flame size={18} color="#fbbf24" /> };
     if (sim > 0.5) return { text: "Good match", icon: <ThumbsUp size={18} color="#34d399" /> };
     return { text: "Could be better", icon: <AlertTriangle size={18} color="#f87171" /> };
+  };
+
+  // Helper to render priority tags beautifully
+  const getPriorityIndicator = (priority) => {
+    const baseStyle = { 
+      fontSize: "0.65rem", padding: "2px 8px", borderRadius: "12px", 
+      marginLeft: "auto", fontWeight: "600", border: "1px solid", 
+      textTransform: "uppercase", letterSpacing: "0.5px" 
+    };
+    switch(priority) {
+      case 'high':
+        return <span style={{ ...baseStyle, backgroundColor: "rgba(239, 68, 68, 0.1)", color: "#ef4444", borderColor: "rgba(239, 68, 68, 0.3)" }}>High Impact</span>;
+      case 'medium':
+        return <span style={{ ...baseStyle, backgroundColor: "rgba(245, 158, 11, 0.1)", color: "#f59e0b", borderColor: "rgba(245, 158, 11, 0.3)" }}>Medium</span>;
+      case 'low':
+        return <span style={{ ...baseStyle, backgroundColor: "rgba(156, 163, 175, 0.1)", color: "#9ca3af", borderColor: "rgba(156, 163, 175, 0.3)" }}>Low</span>;
+      default:
+        return null;
+    }
   };
 
   return (
@@ -300,7 +315,9 @@ function AdminMatches() {
                     {m.user?.email || "No Email"} • Block {m.user?.block || "N/A"}
                   </p>
 
-                  <p className="match-label">{matchInfo.icon} {matchInfo.text}</p>
+                  <p className="match-label" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    {matchInfo.icon} {matchInfo.text}
+                  </p>
 
                   <div className="progress-bar">
                     <div
@@ -315,12 +332,14 @@ function AdminMatches() {
                     </p>
                     
                     {m.reasons && m.reasons.length > 0 ? (
-                      <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9 }}>
-                        ✨ {m.reasons.join(" • ")}
+                      <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9, display: "flex", alignItems: "center", gap: "6px" }}>
+                        <Sparkles size={14} color="#c4b5fd" style={{ flexShrink: 0 }} /> 
+                        {m.reasons.join(" • ")}
                       </p>
                     ) : (
-                      <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9 }}>
-                        ✨ Low compatibility
+                      <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9, display: "flex", alignItems: "center", gap: "6px" }}>
+                        <AlertTriangle size={14} color="#f87171" style={{ flexShrink: 0 }} /> 
+                        Low compatibility
                       </p>
                     )}
                   </div>
@@ -383,6 +402,9 @@ function AdminMatches() {
         const matchProfileData = selectedMatchForModal.user || {}; 
         
         const breakdown = getCompatibilityBreakdown(selectedUserPrefs, matchPrefsData, selectedUser, matchProfileData);
+        
+        // Priority order mapping
+        const priorityOrder = { high: 1, medium: 2, low: 3 };
 
         return (
           <div className="modal-overlay" onClick={() => setSelectedMatchForModal(null)}>
@@ -396,40 +418,54 @@ function AdminMatches() {
 
               <div className="breakdown-container">
                 <div className="breakdown-section">
-                  <h4 className="section-title success-title">✅ In Sync</h4>
+                  <h4 className="section-title success-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <CheckCircle size={18} color="#10b981" /> In Sync
+                  </h4>
                   <div className="pref-list-modal">
                     {breakdown.matches.length > 0 ? (
-                      breakdown.matches.map((item, idx) => (
-                        <p key={idx} className="match-item">
-                          <span className="icon-wrapper">{item.icon}</span>
-                          <strong>{item.label}:</strong> <span className="value-text">{item.value}</span>
-                        </p>
+                      breakdown.matches
+                        .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
+                        .map((item, idx) => (
+                          <p key={idx} className="match-item" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" }}>
+                            <span className="icon-wrapper" style={{ display: "flex" }}>{item.icon}</span>
+                            <strong>{item.label}:</strong> <span className="value-text">{item.value}</span>
+                            {getPriorityIndicator(item.priority)}
+                          </p>
                       ))
                     ) : (
-                      <p className="empty-state">No exact matches. Opposites attract? 😅</p>
+                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <Smile size={16} color="#a39bb8" /> No exact matches. Opposites attract?
+                      </p>
                     )}
                   </div>
                 </div>
 
                 <div className="breakdown-section">
-                  <h4 className="section-title warning-title">🤝 Things to Discuss</h4>
+                  <h4 className="section-title warning-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <MessageSquare size={18} color="#f59e0b" /> Things to Discuss
+                  </h4>
                   <div className="pref-list-modal">
                     {breakdown.mismatches.length > 0 ? (
-                      breakdown.mismatches.map((item, idx) => (
-                        <div key={idx} className="mismatch-item">
-                           <p className="mismatch-header">
-                             <span className="icon-wrapper">{item.icon}</span>
-                             <strong>{item.label}</strong>
-                           </p>
-                           <div className="mismatch-details">
-                             <span className="user-pref">{selectedUser?.name.split(" ")[0]}: {item.userVal}</span>
-                             <span className="vs-text">vs</span>
-                             <span className="match-pref">Them: {item.matchVal}</span>
-                           </div>
-                        </div>
+                      breakdown.mismatches
+                        .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
+                        .map((item, idx) => (
+                          <div key={idx} className="mismatch-item">
+                             <p className="mismatch-header" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" }}>
+                               <span className="icon-wrapper" style={{ display: "flex" }}>{item.icon}</span>
+                               <strong>{item.label}</strong>
+                               {getPriorityIndicator(item.priority)}
+                             </p>
+                             <div className="mismatch-details">
+                               <span className="user-pref">{selectedUser?.name.split(" ")[0]}: {item.userVal}</span>
+                               <span className="vs-text">vs</span>
+                               <span className="match-pref">Them: {item.matchVal}</span>
+                             </div>
+                          </div>
                       ))
                     ) : (
-                      <p className="empty-state">Wow! They agree on absolutely everything! 🎉</p>
+                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <Sparkles size={16} color="#10b981" /> Wow! They agree on absolutely everything!
+                      </p>
                     )}
                   </div>
                 </div>
