@@ -20,11 +20,11 @@ import {
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
-  // Prioritized list with uniform "⚡ Core Rule" tags (Fixed 'fromProfile' mappings)
+  // 🛠️ FIXED: Removed `fromProfile: true` from AC, Bed Type, and Bed Style
   const allFeatures = [
-    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
-    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
-    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
     { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
@@ -438,15 +438,18 @@ function AdminMatches() {
                                </span>
                              )}
                            </div>
-                           <div className="mismatch-details" style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(0,0,0,0.2)", padding: "6px 12px", borderRadius: "6px", fontSize: "0.82rem" }}>
-                             <span className="user-pref" style={{ color: "#a78bfa", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+
+                           {/* 🛠️ FIXED: Text Wrapping applied to Admin matches modal as well */}
+                           <div className="mismatch-details" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", background: "rgba(0,0,0,0.2)", padding: "8px 14px", borderRadius: "6px", fontSize: "0.82rem", flexWrap: "wrap" }}>
+                             <span className="user-pref" style={{ color: "#a78bfa", flex: 1, textAlign: "left" }}>
                                {selectedUser?.name.split(" ")[0]}: <strong>{item.userVal}</strong>
                              </span>
-                             <span className="vs-text" style={{ color: "#64748b", fontWeight: "600", fontSize: "0.75rem", textTransform: "uppercase" }}>vs</span>
-                             <span className="match-pref" style={{ color: "#cbd5e1", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                             <span className="vs-text" style={{ color: "#64748b", fontWeight: "600", fontSize: "0.75rem", textTransform: "uppercase", flexShrink: 0 }}>vs</span>
+                             <span className="match-pref" style={{ color: "#cbd5e1", flex: 1, textAlign: "right" }}>
                                Them: <strong>{item.matchVal}</strong>
                              </span>
                            </div>
+                           
                         </div>
                       ))
                     ) : (
