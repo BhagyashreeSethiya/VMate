@@ -9,23 +9,24 @@ import {
   MapPin, MessageSquare
 } from "lucide-react";
 
+// ✨ Updated Helper function based on Backend Weights & Rules
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
-  // Added "priority" to sort and color-code the impact of each feature
+  // Prioritized list based on backend matrix weights [3, 3, 2, 1...]
   const allFeatures = [
-    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true, priority: "high" },
-    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, priority: "high" },
-    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, priority: "high" },
-    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} />, priority: "medium" },
-    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} />, priority: "medium" },
-    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} />, priority: "medium" },
-    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} />, priority: "medium" },
-    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} />, priority: "low" }, 
-    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} />, priority: "low" }, 
-    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} />, priority: "low" },
-    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, priority: "low" },
-    { key: "personality", label: "Personality", icon: <Smile size={16} />, priority: "low" },
+    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, isCritical: true, criticalLabel: "🏠 Room Setup" },
+    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true },
+    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
+    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
+    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} /> },
+    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} /> },
+    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} /> }, 
+    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} /> }, 
+    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} /> },
+    { key: "personality", label: "Personality", icon: <Smile size={16} /> },
   ];
 
   const breakdown = { matches: [], mismatches: [] };
@@ -36,7 +37,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
 
     if (!userVal && !matchVal) return; 
 
-    // PRIVACY CHECK FOR CGPA: Masking exact numbers
+    // PRIVACY CHECK FOR CGPA: Masking exact numbers for regular users
     if (feature.key === "cgpa" && userVal && matchVal) {
       const userNum = parseFloat(userVal);
       const matchNum = parseFloat(matchVal);
@@ -212,25 +213,6 @@ function Matches() {
   const handleNextPage = () => { if (currentPage < totalPages) setCurrentPage((prev) => prev + 1); };
   const handlePrevPage = () => { if (currentPage > 1) setCurrentPage((prev) => prev - 1); };
 
-  // Helper to render priority tags beautifully
-  const getPriorityIndicator = (priority) => {
-    const baseStyle = { 
-      fontSize: "0.65rem", padding: "2px 8px", borderRadius: "12px", 
-      marginLeft: "auto", fontWeight: "600", border: "1px solid", 
-      textTransform: "uppercase", letterSpacing: "0.5px" 
-    };
-    switch(priority) {
-      case 'high':
-        return <span style={{ ...baseStyle, backgroundColor: "rgba(239, 68, 68, 0.1)", color: "#ef4444", borderColor: "rgba(239, 68, 68, 0.3)" }}>High Impact</span>;
-      case 'medium':
-        return <span style={{ ...baseStyle, backgroundColor: "rgba(245, 158, 11, 0.1)", color: "#f59e0b", borderColor: "rgba(245, 158, 11, 0.3)" }}>Medium</span>;
-      case 'low':
-        return <span style={{ ...baseStyle, backgroundColor: "rgba(156, 163, 175, 0.1)", color: "#9ca3af", borderColor: "rgba(156, 163, 175, 0.3)" }}>Low</span>;
-      default:
-        return null;
-    }
-  };
-
   return (
     <div className="matches-container">
       <h2 className="page-title" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
@@ -268,7 +250,7 @@ function Matches() {
                   )}
 
                   <h3>{match.user?.name || "Unknown Student"}</h3>
-                  <p className="meta">{match.user?.hostel || "N/A"} • {match.user?.block || "N/A"}</p>
+                  <p className="meta">{match.user?.hostel || "N/A"} • Block {match.user?.block || "N/A"}</p>
                   <p className="match-label" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     {matchInfo.icon} {matchInfo.text}
                   </p>
@@ -378,9 +360,6 @@ function Matches() {
         
         const breakdown = getCompatibilityBreakdown(currentUserPrefs, matchPrefsData, currentUserProfile, matchProfileData);
         
-        // Sorting logic to keep high priority at top
-        const priorityOrder = { high: 1, medium: 2, low: 3 };
-
         return (
           <div className="modal-overlay" onClick={() => setSelectedMatch(null)}>
             <div className="modal-content match-modal" onClick={(e) => e.stopPropagation()}>
@@ -392,58 +371,76 @@ function Matches() {
               </p>
 
               <div className="breakdown-container">
+                
+                {/* 🟩 IN SYNC SECTION */}
                 <div className="breakdown-section">
-                  <h4 className="section-title success-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <h4 className="section-title success-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <CheckCircle size={18} color="#10b981" /> In Sync
                   </h4>
-                  <div className="pref-list-modal">
+                  <div className="pref-list-modal" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     {breakdown.matches.length > 0 ? (
-                      breakdown.matches
-                        .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-                        .map((item, idx) => (
-                          <p key={idx} className="match-item" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" }}>
-                            <span className="icon-wrapper" style={{ display: "flex" }}>{item.icon}</span>
-                            <strong>{item.label}:</strong> <span className="value-text">{item.value}</span>
-                            {getPriorityIndicator(item.priority)}
-                          </p>
+                      breakdown.matches.map((item, idx) => (
+                        <div key={idx} className="match-item" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255, 255, 255, 0.02)", padding: "10px 14px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.05)" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                            <span style={{ display: "flex", alignItems: "center", color: "#8b5cf6" }}>{item.icon}</span>
+                            <span style={{ color: "#e2e8f0", fontSize: "0.9rem" }}>
+                              <strong style={{ color: "#94a3b8", fontWeight: "500" }}>{item.label}:</strong> {item.value}
+                            </span>
+                          </div>
+                          {item.isCritical && (
+                            <span style={{ fontSize: "0.65rem", fontWeight: "600", padding: "3px 8px", borderRadius: "12px", backgroundColor: "rgba(16, 185, 129, 0.15)", color: "#10b981", border: "1px solid rgba(16, 185, 129, 0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                              {item.criticalLabel}
+                            </span>
+                          )}
+                        </div>
                       ))
                     ) : (
-                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <Smile size={16} color="#a39bb8" /> No exact matches. Opposites attract?
+                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#94a3b8", fontSize: "0.85rem", fontStyle: "italic" }}>
+                        <Smile size={16} /> No exact matches. Opposites attract? 😅
                       </p>
                     )}
                   </div>
                 </div>
 
+                {/* 🟨 THINGS TO DISCUSS SECTION */}
                 <div className="breakdown-section">
-                  <h4 className="section-title warning-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <h4 className="section-title warning-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <MessageSquare size={18} color="#f59e0b" /> Things to Discuss
                   </h4>
-                  <div className="pref-list-modal">
+                  <div className="pref-list-modal" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     {breakdown.mismatches.length > 0 ? (
-                      breakdown.mismatches
-                        .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-                        .map((item, idx) => (
-                          <div key={idx} className="mismatch-item">
-                             <p className="mismatch-header" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" }}>
-                               <span className="icon-wrapper" style={{ display: "flex" }}>{item.icon}</span>
-                               <strong>{item.label}</strong>
-                               {getPriorityIndicator(item.priority)}
-                             </p>
-                             <div className="mismatch-details">
-                               <span className="user-pref">You: {item.userVal}</span>
-                               <span className="vs-text">vs</span>
-                               <span className="match-pref">Them: {item.matchVal}</span>
+                      breakdown.mismatches.map((item, idx) => (
+                        <div key={idx} className="mismatch-item" style={{ background: "rgba(255, 255, 255, 0.02)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.05)" }}>
+                           <div className="mismatch-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
+                             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                               <span style={{ display: "flex", alignItems: "center", color: "#f59e0b" }}>{item.icon}</span>
+                               <strong style={{ color: "#e2e8f0", fontSize: "0.9rem", fontWeight: "600" }}>{item.label}</strong>
                              </div>
-                          </div>
+                             {item.isCritical && (
+                               <span style={{ fontSize: "0.65rem", fontWeight: "700", padding: "3px 8px", borderRadius: "12px", backgroundColor: "rgba(239, 68, 68, 0.15)", color: "#ef4444", border: "1px solid rgba(239, 68, 68, 0.3)", letterSpacing: "0.5px" }}>
+                                 ⚠️ CRITICAL MISMATCH
+                               </span>
+                             )}
+                           </div>
+                           <div className="mismatch-details" style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(0,0,0,0.2)", padding: "6px 12px", borderRadius: "6px", fontSize: "0.82rem" }}>
+                             <span className="user-pref" style={{ color: "#a78bfa", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                               You: <strong>{item.userVal}</strong>
+                             </span>
+                             <span className="vs-text" style={{ color: "#64748b", fontWeight: "600", fontSize: "0.75rem", textTransform: "uppercase" }}>vs</span>
+                             <span className="match-pref" style={{ color: "#cbd5e1", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                               Them: <strong>{item.matchVal}</strong>
+                             </span>
+                           </div>
+                        </div>
                       ))
                     ) : (
-                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <Sparkles size={16} color="#10b981" /> Wow! You both agree on absolutely everything!
+                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#10b981", fontSize: "0.85rem", fontStyle: "italic" }}>
+                        <Sparkles size={16} /> Wow! You both agree on absolutely everything! 🎉
                       </p>
                     )}
                   </div>
                 </div>
+
               </div>
             </div>
           </div>

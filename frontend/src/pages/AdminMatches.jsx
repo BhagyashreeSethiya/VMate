@@ -13,26 +13,27 @@ import {
   Info,
   Moon, BookOpen, GraduationCap, Volume2, Bed, 
   Snowflake, BedDouble, Smile, Lightbulb, Sparkles, MapPin,
-  Clock, CheckCircle, MessageSquare // Added missing icons
+  Clock, CheckCircle, MessageSquare
 } from "lucide-react";
 
-// ✨ Updated Helper function with CGPA Logic (Admin visible)
+// ✨ Helper function based exactly on your Backend Weights & Rules
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
+  // Prioritized list based on backend matrix weights [3, 3, 2, 1...]
   const allFeatures = [
-    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true, priority: "high" },
-    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, priority: "high" },
-    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, priority: "high" },
-    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} />, priority: "medium" },
-    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} />, priority: "medium" },
-    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} />, priority: "medium" },
-    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} />, priority: "medium" },
-    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} />, priority: "low" }, 
-    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} />, priority: "low" }, 
-    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} />, priority: "low" },
-    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, priority: "low" },
-    { key: "personality", label: "Personality", icon: <Smile size={16} />, priority: "low" },
+    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, isCritical: True, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, isCritical: True, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, isCritical: True, criticalLabel: "🏠 Room Setup" },
+    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true },
+    { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
+    { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
+    { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} /> },
+    { key: "noise_tolerance", label: "Noise Tolerance", icon: <Volume2 size={16} /> },
+    { key: "class_timing", label: "Class Routine", icon: <Clock size={16} /> }, 
+    { key: "sleep_lighting", label: "Sleep Lighting", icon: <Lightbulb size={16} /> }, 
+    { key: "cgpa", label: "CGPA", icon: <GraduationCap size={16} /> },
+    { key: "personality", label: "Personality", icon: <Smile size={16} /> },
   ];
 
   const breakdown = { matches: [], mismatches: [] };
@@ -43,7 +44,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
 
     if (!userVal && !matchVal) return; 
 
-    // 🎓 SPECIAL CHECK FOR CGPA (Difference <= 0.5) - Admin sees exact values
+    // 🎓 CGPA logic - exact values displayed transparently for admin 
     if (feature.key === "cgpa" && userVal && matchVal) {
       const userNum = parseFloat(userVal);
       const matchNum = parseFloat(matchVal);
@@ -52,7 +53,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
         if (Math.abs(userNum - matchNum) <= 0.5) {
           breakdown.matches.push({ 
             ...feature, 
-            value: `Similar Range (${matchVal})` // Show actual value for admin
+            value: `Similar Range (${matchVal})` 
           });
           return;
         } else {
@@ -62,7 +63,6 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
       }
     }
 
-    // 🔸 Default String Comparison
     const cleanUserVal = String(userVal || "").toLowerCase().trim();
     const cleanMatchVal = String(matchVal || "").toLowerCase().trim();
 
@@ -93,7 +93,6 @@ function AdminMatches() {
 
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
-
   const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "";
 
   useEffect(() => {
@@ -105,14 +104,12 @@ function AdminMatches() {
       const res = await fetch(`${baseUrl}/users/admin`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.status === 401) {
         alert("Session expired. Please login again.");
         localStorage.clear();
         navigate("/");
         return;
       }
-
       if (res.ok) {
         const data = await res.json();
         setUsers(Array.isArray(data) ? data : []);
@@ -126,11 +123,8 @@ function AdminMatches() {
   const handleSearch = (e) => {
     const value = e.target.value.toLowerCase();
     setQuery(value);
-
     const result = users.filter(
-      (u) =>
-        u.name?.toLowerCase().includes(value) ||
-        u.email?.toLowerCase().includes(value)
+      (u) => u.name?.toLowerCase().includes(value) || u.email?.toLowerCase().includes(value)
     );
     setFiltered(result);
   };
@@ -138,19 +132,16 @@ function AdminMatches() {
   const fetchMatches = async (user, page = 1) => {
     setSelectedUser(user);
     setLoading(true);
-
     try {
       const resMatches = await fetch(`${baseUrl}/matches/${user.id}?page=${page}&limit=6`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      
       const resPrefs = await fetch(`${baseUrl}/preferences/${user.id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
       if (resPrefs.ok) {
-        const prefData = await resPrefs.json();
-        setSelectedUserPrefs(prefData);
+        setSelectedUserPrefs(await resPrefs.json());
       } else {
         setSelectedUserPrefs(user.preference || null); 
       }
@@ -183,25 +174,6 @@ function AdminMatches() {
     if (sim > 0.8) return { text: "Excellent match", icon: <Flame size={18} color="#fbbf24" /> };
     if (sim > 0.5) return { text: "Good match", icon: <ThumbsUp size={18} color="#34d399" /> };
     return { text: "Could be better", icon: <AlertTriangle size={18} color="#f87171" /> };
-  };
-
-  // Helper to render priority tags beautifully
-  const getPriorityIndicator = (priority) => {
-    const baseStyle = { 
-      fontSize: "0.65rem", padding: "2px 8px", borderRadius: "12px", 
-      marginLeft: "auto", fontWeight: "600", border: "1px solid", 
-      textTransform: "uppercase", letterSpacing: "0.5px" 
-    };
-    switch(priority) {
-      case 'high':
-        return <span style={{ ...baseStyle, backgroundColor: "rgba(239, 68, 68, 0.1)", color: "#ef4444", borderColor: "rgba(239, 68, 68, 0.3)" }}>High Impact</span>;
-      case 'medium':
-        return <span style={{ ...baseStyle, backgroundColor: "rgba(245, 158, 11, 0.1)", color: "#f59e0b", borderColor: "rgba(245, 158, 11, 0.3)" }}>Medium</span>;
-      case 'low':
-        return <span style={{ ...baseStyle, backgroundColor: "rgba(156, 163, 175, 0.1)", color: "#9ca3af", borderColor: "rgba(156, 163, 175, 0.3)" }}>Low</span>;
-      default:
-        return null;
-    }
   };
 
   return (
@@ -320,10 +292,7 @@ function AdminMatches() {
                   </p>
 
                   <div className="progress-bar">
-                    <div
-                      className="progress-fill"
-                      style={{ width: `${percent}%` }}
-                    ></div>
+                    <div className="progress-fill" style={{ width: `${percent}%` }}></div>
                   </div>
 
                   <div style={{ marginBottom: "15px", display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -348,19 +317,11 @@ function AdminMatches() {
                     <button 
                       className="compare-full-btn" 
                       style={{ 
-                        width: "100%", 
-                        padding: "10px", 
-                        borderRadius: "8px", 
-                        backgroundColor: "rgba(139, 92, 246, 0.1)", 
-                        border: "1px solid #8b5cf6", 
-                        color: "#c4b5fd", 
-                        display: "flex", 
-                        justifyContent: "center", 
-                        alignItems: "center", 
-                        gap: "8px", 
-                        cursor: "pointer", 
-                        fontWeight: "500",
-                        transition: "all 0.2s ease"
+                        width: "100%", padding: "10px", borderRadius: "8px", 
+                        backgroundColor: "rgba(139, 92, 246, 0.1)", border: "1px solid #8b5cf6", 
+                        color: "#c4b5fd", display: "flex", justifyContent: "center", 
+                        alignItems: "center", gap: "8px", cursor: "pointer", 
+                        fontWeight: "500", transition: "all 0.2s ease"
                       }}
                       onMouseOver={(e) => e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.2)"}
                       onMouseOut={(e) => e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.1)"}
@@ -402,9 +363,6 @@ function AdminMatches() {
         const matchProfileData = selectedMatchForModal.user || {}; 
         
         const breakdown = getCompatibilityBreakdown(selectedUserPrefs, matchPrefsData, selectedUser, matchProfileData);
-        
-        // Priority order mapping
-        const priorityOrder = { high: 1, medium: 2, low: 3 };
 
         return (
           <div className="modal-overlay" onClick={() => setSelectedMatchForModal(null)}>
@@ -417,58 +375,76 @@ function AdminMatches() {
               </p>
 
               <div className="breakdown-container">
+                
+                {/* 🟩 IN SYNC SECTION */}
                 <div className="breakdown-section">
-                  <h4 className="section-title success-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <h4 className="section-title success-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <CheckCircle size={18} color="#10b981" /> In Sync
                   </h4>
-                  <div className="pref-list-modal">
+                  <div className="pref-list-modal" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     {breakdown.matches.length > 0 ? (
-                      breakdown.matches
-                        .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-                        .map((item, idx) => (
-                          <p key={idx} className="match-item" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" }}>
-                            <span className="icon-wrapper" style={{ display: "flex" }}>{item.icon}</span>
-                            <strong>{item.label}:</strong> <span className="value-text">{item.value}</span>
-                            {getPriorityIndicator(item.priority)}
-                          </p>
+                      breakdown.matches.map((item, idx) => (
+                        <div key={idx} className="match-item" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255, 255, 255, 0.02)", padding: "10px 14px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.05)" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                            <span style={{ display: "flex", alignItems: "center", color: "#8b5cf6" }}>{item.icon}</span>
+                            <span style={{ color: "#e2e8f0", fontSize: "0.9rem" }}>
+                              <strong style={{ color: "#94a3b8", fontWeight: "500" }}>{item.label}:</strong> {item.value}
+                            </span>
+                          </div>
+                          {item.isCritical && (
+                            <span style={{ fontSize: "0.65rem", fontWeight: "600", padding: "3px 8px", borderRadius: "12px", backgroundColor: "rgba(16, 185, 129, 0.15)", color: "#10b981", border: "1px solid rgba(16, 185, 129, 0.3)", uppercase: "true", letterSpacing: "0.5px" }}>
+                              {item.criticalLabel}
+                            </span>
+                          )}
+                        </div>
                       ))
                     ) : (
-                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <Smile size={16} color="#a39bb8" /> No exact matches. Opposites attract?
+                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#94a3b8", fontSize: "0.85rem", fontStyle: "italic" }}>
+                        <Smile size={16} /> No exact matches. Opposites attract? 😅
                       </p>
                     )}
                   </div>
                 </div>
 
+                {/* 🟨 THINGS TO DISCUSS SECTION */}
                 <div className="breakdown-section">
-                  <h4 className="section-title warning-title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <h4 className="section-title warning-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <MessageSquare size={18} color="#f59e0b" /> Things to Discuss
                   </h4>
-                  <div className="pref-list-modal">
+                  <div className="pref-list-modal" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     {breakdown.mismatches.length > 0 ? (
-                      breakdown.mismatches
-                        .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-                        .map((item, idx) => (
-                          <div key={idx} className="mismatch-item">
-                             <p className="mismatch-header" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" }}>
-                               <span className="icon-wrapper" style={{ display: "flex" }}>{item.icon}</span>
-                               <strong>{item.label}</strong>
-                               {getPriorityIndicator(item.priority)}
-                             </p>
-                             <div className="mismatch-details">
-                               <span className="user-pref">{selectedUser?.name.split(" ")[0]}: {item.userVal}</span>
-                               <span className="vs-text">vs</span>
-                               <span className="match-pref">Them: {item.matchVal}</span>
+                      breakdown.mismatches.map((item, idx) => (
+                        <div key={idx} className="mismatch-item" style={{ background: "rgba(255, 255, 255, 0.02)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.05)" }}>
+                           <div className="mismatch-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
+                             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                               <span style={{ display: "flex", alignItems: "center", color: "#f59e0b" }}>{item.icon}</span>
+                               <strong style={{ color: "#e2e8f0", fontSize: "0.9rem", fontWeight: "600" }}>{item.label}</strong>
                              </div>
-                          </div>
+                             {item.isCritical && (
+                               <span style={{ fontSize: "0.65rem", fontWeight: "700", padding: "3px 8px", borderRadius: "12px", backgroundColor: "rgba(239, 68, 68, 0.15)", color: "#ef4444", border: "1px solid rgba(239, 68, 68, 0.3)", letterSpacing: "0.5px" }}>
+                                 ⚠️ CRITICAL MISMATCH
+                               </span>
+                             )}
+                           </div>
+                           <div className="mismatch-details" style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(0,0,0,0.2)", padding: "6px 12px", borderRadius: "6px", fontSize: "0.82rem" }}>
+                             <span className="user-pref" style={{ color: "#a78bfa", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                               {selectedUser?.name.split(" ")[0]}: <strong>{item.userVal}</strong>
+                             </span>
+                             <span className="vs-text" style={{ color: "#64748b", fontWeight: "600", fontSize: "0.75rem", textTransform: "uppercase" }}>vs</span>
+                             <span className="match-pref" style={{ color: "#cbd5e1", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                               Them: <strong>{item.matchVal}</strong>
+                             </span>
+                           </div>
+                        </div>
                       ))
                     ) : (
-                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <Sparkles size={16} color="#10b981" /> Wow! They agree on absolutely everything!
+                      <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#10b981", fontSize: "0.85rem", fontStyle: "italic" }}>
+                        <Sparkles size={16} /> Wow! They agree on absolutely everything! 🎉
                       </p>
                     )}
                   </div>
                 </div>
+
               </div>
             </div>
           </div>
