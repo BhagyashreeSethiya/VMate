@@ -9,16 +9,16 @@ import {
   MapPin, MessageSquare
 } from "lucide-react";
 
-// ✨ Updated Helper function based on Backend Weights & Rules
+// ✨ Updated Helper function with Uniform Tags
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
-  // Prioritized list based on backend matrix weights [3, 3, 2, 1...]
+  // Uniform "⚡ Core Rule" applied to critical features to avoid user confusion
   const allFeatures = [
     { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
-    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, isCritical: true, criticalLabel: "🏠 Room Setup" },
-    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
     { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
     { key: "cleanliness_level", label: "Cleanliness", icon: <Sparkles size={16} /> },
@@ -37,7 +37,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
 
     if (!userVal && !matchVal) return; 
 
-    // PRIVACY CHECK FOR CGPA: Masking exact numbers for regular users
+    // PRIVACY CHECK FOR CGPA
     if (feature.key === "cgpa" && userVal && matchVal) {
       const userNum = parseFloat(userVal);
       const matchNum = parseFloat(matchVal);
@@ -46,14 +46,14 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
         if (Math.abs(userNum - matchNum) <= 0.5) {
           breakdown.matches.push({ 
             ...feature, 
-            value: "Similar Range (±0.5)" // Masked exact match
+            value: "Similar Range (±0.5)"
           });
           return;
         } else {
           breakdown.mismatches.push({ 
             ...feature, 
             userVal: userVal || "Not set", 
-            matchVal: "Confidential (Diff. Range)" // Masked exact mismatch
+            matchVal: "Confidential (Diff. Range)"
           });
           return;
         }
@@ -265,20 +265,21 @@ function Matches() {
                     </p>
                     
                     {match.reasons && match.reasons.length > 0 && (
-                      <p 
+                      <div 
                         style={{ 
+                          display: "flex", // Changed to align to top of text
+                          alignItems: "flex-start",
+                          gap: "6px",
                           color: "#a78bfa", 
                           fontSize: "0.82rem", 
                           fontStyle: "italic", 
-                          opacity: 0.9,
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px"
+                          opacity: 0.9
                         }}
                       >
-                        <Sparkles size={14} color="#c4b5fd" style={{ flexShrink: 0 }} /> 
-                        {match.reasons.join(" • ")}
-                      </p>
+                        {/* margin-top applied to precisely align icon with the first line of text */}
+                        <Sparkles size={14} color="#c4b5fd" style={{ flexShrink: 0, marginTop: "2px" }} /> 
+                        <span style={{ lineHeight: "1.4" }}>{match.reasons.join(" • ")}</span>
+                      </div>
                     )}
                   </div>
 
