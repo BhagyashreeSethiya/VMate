@@ -20,11 +20,11 @@ import {
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
-  // Prioritized list with uniform "⚡ Core Rule" tags (Fixed 'True' syntax error)
+  // Prioritized list with uniform "⚡ Core Rule" tags (Fixed 'fromProfile' mappings)
   const allFeatures = [
-    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
-    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
-    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
+    { key: "bed_style", label: "Bed Style", icon: <BedDouble size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "block", label: "Block", icon: <MapPin size={16} />, fromProfile: true, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "sleeping_time", label: "Sleeping Time", icon: <Moon size={16} /> },
     { key: "study_time", label: "Study Time", icon: <BookOpen size={16} /> },
@@ -308,13 +308,14 @@ function AdminMatches() {
                           fontStyle: "italic", 
                           opacity: 0.9, 
                           display: "flex", 
-                          alignItems: "flex-start", // ✨ Fixed alignment to prevent centering on multiline text
+                          alignItems: "flex-start", 
                           gap: "6px" 
                         }}
                       >
-                        {/* ✨ Added custom margin-top for precise first-line alignment */}
                         <Sparkles size={14} color="#c4b5fd" style={{ flexShrink: 0, marginTop: "2px" }} /> 
-                        <span style={{ lineHeight: "1.4" }}>{m.reasons.join(" • ")}</span>
+                        <span style={{ lineHeight: "1.4" }}>
+                          {Array.isArray(m.reasons) ? m.reasons.join(" • ") : m.reasons}
+                        </span>
                       </div>
                     ) : (
                       <p style={{ color: "#a78bfa", fontSize: "0.82rem", fontStyle: "italic", opacity: 0.9, display: "flex", alignItems: "center", gap: "6px" }}>
@@ -411,7 +412,7 @@ function AdminMatches() {
                       ))
                     ) : (
                       <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#94a3b8", fontSize: "0.85rem", fontStyle: "italic" }}>
-                        <Smile size={16} /> No exact matches. Opposites attract? 😅
+                        <Smile size={16} /> No exact matches. Opposites attract?
                       </p>
                     )}
                   </div>
@@ -450,7 +451,7 @@ function AdminMatches() {
                       ))
                     ) : (
                       <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#10b981", fontSize: "0.85rem", fontStyle: "italic" }}>
-                        <Sparkles size={16} /> Wow! They agree on absolutely everything! 🎉
+                        <Sparkles size={16} /> Wow! They agree on absolutely everything!
                       </p>
                     )}
                   </div>

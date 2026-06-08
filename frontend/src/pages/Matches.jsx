@@ -267,7 +267,7 @@ function Matches() {
                     {match.reasons && match.reasons.length > 0 && (
                       <div 
                         style={{ 
-                          display: "flex", // Changed to align to top of text
+                          display: "flex", 
                           alignItems: "flex-start",
                           gap: "6px",
                           color: "#a78bfa", 
@@ -276,7 +276,6 @@ function Matches() {
                           opacity: 0.9
                         }}
                       >
-                        {/* margin-top applied to precisely align icon with the first line of text */}
                         <Sparkles size={14} color="#c4b5fd" style={{ flexShrink: 0, marginTop: "2px" }} /> 
                         <span style={{ lineHeight: "1.4" }}>{match.reasons.join(" • ")}</span>
                       </div>
@@ -397,7 +396,7 @@ function Matches() {
                       ))
                     ) : (
                       <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#94a3b8", fontSize: "0.85rem", fontStyle: "italic" }}>
-                        <Smile size={16} /> No exact matches. Opposites attract? 😅
+                        <Smile size={16} /> No exact matches. Opposites attract?
                       </p>
                     )}
                   </div>
@@ -423,12 +422,14 @@ function Matches() {
                                </span>
                              )}
                            </div>
-                           <div className="mismatch-details" style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(0,0,0,0.2)", padding: "6px 12px", borderRadius: "6px", fontSize: "0.82rem" }}>
-                             <span className="user-pref" style={{ color: "#a78bfa", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                           
+                           {/* ✨ Updated Alignment Fix Here ✨ */}
+                           <div className="mismatch-details" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", background: "rgba(0,0,0,0.2)", padding: "8px 14px", borderRadius: "6px", fontSize: "0.82rem" }}>
+                             <span className="user-pref" style={{ color: "#a78bfa", flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                You: <strong>{item.userVal}</strong>
                              </span>
-                             <span className="vs-text" style={{ color: "#64748b", fontWeight: "600", fontSize: "0.75rem", textTransform: "uppercase" }}>vs</span>
-                             <span className="match-pref" style={{ color: "#cbd5e1", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                             <span className="vs-text" style={{ color: "#64748b", fontWeight: "600", fontSize: "0.75rem", textTransform: "uppercase", flexShrink: 0 }}>vs</span>
+                             <span className="match-pref" style={{ color: "#cbd5e1", flex: 1, textAlign: "right", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                Them: <strong>{item.matchVal}</strong>
                              </span>
                            </div>
@@ -436,7 +437,7 @@ function Matches() {
                       ))
                     ) : (
                       <p className="empty-state" style={{ display: "flex", alignItems: "center", gap: "6px", color: "#10b981", fontSize: "0.85rem", fontStyle: "italic" }}>
-                        <Sparkles size={16} /> Wow! You both agree on absolutely everything! 🎉
+                        <Sparkles size={16} /> Wow! You both agree on absolutely everything! 
                       </p>
                     )}
                   </div>
