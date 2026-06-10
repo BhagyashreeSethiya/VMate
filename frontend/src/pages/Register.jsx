@@ -31,14 +31,13 @@ function Register() {
 
     const { name, email, password, hostel, block, gender } = form;
 
-    // 🔒 1. Mandatory Fields Guard (Added hostel & gender validation)
+    // 🔒 1. Mandatory Fields Guard
     if (!name.trim() || !email.trim() || !password.trim() || !block.trim() || !hostel || !gender) {
       setMessage("Failed: All fields are mandatory. Please fill them out.");
       setLoading(false);
       return;
     }
 
-    // Pehle email ko clean/declare karo
     const cleanEmail = email.trim().toLowerCase();
 
     // 🎓 2. Domain Validation Lock
@@ -58,7 +57,6 @@ function Register() {
     // 🏢 4. Block formatting & Strict Validation
     let cleanBlock = block.trim().toUpperCase();
     
-    // Auto-format: If user types just "1", convert to "B1" or "G1" based on hostel selection
     if (/^\d+$/.test(cleanBlock)) {
       cleanBlock = (hostel === "Boys" ? "B" : "G") + cleanBlock;
     }
@@ -93,8 +91,8 @@ function Register() {
       const data = await res.json();
 
       if (res.ok) {
-        // Explicitly set custom success message
-        setMessage("Success: Registered successfully! Please check your VIT email to verify.");
+        // ✨ CHANGE HERE: Catching the dynamic message from FastAPI backend
+        setMessage(`Success: ${data.message || "Registered successfully!"}`);
         setForm({ name: "", email: "", password: "", hostel: "", block: "", gender: "" });
       } else {
         setMessage(`Failed: ${data.detail || "Registration failed. Try again."}`);

@@ -65,19 +65,26 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
             # ✨ Dynamic Frontend URL
             verification_link = f"{settings.FRONTEND_URL}/verify-email?token={verification_token}"
             
+            # 🧠 Firewall Bypass Tweak: Personalized HTML
             html_body = f"""
             <html>
             <body>
-                <h3>Verify your account</h3>
-                <p>Click the link below to verify your email:</p>
-                <a href="{verification_link}" style="padding:10px 15px; background:blue; color:white; text-decoration:none;">Verify Email</a>
+                <h3>Welcome back to VMate!</h3>
+                <p>Please click the button below to verify your email address:</p>
+                <a href="{verification_link}" style="display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;">Verify Email</a>
+                <br><br>
+                <p><i>If you face any issues receiving this email or have any questions, just reply directly to this email and our team will assist you!</i></p>
             </body>
             </html>
             """
             # ✨ Background task se email bheja (No await needed!)
-            background_tasks.add_task(send_email, "VMate Email Verification", existing_user.email, html_body)
+            background_tasks.add_task(send_email, "VMate | Verify Your Email", existing_user.email, html_body)
 
-            return {"message": "Registered successfully (Verification resent)"}
+            # 💡 Smart Fallback UI Message
+            return {
+                "message": "Registered successfully (Verification resent)"
+                        #"If you do not receive it within 5 minutes, contact Admin for manual approval."
+            }
 
         raise BadRequestException("Email already registered")
 
@@ -105,20 +112,26 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     # ✨ Dynamic Frontend URL
     verification_link = f"{settings.FRONTEND_URL}/verify-email?token={verification_token}"
 
+    # 🧠 Firewall Bypass Tweak: Personalized HTML
     html_body = f"""
     <html>
     <body>
-        <h3>Verify your account</h3>
-        <p>Click the button below to verify your email:</p>
-        <a href="{verification_link}" style="padding:10px 15px; background:blue; color:white; text-decoration:none;">Verify Email</a>
+        <h3>Welcome to VMate!</h3>
+        <p>Please click the button below to verify your email address:</p>
+        <a href="{verification_link}" style="display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;">Verify Email</a>
+        <br><br>
+        <p><i>If you face any issues receiving this email or have any questions, just reply directly to this email and our team will assist you!</i></p>
     </body>
     </html>
     """
     # ✨ Background task se email bheja
-    background_tasks.add_task(send_email, "VMate Email Verification", new_user.email, html_body)
+    background_tasks.add_task(send_email, "VMate | Verify Your Email", new_user.email, html_body)
 
-    return {"message": "Registered successfully"}
-
+    # 💡 Smart Fallback UI Message
+    return {
+        "message": "Registered successfully! Please check your VIT email to verify."
+                   #"If you don't receive it within 5 minutes, contact Admin for manual approval."
+    }
 
 @router.get("/verify/{token}")
 def verify_email(token: str, db: Session = Depends(get_db)):
@@ -246,11 +259,23 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
         # ✨ Dynamic Frontend URL
         reset_link = f"{settings.FRONTEND_URL}/reset-password/{token}"
         
+        # 🧠 Firewall Bypass Tweak: Dynamic Multi-line text block with human touch
+        email_body = (
+            f"Hello,<br><br>"
+            f"Please click the link below to reset your VMate password:<br>"
+            f"<a href='{reset_link}'>Click Here to Reset Password</a><br><br>"
+            f"<i>If you face any issues receiving this email or have any questions, "
+            f"just reply directly to this email and our team will assist you!</i>"
+        )
+        
         # ✨ Background tasks
-        background_tasks.add_task(send_email, "Reset Password", user.email, f"Reset here: <a href='{reset_link}'>Click Here</a>")
+        background_tasks.add_task(send_email, "Reset Password", user.email, email_body)
 
-    return {"message": "If the email exists, a reset link has been sent."}
-
+    # 💡 Smart Fallback UI Message for Users
+    return {
+        "message":  "Check your VIT Email for password reset link."
+                   #"If you do not receive it within 5 minutes, contact Admin for manual password reset."
+    }
 @router.get("/reset-password/{token}")
 def verify_reset_token(token: str, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.reset_token == token).first()
