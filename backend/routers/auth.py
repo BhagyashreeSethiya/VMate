@@ -75,7 +75,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
             </html>
             """
             # ✨ Background task se email bheja (No await needed!)
-            background_tasks.add_task(send_email, "VIT BHOPAL-VMate Email Verification", existing_user.email, html_body)
+            background_tasks.add_task(send_email, "VMate Email Verification", existing_user.email, html_body)
 
             return {"message": "Registered successfully (Verification resent)"}
 
@@ -115,7 +115,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     </html>
     """
     # ✨ Background task se email bheja
-    background_tasks.add_task(send_email, "VIT BHOPAL-VMate Email Verification", new_user.email, html_body)
+    background_tasks.add_task(send_email, "VMate Email Verification", new_user.email, html_body)
 
     return {"message": "Registered successfully"}
 
