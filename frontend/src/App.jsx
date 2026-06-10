@@ -57,7 +57,7 @@ function App() {
   <div className="social-links">
     <a href="https://www.linkedin.com/in/bhagyashree-sethiya-27bbb4333/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     <a href="https://github.com/BhagyashreeSethiya" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a href="mailto:vmate.official.noreply@gmail.com">Email</a>
+    <a href="mailto:vmate.connect@gmail.com">Email</a>
   </div>
   <p>&copy; {new Date().getFullYear()} VMate | Developed by Bhagyashree Sethiya | All Rights Reserved.</p>
 </footer>
