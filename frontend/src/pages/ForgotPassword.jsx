@@ -38,11 +38,14 @@ function ForgotPassword() {
       
       const data = await res.json();
       
-      if (res.ok) {
-        // ✨ FIX 2: Added "Success: " prefix so the alert box turns GREEN beautifully
-        setMsg("Success: Check your VIT Email for password reset link.");
-        setEmail(""); // Clear input on success
-      } else {
+     if (res.ok) {
+  
+  
+  // ✨ FIX 2: "Success: " prefix + Backend ka dynamic message (taki alert box GREEN bhi ho aur info bhi poori mile)
+  setMsg(`Success: ${data.message}`);
+  
+  setEmail(""); // Clear input on success
+} else {
         // Agar email database me nahi hoga, toh backend ka detail error handle hoga
         setMsg(`Failed: ${data.detail || "This email is not registered in our database."}`);
       }

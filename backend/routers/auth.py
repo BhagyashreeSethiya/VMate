@@ -80,10 +80,9 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
             # ✨ Background task se email bheja (No await needed!)
             background_tasks.add_task(send_email, "VMate | Verify Your Email", existing_user.email, html_body)
 
-            # 💡 Smart Fallback UI Message
+           # 💡 Smart Fallback UI Message
             return {
-                "message": "Registered successfully (Verification resent)"
-                        #"If you do not receive it within 5 minutes, contact Admin for manual approval."
+                "message": f"Verification email resent successfully! If you do not receive it within 5 minutes, drop an email with the subject 'Resend Verification' to {SUPPORT_EMAIL} for manual approval (will be processed within 24 hours)."
             }
 
         raise BadRequestException("Email already registered")
@@ -127,10 +126,11 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     # ✨ Background task se email bheja
     background_tasks.add_task(send_email, "VMate | Verify Your Email", new_user.email, html_body)
 
-    # 💡 Smart Fallback UI Message
+    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com" # Aapka admin/support email
+
+# Route ke andar fallback message:
     return {
-        "message": "Registered successfully! Please check your VIT email to verify."
-                   #"If you don't receive it within 5 minutes, contact Admin for manual approval."
+        "message": f"Registered successfully! Please check your VIT email to verify. If you don't receive it within 5 minutes, drop an email with the subject 'Register' to {SUPPORT_EMAIL} for manual approval—we will activate it within 24 hours."
     }
 
 @router.get("/verify/{token}")
@@ -270,11 +270,10 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
         
         # ✨ Background tasks
         background_tasks.add_task(send_email, "Reset Password", user.email, email_body)
-
+    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com"
     # 💡 Smart Fallback UI Message for Users
     return {
-        "message":  "Check your VIT Email for password reset link."
-                   #"If you do not receive it within 5 minutes, contact Admin for manual password reset."
+        "message": f"Check your VIT Email for the password reset link. If you do not receive it within 5 minutes, drop an email with the subject 'Password Reset' to {SUPPORT_EMAIL}—we will send a temporary password to your mail within 24 hours, which you can use to login and change your password later."
     }
 @router.get("/reset-password/{token}")
 def verify_reset_token(token: str, db: Session = Depends(get_db)):
