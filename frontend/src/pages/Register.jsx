@@ -45,7 +45,7 @@ function Register() {
     const studentEmailRegex = /^[a-z]+\.\d{2}[a-z]+\d+@vitbhopal\.ac\.in$/;
 
     if (!studentEmailRegex.test(cleanEmail)) {
-      setMessage("Failed: Only valid VIT student emails are allowed (e.g., firstname.24bce10000@vitbhopal.ac.in).");
+      setMessage("Failed: Only valid VIT student emails are allowed.");
       setLoading(false);
       return;
     }
