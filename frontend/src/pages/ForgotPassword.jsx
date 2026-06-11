@@ -22,7 +22,7 @@ function ForgotPassword() {
 
     // 🎓 2. Domain Validity & Prefix Check (@vitbhopal.ac.in)
     if (!targetEmail.endsWith("@vitbhopal.ac.in") || targetEmail.split("@")[0].length === 0) {
-      setMsg("Failed: Access Denied. Only valid @vitbhopal.ac.in emails are allowed.");
+      setMsg("Failed: Access Denied. Only valid VIT emails are allowed.");
       return;
     }
 
