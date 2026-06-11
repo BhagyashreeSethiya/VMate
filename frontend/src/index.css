@@ -885,7 +885,7 @@ body {
 
   /* Mismatch Breakdown Layout for Mobile */
   .mismatch-details { flex-direction: column; gap: 6px; text-align: center; }
-  .vs-text { transform: rotate(90deg); margin: 4px 0; }
+  .vs-text { margin: 4px 0; }
 
   /* Admin Pages (Kept from your old code) */
   .admin-container { padding: 20px 12px; }
