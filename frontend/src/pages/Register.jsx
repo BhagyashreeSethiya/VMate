@@ -40,9 +40,12 @@ function Register() {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    // 🎓 2. Domain Validation Lock
-    if (!cleanEmail.endsWith("@vitbhopal.ac.in") || cleanEmail.split("@")[0].length === 0) {
-      setMessage("Failed: Please enter a valid VIT email address.");
+    // 🎓 2. Domain & Student Validation Lock
+    // Strict Regex: name(only alphabets) . batch(2 digits) branch(letters) rollNo(digits) @domain
+    const studentEmailRegex = /^[a-z]+\.\d{2}[a-z]+\d+@vitbhopal\.ac\.in$/;
+
+    if (!studentEmailRegex.test(cleanEmail)) {
+      setMessage("Failed: Only valid VIT student emails are allowed (e.g., firstname.24bce10000@vitbhopal.ac.in).");
       setLoading(false);
       return;
     }
