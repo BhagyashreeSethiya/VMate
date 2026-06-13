@@ -5,7 +5,7 @@ Welcome to the showcase repository for **VMate**, a full-stack web application d
 > **Note:** The actual source code for this project is kept private for security and privacy reasons. This repository serves as a showcase of the project's architecture, features, and UI.
 
 ## 🎥 Project Demo
-*[Insert a GIF here or a link to your compressed video / YouTube video]*
+*[Coming soon...]*
 
 ## 🌟 The Problem it Solves
 With the new hostel counseling system allowing "Group Formation", students (especially freshers) face the challenge of finding compatible roommates before booking. VMate bridges this gap by using a smart matching algorithm based on daily habits, study routines, and personal preferences, ensuring students don't have to rely on blind luck.
@@ -27,7 +27,7 @@ With the new hostel counseling system allowing "Group Formation", students (espe
   * Backend: WSO2 Choreo
 
 ## 📸 Screenshots
-*(Add your screenshots here by dragging and dropping them into the GitHub editor)*
+*(Coming soon...)*
 
 1. **User Dashboard:** ![Dashboard Placeholder](#)
 2. **Compatibility Breakdown Modal:** ![Match Modal Placeholder](#)
