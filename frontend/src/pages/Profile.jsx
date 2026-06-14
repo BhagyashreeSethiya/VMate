@@ -46,10 +46,11 @@ function Profile() {
   const handleUpdate = async () => {
     setMessage("");
 
-    const { name, email, phone, hostel, block, gender } = form;
+    // ✨ counseling_phase ko form se nikal liya
+    const { name, email, phone, hostel, block, gender, counseling_phase } = form;
 
-    // 🔒 1. Mandatory Fields Guard
-    if (!name?.trim() || !email?.trim() || !hostel?.trim() || !block?.trim() || !gender?.trim()) {
+    // 🔒 1. Mandatory Fields Guard (counseling_phase bhi add kar diya)
+    if (!name?.trim() || !email?.trim() || !hostel?.trim() || !block?.trim() || !gender?.trim() || !counseling_phase?.trim()) {
       setMessage("Failed: Please fill in all the mandatory details before saving.");
       return;
     }
@@ -103,6 +104,13 @@ function Profile() {
       return;
     }
 
+    // ✨ 6. Phase Validation
+    const trimmedPhase = counseling_phase.trim();
+    if (trimmedPhase !== "Phase 1" && trimmedPhase !== "Phase 2") {
+      setMessage("Failed: Counseling Phase must be 'Phase 1' or 'Phase 2'.");
+      return;
+    }
+
     setIsUpdating(true);
 
     try {
@@ -118,13 +126,14 @@ function Profile() {
           phone: phone?.trim() || "", 
           hostel: trimmedHostel,
           gender: trimmedGender,
-          block: cleanBlock 
+          block: cleanBlock,
+          counseling_phase: trimmedPhase // ✨ Naya field backend ko bhej diya
         }),
       });
 
       if (res.ok) {
         setMessage("Success: Saved. Your profile is updated."); 
-        setForm(prev => ({ ...prev, block: cleanBlock, hostel: trimmedHostel, gender: trimmedGender }));
+        setForm(prev => ({ ...prev, block: cleanBlock, hostel: trimmedHostel, gender: trimmedGender, counseling_phase: trimmedPhase }));
       } else {
         const data = await res.json();
         setMessage(`Failed: ${data.detail || "Couldn’t update profile."}`);
@@ -211,6 +220,7 @@ function Profile() {
             e.currentTarget.style.color = "#8b5cf6"; e.currentTarget.style.borderColor = "rgba(139, 92, 246, 0.3)"; e.currentTarget.style.background = "rgba(139, 92, 246, 0.05)";
           }}
           onMouseLeave={(e) => {
+            if (isUpdating || isDeleting) return;
             e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
           }}
         >
@@ -254,7 +264,6 @@ function Profile() {
             <input name="phone" placeholder="9876543210 (Optional)" value={form.phone || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
-          {/* ✨ Dropdown for Hostel Type to avoid typos */}
           <div className="input-group">
             <label>Hostel</label>
             <select name="hostel" value={form.hostel || "Boys"} onChange={handleChange} disabled={isUpdating || isDeleting} className="form-select" style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" }}>
@@ -268,13 +277,28 @@ function Profile() {
             <input name="block" placeholder="e.g. B1, SB, G1" value={form.block || ""} onChange={handleChange} disabled={isUpdating || isDeleting} />
           </div>
 
-          {/* ✨ Dropdown for Gender to prevent match failures */}
           <div className="input-group">
             <label>Gender</label>
             <select name="gender" value={form.gender || "Male"} onChange={handleChange} disabled={isUpdating || isDeleting} className="form-select" style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" }}>
               <option value="Male" style={{ background: "#1e1b4b" }}>Male</option>
               <option value="Female" style={{ background: "#1e1b4b" }}>Female</option>
               <option value="Other" style={{ background: "#1e1b4b" }}>Other</option>
+            </select>
+          </div>
+
+          {/* ✨ Dropdown for Counseling Phase */}
+          <div className="input-group">
+            <label>Counseling Phase</label>
+            <select 
+              name="counseling_phase" 
+              value={form.counseling_phase || "Phase 1"} 
+              onChange={handleChange} 
+              disabled={isUpdating || isDeleting} 
+              className="form-select" 
+              style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" }}
+            >
+              <option value="Phase 1" style={{ background: "#1e1b4b" }}>Phase 1</option>
+              <option value="Phase 2" style={{ background: "#1e1b4b" }}>Phase 2</option>
             </select>
           </div>
         </div>

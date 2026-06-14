@@ -49,14 +49,13 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     print("\n========== REGISTER API HIT ==========")
     print("EMAIL RECEIVED:", user.email)
 
-    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com"
+    # 🚀 Ab hum apna naya official domain use karenge!
+    SUPPORT_EMAIL = "hello@vmate.space" 
 
     if not user.email.endswith("@vitbhopal.ac.in"):
         raise BadRequestException("Only VIT Bhopal email addresses are allowed")
 
     existing_user = db.query(User).filter(User.email == user.email).first()
-
-
 
     # 🔹 IF USER ALREADY EXISTS
     if existing_user:
@@ -77,14 +76,14 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
                 <p>Please click the button below to verify your email address:</p>
                 <a href="{verification_link}" style="display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;">Verify Email</a>
                 <br><br>
-                <p><i>If you face any issues receiving this email or have any questions, just reply directly to this email and our team will assist you!</i></p>
+                <p><i>If you face any issues receiving this email or have any questions, just drop an email to {SUPPORT_EMAIL} and our team will assist you!</i></p>
             </body>
             </html>
             """
             # ✨ Background task se email bheja (No await needed!)
             background_tasks.add_task(send_email, "VMate | Verify Your Email", existing_user.email, html_body)
 
-           # 💡 Smart Fallback UI Message
+            # 💡 Smart Fallback UI Message
             return {
                 "message": f"Verification email resent successfully! If you do not receive it within 5 minutes, drop an email with the subject 'Resend Verification' to {SUPPORT_EMAIL} for manual approval (will be processed within 24 hours)."
             }
@@ -123,16 +122,14 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
         <p>Please click the button below to verify your email address:</p>
         <a href="{verification_link}" style="display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;">Verify Email</a>
         <br><br>
-        <p><i>If you face any issues receiving this email or have any questions, just reply directly to this email and our team will assist you!</i></p>
+        <p><i>If you face any issues receiving this email or have any questions, just drop an email to {SUPPORT_EMAIL} and our team will assist you!</i></p>
     </body>
     </html>
     """
     # ✨ Background task se email bheja
     background_tasks.add_task(send_email, "VMate | Verify Your Email", new_user.email, html_body)
 
-    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com" # Aapka admin/support email
-
-# Route ke andar fallback message:
+    # Route ke andar fallback message:
     return {
         "message": f"Registered successfully! Please check your VIT email to verify. If you don't receive it within 5 minutes, drop an email with the subject 'Register' to {SUPPORT_EMAIL} for manual approval—we will activate it within 24 hours."
     }
@@ -254,6 +251,9 @@ def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
 async def forgot_password(request: Request, email: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == email).first()
 
+    # 🚀 Apna naya official domain!
+    SUPPORT_EMAIL = "hello@vmate.space"
+
     if user and user.is_verified:
         token = str(uuid.uuid4())
         user.reset_token = token
@@ -266,19 +266,20 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
         # 🧠 Firewall Bypass Tweak: Dynamic Multi-line text block with human touch
         email_body = (
             f"Hello,<br><br>"
-            f"Please click the link below to reset your VMate password:<br>"
-            f"<a href='{reset_link}'>Click Here to Reset Password</a><br><br>"
+            f"Please click the button below to reset your VMate password:<br><br>"
+            f"<a href='{reset_link}' style='display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;'>Reset Password</a><br><br>"
             f"<i>If you face any issues receiving this email or have any questions, "
-            f"just reply directly to this email and our team will assist you!</i>"
+            f"just drop an email to {SUPPORT_EMAIL} and our team will assist you!</i>"
         )
         
         # ✨ Background tasks
-        background_tasks.add_task(send_email, "Reset Password", user.email, email_body)
-    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com"
+        background_tasks.add_task(send_email, "VMate | Reset Password", user.email, email_body)
+        
     # 💡 Smart Fallback UI Message for Users
     return {
         "message": f"Check your VIT Email for the password reset link. If you do not receive it within 5 minutes, drop an email with the subject 'Password Reset' to {SUPPORT_EMAIL}—we will send a temporary password to your mail within 24 hours, which you can use to login and change your password later."
     }
+
 @router.get("/reset-password/{token}")
 def verify_reset_token(token: str, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.reset_token == token).first()

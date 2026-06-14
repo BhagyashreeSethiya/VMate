@@ -1,39 +1,29 @@
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+import resend
 from core.config import settings
 
+# Aapki API Key setup karna (ensure kijiye ki settings file mein RESEND_API_KEY add ho)
+resend.api_key = settings.RESEND_API_KEY
+
 def send_email(subject: str, email_to: str, body: str):
-    sender_email = settings.EMAIL_HOST_USER
-    sender_password = settings.EMAIL_HOST_PASSWORD
-
-    # 1. "alternative" tag
-    msg = MIMEMultipart("alternative")
-    msg["From"] = f"VMate <{sender_email}>"
-    msg["To"] = email_to
-    msg["Subject"] = subject
-
-    # 2. PLAIN TEXT FALLBACK (Ye add karna bahut zaroori hai!)
-    # Hum HTML message me se sirf text nikal kar yahan daal rahe hain
-    text_body = "Please verify your VMate account using the link sent in this email."
+    # Ab hum Gmail ki jagah apna naya verified domain use karenge!
+    sender_email = "VMate <noreply@vmate.space>" 
     
-    part1 = MIMEText(text_body, "plain")
-    part2 = MIMEText(body, "html")
+    text_fallback = "Please verify your VMate account using the link sent in this email."
 
-    # 3. Order matters! Hamesha pehle plain text attach karo, fir HTML
-    msg.attach(part1)
-    msg.attach(part2)
+    params = {
+        "from": sender_email,
+        "to": [email_to],
+        "subject": subject,
+        "html": body,
+        "text": text_fallback, # Resend automatically isko plain-text part mein attach kar dega
+    }
 
     try:
-        server = smtplib.SMTP("smtp.gmail.com", 587)
-        server.starttls() 
-        server.login(sender_email, sender_password)
+        # SMTP server connect karne ki jagah bas ek API call
+        email_response = resend.Emails.send(params)
         
-        server.send_message(msg)
-        server.quit()
-        
-        print(f"✅ EMAIL SENT SUCCESSFULLY TO: {email_to}")
+        print(f"✅ EMAIL SENT SUCCESSFULLY TO: {email_to} | ID: {email_response.get('id')}")
         return True
     except Exception as e:
-        print(f"❌ SMTP FAILED for {email_to}: {e}")
+        print(f"❌ RESEND FAILED for {email_to}: {e}")
         return False

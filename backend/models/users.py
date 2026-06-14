@@ -21,6 +21,7 @@ class User(Base):
     gender = Column(String)
 
     phone = Column(String, nullable=True)
+    counseling_phase = Column(String, default="Phase 1", nullable=True)
 
     verification_token = Column(String, nullable=True)
     verification_token_expiry = Column(DateTime, nullable=True)
