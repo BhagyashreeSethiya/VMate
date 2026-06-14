@@ -49,10 +49,14 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     print("\n========== REGISTER API HIT ==========")
     print("EMAIL RECEIVED:", user.email)
 
+    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com"
+
     if not user.email.endswith("@vitbhopal.ac.in"):
         raise BadRequestException("Only VIT Bhopal email addresses are allowed")
 
     existing_user = db.query(User).filter(User.email == user.email).first()
+
+
 
     # 🔹 IF USER ALREADY EXISTS
     if existing_user:
