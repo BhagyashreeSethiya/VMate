@@ -50,7 +50,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     print("EMAIL RECEIVED:", user.email)
 
     # 🚀 Ab hum apna naya official domain use karenge!
-    SUPPORT_EMAIL = "hello@vmate.space" 
+    SUPPORT_EMAIL = "noreply@vmate.space" 
 
     if not user.email.endswith("@vitbhopal.ac.in"):
         raise BadRequestException("Only VIT Bhopal email addresses are allowed")
@@ -252,7 +252,7 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
     user = db.query(User).filter(User.email == email).first()
 
     # 🚀 Apna naya official domain!
-    SUPPORT_EMAIL = "hello@vmate.space"
+    SUPPORT_EMAIL = "noreply@vmate.space"
 
     if user and user.is_verified:
         token = str(uuid.uuid4())
