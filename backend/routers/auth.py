@@ -252,7 +252,7 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
     user = db.query(User).filter(User.email == email).first()
 
     # 🚀 Apna naya official domain!
-    SUPPORT_EMAIL = "noreply@vmate.space"
+    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com"
 
     if user and user.is_verified:
         token = str(uuid.uuid4())
