@@ -42,19 +42,28 @@ def update_me(
     db.refresh(current_user)
     return current_user
 
-
-# 🔹 DELETE CURRENT USER ACCOUNT
+# 🔹 DELETE CURRENT USER ACCOUNT (✨ Soft Delete Implemented)
 @router.delete("/me")
 def delete_my_account(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    db.delete(current_user)
+    # 1.  User ko inactive kar diya (Ab ye matches mein nahi dikhega)
+    current_user.is_active = False
+    
+    # 2.  Email Scrambling: Email ko badal diya taaki agar ye user 
+    # bhavishya mein same email se naya account banana chahe, toh UNIQUE constraint error na aaye.
+    current_user.email = f"deleted_{current_user.id}_{current_user.email}"
+
+    # 3.  Database mein changes save kiye
     db.commit()
+
+    # Frontend ke liye message bilkul same rakha hai taaki user ko lage account delete ho gaya!
     return {"message": "Your account has been deleted successfully"}
 
 
-# 🔹 ADMIN: Delete any user
+
+#  ADMIN: Delete any user
 @router.delete("/{user_id}")
 def delete_user(
     user_id: int,

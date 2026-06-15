@@ -107,10 +107,12 @@ def match(db, user_id: int, k:int =10):
     # -------- CANDIDATES --------
     query = db.query(User).options(joinedload(User.preference)).filter(
         User.id != user_id,
-        User.gender == user.gender
+        User.gender == user.gender,
+        User.counseling_phase == user.counseling_phase, # Phase filter
+        User.is_active == True
     )
 
-    query = query.filter(User.counseling_phase == user.counseling_phase)
+    
     
     if blocked_ids:
         query = query.filter(~User.id.in_(blocked_ids))

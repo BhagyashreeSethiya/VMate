@@ -159,13 +159,23 @@ def verify_email(token: str, db: Session = Depends(get_db)):
 def login(request: Request, user: UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == user.email).first()
 
-    if not db_user or not verify_password(user.password, db_user.hashed_password):
+    # ✨ 1. Agar user database mein hai hi nahi (ya delete hone ke baad email change ho gaya)
+    if not db_user:
+        raise UnauthorizedException("This user is not registered in our database")
+
+    # ✨ 2. Agar user mil gaya, par account inactive/deleted mark ho chuka hai
+    if not db_user.is_active:
+        raise UnauthorizedException("This user is not registered in our database")
+
+    # ✨ 3. Agar email sahi hai, par password galat hai
+    if not verify_password(user.password, db_user.hashed_password):
         raise UnauthorizedException("Invalid credentials")
     
-    
+    # ✨ 4. Agar email verify nahi hua hai
     if not db_user.is_verified:
         raise UnauthorizedException("Please verify your email first")
 
+    # Baaki ka token generation code waise ka waisa hi rahega...
     access_token, access_jti = create_access_token({"user_id": db_user.id, "role": db_user.role})
     refresh_token, refresh_jti = create_refresh_token(db_user.id)
 
