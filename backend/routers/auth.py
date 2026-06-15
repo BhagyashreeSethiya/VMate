@@ -50,7 +50,8 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     print("EMAIL RECEIVED:", user.email)
 
     # 🚀 Ab hum apna naya official domain use karenge!
-    SUPPORT_EMAIL = "noreply@vmate.space" 
+   
+    RECIEVING_EMAIL = "vmate.noreply.official@gmail.com"
 
     if not user.email.endswith("@vitbhopal.ac.in"):
         raise BadRequestException("Only VIT Bhopal email addresses are allowed")
@@ -76,7 +77,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
                 <p>Please click the button below to verify your email address:</p>
                 <a href="{verification_link}" style="display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;">Verify Email</a>
                 <br><br>
-                <p><i>If you face any issues receiving this email or have any questions, just drop an email to {SUPPORT_EMAIL} and our team will assist you!</i></p>
+                <p><i>If you face any issues receiving this email or have any questions, just drop an email to {RECIEVING_EMAIL} and our team will assist you!</i></p>
             </body>
             </html>
             """
@@ -85,7 +86,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
 
             # 💡 Smart Fallback UI Message
             return {
-                "message": f"Verification email resent successfully! If you do not receive it within 5 minutes, drop an email with the subject 'Resend Verification' to {SUPPORT_EMAIL} for manual approval (will be processed within 24 hours)."
+                "message": f"Verification email resent successfully! If you do not receive it within 5 minutes, drop an email with the subject 'Resend Verification' to {RECIEVING_EMAIL} for manual approval (will be processed within 24 hours)."
             }
 
         raise BadRequestException("Email already registered")
@@ -122,7 +123,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
         <p>Please click the button below to verify your email address:</p>
         <a href="{verification_link}" style="display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;">Verify Email</a>
         <br><br>
-        <p><i>If you face any issues receiving this email or have any questions, just drop an email to {SUPPORT_EMAIL} and our team will assist you!</i></p>
+        <p><i>If you face any issues receiving this email or have any questions, just drop an email to {RECIEVING_EMAIL} and our team will assist you!</i></p>
     </body>
     </html>
     """
@@ -131,7 +132,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
 
     # Route ke andar fallback message:
     return {
-        "message": f"Registered successfully! Please check your VIT email to verify. If you don't receive it within 5 minutes, drop an email with the subject 'Register' to {SUPPORT_EMAIL} for manual approval—we will activate it within 24 hours."
+        "message": f"Registered successfully! Please check your VIT email to verify. If you don't receive it within 5 minutes, drop an email with the subject 'Register' to {RECIEVING_EMAIL} for manual approval—we will activate it within 24 hours."
     }
 
 @router.get("/verify/{token}")
@@ -262,7 +263,9 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
     user = db.query(User).filter(User.email == email).first()
 
     # 🚀 Apna naya official domain!
-    SUPPORT_EMAIL = "vmate.noreply.official@gmail.com"
+    
+    RECIEVING_EMAIL = "vmate.noreply.official@gmail.com"
+
 
     if user and user.is_verified:
         token = str(uuid.uuid4())
@@ -279,7 +282,7 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
             f"Please click the button below to reset your VMate password:<br><br>"
             f"<a href='{reset_link}' style='display:inline-block; padding:10px 15px; background:blue; color:white; text-decoration:none; border-radius:5px;'>Reset Password</a><br><br>"
             f"<i>If you face any issues receiving this email or have any questions, "
-            f"just drop an email to {SUPPORT_EMAIL} and our team will assist you!</i>"
+            f"just drop an email to {RECIEVING_EMAIL} and our team will assist you!</i>"
         )
         
         # ✨ Background tasks
@@ -287,7 +290,7 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
         
     # 💡 Smart Fallback UI Message for Users
     return {
-        "message": f"Check your VIT Email for the password reset link. If you do not receive it within 5 minutes, drop an email with the subject 'Password Reset' to {SUPPORT_EMAIL}—we will send a temporary password to your mail within 24 hours, which you can use to login and change your password later."
+        "message": f"Check your VIT Email for the password reset link. If you do not receive it within 5 minutes, drop an email with the subject 'Password Reset' to {RECIEVING_EMAIL}—we will send a temporary password to your mail within 24 hours, which you can use to login and change your password later."
     }
 
 @router.get("/reset-password/{token}")
