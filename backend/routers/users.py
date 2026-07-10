@@ -42,7 +42,7 @@ def update_me(
     db.refresh(current_user)
     return current_user
 
-# DELETE CURRENT USER ACCOUNT (✨ Soft Delete Implemented)
+# DELETE CURRENT USER ACCOUNT (Soft Delete Implemented)
 @router.delete("/me")
 def delete_my_account(
     db: Session = Depends(get_db),
