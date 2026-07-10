@@ -20,18 +20,18 @@ function Login() {
   }, [navigate]);
 
   const handleLogin = async (e) => {
-    e.preventDefault(); // ✨ Form submit par page reload rokne ke liye
+    e.preventDefault(); // Form submit par page reload rokne ke liye
     setError("");
 
     const targetEmail = email.trim().toLowerCase();
 
-    // 🔒 1. Mandatory Checks
+    // 1. Mandatory Checks
     if (!targetEmail || !password.trim()) {
       setError("Failed: Please fill in both email and password.");
       return;
     }
 
-    // 🎓 2. Validity Checks
+    // 2. Validity Checks
     if (!targetEmail.endsWith("@vitbhopal.ac.in") && !targetEmail === "bhagyashreesethiya@gmail.com") {
       setError("Failed: Invalid email.");
       return;
@@ -39,7 +39,7 @@ function Login() {
 
     
 
-    setIsLoading(true); // ✨ Animation Start
+    setIsLoading(true); // Animation Start
 
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/login`, {
@@ -62,7 +62,7 @@ function Login() {
     } catch (err) {
       setError("Failed: Something went wrong. Try again.");
     } finally {
-      setIsLoading(false); // ✨ Animation Stop
+      setIsLoading(false); // Animation Stop
     }
   };
 
@@ -72,7 +72,7 @@ function Login() {
         <h2 style={{ marginTop: "0" }}>Welcome Back 👋</h2>
         <p className="subtitle">Find your perfect roommate</p>
 
-        {/* ✨ Upgraded Alert Box for Consistency */}
+        {/* Upgraded Alert Box for Consistency */}
         {error && (
           <div
             style={{
@@ -87,7 +87,7 @@ function Login() {
           </div>
         )}
 
-        {/* ✨ Wrapped in a form so the "Enter" key works for submission */}
+        {/* Wrapped in a form so the "Enter" key works for submission */}
         <form onSubmit={handleLogin}>
           <div className="input-group">
             <label>Email</label>

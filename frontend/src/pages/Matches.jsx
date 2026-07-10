@@ -9,11 +9,11 @@ import {
   MapPin, MessageSquare
 } from "lucide-react";
 
-// ✨ Updated Helper function with Uniform Tags
+// Updated Helper function with Uniform Tags
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
-  // Uniform "⚡ Core Rule" applied to critical features to avoid user confusion
+  // Uniform "Core Rule" applied to critical features to avoid user confusion
   const allFeatures = [
     { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
@@ -372,7 +372,7 @@ function Matches() {
 
               <div className="breakdown-container">
                 
-                {/* 🟩 IN SYNC SECTION */}
+                {/* IN SYNC SECTION */}
                 <div className="breakdown-section">
                   <h4 className="section-title success-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <CheckCircle size={18} color="#10b981" /> In Sync
@@ -402,7 +402,7 @@ function Matches() {
                   </div>
                 </div>
 
-                {/* 🟨 THINGS TO DISCUSS SECTION */}
+                {/* THINGS TO DISCUSS SECTION */}
                 <div className="breakdown-section">
                   <h4 className="section-title warning-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <MessageSquare size={18} color="#f59e0b" /> Things to Discuss
@@ -423,7 +423,7 @@ function Matches() {
                              )}
                            </div>
                            
-                           {/* ✨ Fixed Layout: Text Wrapping instead of Truncation ✨ */}
+                           {/* Text Wrapping instead of Truncation */}
                            <div className="mismatch-details" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", background: "rgba(0,0,0,0.2)", padding: "8px 14px", borderRadius: "6px", fontSize: "0.82rem", flexWrap: "wrap" }}>
                              <span className="user-pref" style={{ color: "#a78bfa", flex: 1, textAlign: "left" }}>
                                You: <strong>{item.userVal}</strong>

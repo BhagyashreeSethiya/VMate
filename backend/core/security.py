@@ -8,7 +8,7 @@ from core.config import settings
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
 
-# 🔐 Password hashing
+# Password hashing
 def hash_password(password: str):
     return pwd_context.hash(password)
 
@@ -17,7 +17,7 @@ def verify_password(plain_password: str, hashed_password: str):
     return pwd_context.verify(plain_password, hashed_password)
 
 
-# 🔐 Create Access Token
+# Create Access Token
 def create_access_token(data: dict):
     expire = datetime.utcnow() + timedelta(minutes=15)
     jti = str(uuid.uuid4())
@@ -39,7 +39,7 @@ def create_access_token(data: dict):
     return token, jti
 
 
-# 🔁 Create Refresh Token
+# Create Refresh Token
 def create_refresh_token(user_id: int):
     expire = datetime.utcnow() + timedelta(days=7)
     jti = str(uuid.uuid4())

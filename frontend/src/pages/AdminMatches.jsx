@@ -16,11 +16,11 @@ import {
   Clock, CheckCircle, MessageSquare
 } from "lucide-react";
 
-// ✨ Helper function based exactly on Backend Weights & Rules with Uniform Tags
+// Helper function based exactly on Backend Weights & Rules with Uniform Tags
 const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProfile) => {
   if (!userPrefs || !matchPrefs) return { matches: [], mismatches: [] };
 
-  // 🛠️ FIXED: Removed `fromProfile: true` from AC, Bed Type, and Bed Style
+  // FIXED: Removed `fromProfile: true` from AC, Bed Type, and Bed Style
   const allFeatures = [
     { key: "ac_nonac", label: "AC/Non-AC", icon: <Snowflake size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
     { key: "bed_type", label: "Bed Type", icon: <Bed size={16} />, isCritical: true, criticalLabel: "⚡ Core Rule" },
@@ -44,7 +44,7 @@ const getCompatibilityBreakdown = (userPrefs, matchPrefs, userProfile, matchProf
 
     if (!userVal && !matchVal) return; 
 
-    // 🎓 CGPA logic - exact values displayed transparently for admin 
+    // CGPA logic - exact values displayed transparently for admin 
     if (feature.key === "cgpa" && userVal && matchVal) {
       const userNum = parseFloat(userVal);
       const matchNum = parseFloat(matchVal);
@@ -388,7 +388,7 @@ function AdminMatches() {
 
               <div className="breakdown-container">
                 
-                {/* 🟩 IN SYNC SECTION */}
+                {/* IN SYNC SECTION */}
                 <div className="breakdown-section">
                   <h4 className="section-title success-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <CheckCircle size={18} color="#10b981" /> In Sync
@@ -418,7 +418,7 @@ function AdminMatches() {
                   </div>
                 </div>
 
-                {/* 🟨 THINGS TO DISCUSS SECTION */}
+                {/* THINGS TO DISCUSS SECTION */}
                 <div className="breakdown-section">
                   <h4 className="section-title warning-title" style={{ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 15px 0" }}>
                     <MessageSquare size={18} color="#f59e0b" /> Things to Discuss
@@ -439,7 +439,7 @@ function AdminMatches() {
                              )}
                            </div>
 
-                           {/* 🛠️ FIXED: Text Wrapping applied to Admin matches modal as well */}
+                           {/* Text Wrapping applied to Admin matches modal as well */}
                            <div className="mismatch-details" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", background: "rgba(0,0,0,0.2)", padding: "8px 14px", borderRadius: "6px", fontSize: "0.82rem", flexWrap: "wrap" }}>
                              <span className="user-pref" style={{ color: "#a78bfa", flex: 1, textAlign: "left" }}>
                                {selectedUser?.name.split(" ")[0]}: <strong>{item.userVal}</strong>

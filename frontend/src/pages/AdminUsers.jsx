@@ -13,7 +13,7 @@ import {
   Snowflake, 
   BedDouble, 
   Smile,
-  ArrowLeft // ✨ Added Lucide icon for Back Button
+  ArrowLeft 
 } from "lucide-react";
 
 function AdminUsers() {
@@ -76,7 +76,7 @@ function AdminUsers() {
   return (
     <div className="admin-container">
       
-      {/* ✨ NEW: Premium Back Button (Navigates to previous screen/dashboard) */}
+      {/* Back Button*/}
       <button 
         onClick={() => navigate(-1)} 
         className="admin-back-btn"
@@ -121,7 +121,7 @@ function AdminUsers() {
             ))}
           </div>
 
-          {/* ✨ Cleaned Pagination Controls (Classes applied instead of inline styles) */}
+          {/* Cleaned Pagination Controls */}
           {totalPages > 1 && (
             <div className="admin-pagination">
               <button 
@@ -148,7 +148,7 @@ function AdminUsers() {
         </>
       )}
 
-      {/* 🔹 Modal/Pop-up UI */}
+      {/* Modal/Pop-up UI */}
       {selectedUser && (
         <div className="modal-overlay" onClick={() => setSelectedUser(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>

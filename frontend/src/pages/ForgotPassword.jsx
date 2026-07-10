@@ -14,22 +14,22 @@ function ForgotPassword() {
 
     const targetEmail = email.trim().toLowerCase();
 
-    // 🔒 1. Mandatory Check
+    // 1. Mandatory Check
     if (!targetEmail) {
       setMsg("Failed: Please enter your email address first.");
       return;
     }
 
-    // 🎓 2. Domain Validity & Prefix Check (@vitbhopal.ac.in)
+    //  2. Domain Validity & Prefix Check (@vitbhopal.ac.in)
     if (!targetEmail.endsWith("@vitbhopal.ac.in") || targetEmail.split("@")[0].length === 0) {
       setMsg("Failed: Access Denied. Only valid VIT emails are allowed.");
       return;
     }
 
-    // ✨ FIX 1: Correct state setter function called
+    
     setLoading(true);
 
-    // 🌐 3. Real Backend API Hit (Database Verification)
+    // 3. Real Backend API Hit (Database Verification)
     try {
       const res = await fetch(
         `${import.meta.env.VITE_API_URL}/auth/forgot-password?email=${targetEmail}`,
@@ -41,7 +41,7 @@ function ForgotPassword() {
      if (res.ok) {
   
   
-  // ✨ FIX 2: "Success: " prefix + Backend ka dynamic message (taki alert box GREEN bhi ho aur info bhi poori mile)
+  // "Success: " prefix + Backend ka dynamic message (taki alert box GREEN bhi ho aur info bhi poori mile)
   setMsg(`Success: ${data.message}`);
   
   setEmail(""); // Clear input on success
@@ -96,7 +96,7 @@ function ForgotPassword() {
             />
           </div>
 
-          {/* ✨ FIX 3: Made button text dynamic according to loading state */}
+          {/* Made button text dynamic according to loading state */}
           <button 
             type="submit" 
             className={`primary-btn ${loading ? "btn-loading" : ""}`} 

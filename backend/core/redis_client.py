@@ -2,7 +2,7 @@ import os
 import redis
 from core.config import settings
 
-# ✨ Agar environment me REDIS_URL hai (Production), toh usse connect karega.
+# Agar environment me REDIS_URL hai (Production), toh usse connect karega.
 # Varna local HOST aur PORT par fallback karega.
 redis_url = os.getenv("REDIS_URL")
 
@@ -16,7 +16,7 @@ else:
         decode_responses=True
     )
 
-# 🔐 Helper wrappers (Aapka original logic, bilkul perfect)
+# Helper wrappers (Aapka original logic, bilkul perfect)
 def store_refresh_jti(jti: str, user_id: int, expires_seconds: int):
     redis_client.setex(f"refresh:{jti}", expires_seconds, str(user_id))
 

@@ -9,7 +9,7 @@ from core.exceptions import NotFoundException
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
-# 🔹 ADMIN: Get all users (Optimized with Pagination)
+# ADMIN: Get all users (Optimized with Pagination)
 @router.get("/admin", response_model=list[UserResponse])
 def get_all_users(
     page: int = Query(1, ge=1, description="Page number"),
@@ -22,13 +22,13 @@ def get_all_users(
     return db.query(User).options(joinedload(User.preference)).offset(skip).limit(limit).all()
 
 
-# 🔹 USER: Get own profile  
+# USER: Get own profile  
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user=Depends(get_current_user)):
     return current_user
 
 
-# 🔹 USER: Update own profile
+# USER: Update own profile
 @router.patch("/me", response_model=UserResponse)
 def update_me(
     user: UserUpdate,
@@ -42,7 +42,7 @@ def update_me(
     db.refresh(current_user)
     return current_user
 
-# 🔹 DELETE CURRENT USER ACCOUNT (✨ Soft Delete Implemented)
+# DELETE CURRENT USER ACCOUNT (✨ Soft Delete Implemented)
 @router.delete("/me")
 def delete_my_account(
     db: Session = Depends(get_db),

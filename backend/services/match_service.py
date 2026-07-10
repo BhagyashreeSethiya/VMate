@@ -6,34 +6,27 @@ from sqlalchemy.orm import joinedload
 from models.users import User
 from models.block import Block
 
-# ---------------------------
 # Feature weights
-# ---------------------------
 WEIGHTS = np.array([
-    1, 1, 1, 1, 1, 1, 1, # ordinal (✨ NAYA: 2 naye 1s add kiye class_timing aur sleep_lighting ke liye)
+    1, 1, 1, 1, 1, 1, 1, # ordinal 
     3,               # bed capacity (important)
     3,               # AC (important)
     2,               # bed style (bunker/flat)
     1, 1, 1          # personality
 ])
 
-# ---------------------------
 # GLOBAL MIN-MAX SCALER
-# ---------------------------
 # Order: [sleep, study, clean, cgpa, noise, class_timing, sleep_lighting]
 GLOBAL_MIN = [0, 0, 0, 0.0, 0, 0, 0]       
-GLOBAL_MAX = [2, 6, 2, 10.0, 2, 3, 3]      # ✨ NAYA: 3 aur 3 max limits set ki naye fields ke liye
-
+GLOBAL_MAX = [2, 6, 2, 10.0, 2, 3, 3]      
 ordinal_scaler = MinMaxScaler()
 ordinal_scaler.fit([GLOBAL_MIN, GLOBAL_MAX])
 
 
-# ---------------------------
 # Preference → vector
-# ---------------------------
 def preference_to_vector(pref):
 
-    # -------- ORDINAL FEATURES --------
+    #ORDINAL FEATURES
     ordinal = [
         {"early": 0, "normal": 1, "late": 2}.get(pref.sleeping_time, 1),
         {"morning": 0, "afternoon": 1, "evening": 2, "night": 3, "late night": 4, "exam_only": 5, "flexible": 6}.get(pref.study_time, 2),
@@ -41,17 +34,17 @@ def preference_to_vector(pref):
         float(pref.cgpa) if pref.cgpa is not None else 5.0, # Safe fallback
         {"low": 0, "medium": 1, "high": 2}.get(pref.noise_tolerance, 1),
         
-        # ✨ NAYA: Class Timing
+        # NAYA: Class Timing
         {"before_lunch": 0, "after_lunch": 1, "mixed": 2, "flexible": 3}.get(pref.class_timing, 2),
         
-        # ✨ NAYA: Sleep Lighting
+        # NAYA: Sleep Lighting
         {"zero_light": 0, "study_lamp": 1, "tubelight_ok": 2, "exam_only": 3}.get(pref.sleep_lighting, 1),
     ]
 
-    # -------- APPLY MINMAX SCALER --------
+    # APPLY MINMAX SCALER
     ordinal_scaled = ordinal_scaler.transform([ordinal])[0].tolist()
 
-    # -------- BED CAPACITY --------
+    # BED CAPACITY
     bed_map = {
         "single": 1, "double": 2, "three": 3,
         "four": 4, "five": 5, "six": 6, "eight": 8
@@ -59,14 +52,14 @@ def preference_to_vector(pref):
     bed_capacity = bed_map.get(pref.bed_type, 2)
     bed_scaled = bed_capacity / 8.0  
 
-    # -------- AC --------
+    # AC 
     ac_value = 1.0 if pref.ac_nonac == "AC" else 0.0
 
-    # -------- BED STYLE --------
+    # BED STYLE
     style_map = {"bunker": 1.0, "flat": 0.0}
     bed_style = style_map.get(pref.bed_style, 0.0)
 
-    # -------- PERSONALITY --------
+    # PERSONALITY 
     personality_map = {
         "introvert": [1.0, 0.0, 0.0],
         "extrovert": [0.0, 1.0, 0.0],
@@ -74,22 +67,21 @@ def preference_to_vector(pref):
     }
     personality_vec = personality_map.get(pref.personality, [1.0, 0.0, 0.0])
 
-    # -------- FINAL VECTOR --------
+    # FINAL VECTOR 
     vector = np.array(
         ordinal_scaled +
         [bed_scaled, ac_value, bed_style] +
         personality_vec
     )
 
-    # -------- APPLY WEIGHTS --------
+    # APPLY WEIGHTS 
     vector = vector * WEIGHTS
 
     return vector
 
 
-# ---------------------------
 # MATCH FUNCTION
-# ---------------------------
+
 def match(db, user_id: int, k:int =10):
 
     user = db.query(User).options(joinedload(User.preference)).filter(User.id == user_id).first()
@@ -97,14 +89,14 @@ def match(db, user_id: int, k:int =10):
     if not user or not user.preference:
         return []
 
-    # -------- BLOCKED USERS --------
+    # BLOCKED USERS 
     blocked_users = db.query(Block).filter(
         (Block.blocker_id == user_id) | (Block.blocked_id == user_id)
     ).all()
 
     blocked_ids = {b.blocker_id for b in blocked_users} | {b.blocked_id for b in blocked_users}
 
-    # -------- CANDIDATES --------
+    # CANDIDATES
     query = db.query(User).options(joinedload(User.preference)).filter(
         User.id != user_id,
         User.gender == user.gender,
@@ -122,7 +114,7 @@ def match(db, user_id: int, k:int =10):
     if not others:
         return []
 
-    # -------- USER VECTOR --------
+    #USER VECTOR
     user_vec = preference_to_vector(user.preference)
 
     other_vecs = []
@@ -141,14 +133,14 @@ def match(db, user_id: int, k:int =10):
 
     other_vecs = np.array(other_vecs)
 
-    # -------- COSINE SIMILARITY --------
+    # COSINE SIMILARITY
     sims = cosine_similarity(user_vec.reshape(1, -1), other_vecs)[0]
 
     results = []
 
     for other, sim in zip(valid_users, sims):
 
-        # -------- REASONS --------
+        # REASONS
         reasons = []
 
         if user.preference.sleeping_time == other.preference.sleeping_time:
@@ -159,13 +151,13 @@ def match(db, user_id: int, k:int =10):
         elif "flexible" in [user.preference.study_time, other.preference.study_time]:
             reasons.append("Compatible study time (Flexible)")
 
-        # ✨ NAYA: Class Timing Reasons
+        # Class Timing Reasons
         if user.preference.class_timing == other.preference.class_timing:
             reasons.append("Similar class schedule")
         elif "flexible" in [user.preference.class_timing, other.preference.class_timing]:
             reasons.append("Compatible class schedule (Flexible)")
 
-        # ✨ NAYA: Sleep Lighting Reasons
+        # Sleep Lighting Reasons
         if user.preference.sleep_lighting == other.preference.sleep_lighting:
             reasons.append("Similar lighting preference")
         elif "tubelight_ok" in [user.preference.sleep_lighting, other.preference.sleep_lighting]:
@@ -195,13 +187,12 @@ def match(db, user_id: int, k:int =10):
         if user.block == other.block:
             reasons.append("Same hostel block")
 
-        # -------- MODIFIERS --------
+        # MODIFIERS 
         
         # Block Boost
         if user.block == other.block:
             sim *= 1.05
 
-        # 🔥 FIXED: Removed the buggy `sim += len(reasons) * 0.07`
 
         # HARD PENALTIES
         HIGH = 0.75
@@ -224,7 +215,7 @@ def match(db, user_id: int, k:int =10):
             "reasons": reasons
         })
 
-    # -------- SORT --------
+    # SORT
     results.sort(key=lambda x: x["similarity"], reverse=True)
 
     return results[:k]

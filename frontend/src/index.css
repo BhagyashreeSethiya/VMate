@@ -1,6 +1,5 @@
-/* =========================
-   GLOBAL RESET + THEME
-========================= */
+
+   /*GLOBAL RESET + THEME */
 
 * {
   margin: 0;
@@ -23,9 +22,9 @@ body {
 }
 
 
-/* =========================
+/*
    SCROLLBAR & SELECTION
-========================= */
+*/
 /* Yeh part fine hai, aap isko rakh sakte ho. 
    Bonus: Selection color ko Neon Purple kar diya! */
 
@@ -46,9 +45,9 @@ body {
   background: #8b5cf6; /* Matches your Neon Purple theme */
   color: white;
 }
-/* =========================
+/* 
    LOGIN CONTAINER
-========================= */
+ */
 .login-container {
  
   display: flex;
@@ -61,9 +60,9 @@ body {
   padding: 20px; /* Controlled padding around the screen */
   box-sizing: border-box;
 }
-/* =========================
+/* 
    LOGIN CARD
-========================= */
+ */
 .login-card {
   background: rgba(30, 41, 59, 0.4);
 
@@ -95,7 +94,7 @@ body {
 
 .login-card h2 {
  margin: 0 0 6px 0;
-  font-size: 25px; /* 👈 Text size perfectly proportioned to smaller card */
+  font-size: 25px; /* Text size perfectly proportioned to smaller card */
   font-weight: 600;
 }
 
@@ -105,9 +104,9 @@ body {
   font-size: 14px;
 }
 
-/* =========================
+/* 
    INPUT FIELDS
-========================= */
+*/
 .input-group {
   text-align: left;
   margin-bottom: 18px;
@@ -151,9 +150,9 @@ body {
   background: rgba(15, 23, 42, 0.8); /* Focus par thoda dark ho jaye */
 }
 
-/* =========================
+/* 
    BUTTON
-========================= */
+ */
 
 
 .login-card button {
@@ -179,9 +178,9 @@ body {
 
 
 
-/* =========================
+/* 
    FOOTER & LINKS
-========================= */
+ */
 .footer-text {
   margin-top: 15px;
   font-size: 13px;
@@ -199,18 +198,18 @@ body {
   text-decoration: underline;
 }
 
-/* =========================
+/* 
    ERROR MESSAGE
-========================= */
+ */
 .error {
   color: #f87171;
   margin-bottom: 10px;
   font-size: 14px;
 }
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS
-========================= */
+/* 
+   MOBILE RESPONSIVENESS
+ */
 @media (max-width: 400px) {
   .login-card {
     padding: 24px 20px; /* Chote phones par side padding automatic aur kam ho jayegi */
@@ -223,9 +222,9 @@ body {
 }
 
 
-/* =========================
+/* 
    DASHBOARD
-========================= */
+*/
 .dashboard-container {
   padding: 30px;
   color: white;
@@ -259,7 +258,7 @@ body {
   margin: 0;
 }
 
-/* ✨ UPGRADED: Synced with Profile's danger-btn for consistency */
+/* Synced with Profile's danger-btn for consistency */
 .logout-btn {
   background: rgba(239, 68, 68, 0.1);
   color: #ef4444;
@@ -312,7 +311,7 @@ body {
 
 .dash-card:hover {
   transform: translateY(-5px); 
-  box-shadow: 0 12px 25px rgba(139, 92, 246, 0.15); /* ✨ Subtle purple glow matching matches card */
+  box-shadow: 0 12px 25px rgba(139, 92, 246, 0.15); /*  Subtle purple glow matching matches card */
   border-color: #8b5cf6; 
 }
 
@@ -331,9 +330,9 @@ body {
   margin: 0;
 }
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS
-========================= */
+/* 
+    MOBILE RESPONSIVENESS
+ */
 @media (max-width: 600px) {
   .dashboard-container {
     padding: 24px 16px;
@@ -367,9 +366,9 @@ body {
   }
 }
 
-/* =========================
+/* 
    MATCHES CONTAINER & GRID
-========================= */
+ */
 .matches-container {
   padding: 40px 20px;
   text-align: center; 
@@ -403,13 +402,13 @@ body {
   padding-top: 20px;
 }
 
-/* =========================
+/* 
    MATCH CARD BASE
-========================= */
+ */
 .match-card {
   width: 380px; 
   flex-shrink: 0;
-  /* ✨ Premium Glassmorphism Look */
+  /*  Premium Glassmorphism Look */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -429,14 +428,14 @@ body {
 
 .match-card:hover {
   transform: translateY(-6px);
-  /* ✨ Purple glow shadow on hover */
+  /*  Purple glow shadow on hover */
   box-shadow: 0 12px 30px rgba(139, 92, 246, 0.25);
   border-color: #8b5cf6;
 }
 
-/* =========================
+/* 
    CARD TYPOGRAPHY
-========================= */
+*/
 .match-card h3 {
   margin: 0;
   font-size: 1.25rem;
@@ -458,11 +457,11 @@ body {
   gap: 6px;
 }
 
-/* =========================
+/*
    PROGRESS BAR & PERCENTAGE
-========================= */
+*/
 .progress-bar {
-  /* ✨ Translucent track */
+  /* Translucent track */
   background: rgba(15, 23, 42, 0.6);
   height: 8px;
   border-radius: 4px;
@@ -490,9 +489,9 @@ body {
   margin: 0;
 }
 
-/* =========================
+/* 
    TAGS (Reasons)
-========================= */
+ */
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -511,9 +510,9 @@ body {
   letter-spacing: 0.3px;
 }
 
-/* =========================
+/* 
    CONTACT BOX & BADGE
-========================= */
+ */
 .contact-box {
   background: rgba(15, 23, 42, 0.5);
   padding: 12px;
@@ -547,9 +546,9 @@ body {
   gap: 4px;
 }
 
-/* =========================
+/* 
    BUTTONS
-========================= */
+ */
 .match-card button {
   width: 100%;
   padding: 10px;
@@ -608,9 +607,9 @@ body {
   cursor: default;
 }
 
-/* =========================
+/* 
    ACTION BUTTONS VARIANTS
-========================= */
+ */
 .action-buttons {
   display: flex;
   flex-direction: column;
@@ -656,9 +655,9 @@ body {
   transform: translateY(-2px);
 }
 
-/* =========================
+/* 
    PAGINATION CONTROLS
-========================= */
+ */
 .pagination-controls {
   display: flex;
   justify-content: center;
@@ -706,9 +705,9 @@ body {
   font-size: 1rem;
 }
 
-/* =========================================
+/* 
    MODAL / POP-UP STYLES
-========================================= */
+ */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -785,9 +784,9 @@ body {
   border-color: rgba(139, 92, 246, 0.3); 
 }
 
-/* =========================================
+/* 
    COMPATIBILITY BREAKDOWN (NEW MODAL UI)
-========================================= */
+ */
 .breakdown-container {
   display: flex;
   flex-direction: column;
@@ -851,9 +850,9 @@ body {
 .value-text { color: #fff; }
 .empty-state { margin: 0; font-size: 0.9rem; color: #94a3b8; font-style: italic; text-align: center; padding: 10px 0; }
 
-/* =========================
-   📱 UNIFIED MOBILE RESPONSIVENESS
-========================= */
+/* 
+   UNIFIED MOBILE RESPONSIVENESS
+ */
 @media (max-width: 600px) {
   /* Match Container & Grid */
   .matches-container { padding: 24px 14px; }
@@ -894,9 +893,9 @@ body {
   .admin-grid { gap: 16px; }
   .admin-card { padding: 20px 16px; }
 }
-/* =========================
+/* 
    PROFILE CONTAINER & CARD
-========================= */
+ */
 .profile-container {
   display: flex;
   justify-content: center;
@@ -906,7 +905,7 @@ body {
 }
 
 .profile-card {
-  /* ✨ UPGRADED: Added Glassmorphism to match Auth & Matches Cards */
+  /*  Added Glassmorphism to match Auth & Matches Cards */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -953,9 +952,9 @@ body {
   font-weight: 500;
 }
 
-/* =========================
+/*
    FORM GRID (2 Columns)
-========================= */
+ */
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr; /* 2 equal columns */
@@ -989,7 +988,7 @@ body {
   }
 
   .profile-actions {
-    flex-direction: column; /* 👈 Save aur Danger buttons ab ek ke neeche ek safe vertical stack banayenge */
+    flex-direction: column; /* Save aur Danger buttons ab ek ke neeche ek safe vertical stack banayenge */
     gap: 12px;
     margin-bottom: 16px;
   }
@@ -1000,9 +999,9 @@ body {
   }
 }
 
-/* =========================
+/*
    INPUT FIELDS
-========================= */
+ */
 .input-group {
   display: flex;
   flex-direction: column;
@@ -1032,9 +1031,9 @@ body {
   background: rgba(15, 23, 42, 0.8);
 }
 
-/* =========================
+/* 
    PROFILE BUTTONS
-========================= */
+ */
 .profile-actions {
   display: flex;
   gap: 16px;
@@ -1106,9 +1105,9 @@ body {
 }
 
 
-/* =========================
+/* 
    AUTHENTICATION & PASSWORD CARDS
-========================= */
+ */
 .auth-container {
   display: flex;
   justify-content: center;
@@ -1118,7 +1117,7 @@ body {
 }
 
 .auth-card {
-  /* ✨ UPGRADED: Signature Glassmorphism Look */
+  /* Signature Glassmorphism Look */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1179,7 +1178,7 @@ input[type="password"]::-ms-clear {
   padding-right: 45px; 
 }
 
-/* 🔹 Ultra-Subtle Show/Hide Text */
+/* Ultra-Subtle Show/Hide Text */
 button.eye-btn-text {
   position: absolute !important;
   right: 15px !important;
@@ -1199,9 +1198,9 @@ button.eye-btn-text {
   transition: color 0.2s ease !important;
 }
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS
-========================= */
+/* 
+   MOBILE RESPONSIVENESS
+*/
 @media (max-width: 600px) {
   .auth-container {
     padding: 16px 12px; /* Mobile screen ke edges par clean breathing room */
@@ -1227,7 +1226,7 @@ button.eye-btn-text {
   }
 }
 
-/* --- REGISTER PAGE SPECIFIC STYLES --- */
+/* REGISTER PAGE SPECIFIC STYLES */
 
 .register-card {
   width: 100% !important;
@@ -1259,7 +1258,7 @@ button.eye-btn-text {
   margin-bottom: 12px; 
 }
 
-/* ✨ UPGRADED: Dropdown (Select) Styling */
+/* Dropdown (Select) Styling */
 .form-select {
   width: 100%;
   padding: 12px;
@@ -1292,9 +1291,9 @@ button.eye-btn-text {
   top: 32px; 
 }
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS (UPDATED)
-========================= */
+/* 
+   MOBILE RESPONSIVENESS (UPDATED)
+*/
 @media (max-width: 600px) {
   .register-card {
     padding: 28px 16px !important; /* Baaki cards ki tarah perfect inner spacing */
@@ -1302,7 +1301,7 @@ button.eye-btn-text {
   }
 
   .form-row {
-    flex-direction: column; /* 👈 Wrap ki jagah columns ab ek ke neeche ek safe vertical stack banayenge */
+    flex-direction: column; /* Wrap ki jagah columns ab ek ke neeche ek safe vertical stack banayenge */
     gap: 24px; /* Dono columns (sections) ke beech ka gap maintain rakhne ke liye */
     margin-bottom: 10px;
   }
@@ -1318,9 +1317,9 @@ button.eye-btn-text {
   }
 }
 
-/* =========================================
+/* 
    PREFERENCES PAGE STYLES
-   ========================================= */
+ */
 
 .pref-container {
   display: flex;
@@ -1331,7 +1330,7 @@ button.eye-btn-text {
 }
 
 .pref-card {
-  /* ✨ UPGRADED: Premium Glassmorphism Look */
+  /* Premium Glassmorphism Look */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1362,7 +1361,7 @@ button.eye-btn-text {
 
 /* Har category ko ek alag box feel dene ke liye */
 .pref-section {
-  /* ✨ UPGRADED: Darker glass inside the main glass card */
+  /*Darker glass inside the main glass card */
   background: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.05);
   padding: 25px;
@@ -1406,7 +1405,7 @@ button.eye-btn-text {
 .pref-section select {
   width: 100%;
   padding: 12px;
-  /* ✨ UPGRADED: Sleek Transparent Inputs */
+  /*Sleek Transparent Inputs */
   background-color: rgba(15, 23, 42, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
@@ -1429,13 +1428,13 @@ button.eye-btn-text {
   background-color: rgba(15, 23, 42, 0.8);
 }
 
-/* ✨ UPGRADED: Dropdown list andar se solid honi chahiye taaki padhne mein aaye */
+/*Dropdown list andar se solid honi chahiye taaki padhne mein aaye */
 .pref-section select option {
   background: #1e293b;
   color: white;
 }
 
-/* ✨ UPGRADED: Dark Mode Success Message */
+/*Dark Mode Success Message */
 .pref-card .message {
   background: rgba(34, 197, 94, 0.1); /* Transparent neon green */
   color: #4ade80; /* Bright green text */
@@ -1453,9 +1452,9 @@ button.eye-btn-text {
   margin-bottom: 15px; 
 }
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS (UPDATED)
-========================= */
+/* 
+   MOBILE RESPONSIVENESS (UPDATED)
+ */
 @media (max-width: 600px) {
   .pref-container {
     padding: 24px 12px; /* Top aur side spacing chote phones ke hisaab se perfect */
@@ -1487,7 +1486,7 @@ button.eye-btn-text {
   }
 
   .pref-section .input-group {
-    width: 100%; /* 👈 Mobile par input fields ab 48% ke bajay full 100% width lenge */
+    width: 100%; /*  Mobile par input fields ab 48% ke bajay full 100% width lenge */
     margin-bottom: 4px;
   }
 
@@ -1498,13 +1497,13 @@ button.eye-btn-text {
   }
 }
 
-/* =========================================
-   🔗 CONNECTIONS / REQUESTS PAGE STYLES
-   ========================================= */
+/* 
+   CONNECTIONS / REQUESTS PAGE STYLES
+ */
 
 /* Main Container ko premium glass card wala look dene ke liye */
 .requests-container {
-  /* ✨ UPGRADED: Signature Glassmorphism Backdrop */
+  /*Signature Glassmorphism Backdrop */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1534,7 +1533,7 @@ button.eye-btn-text {
   margin-bottom: 30px;
 }
 
-/* 🔹 Grid ko Flex/Grid dekar Side-by-Side (Incoming & Sent) kiya */
+/* Grid ko Flex/Grid dekar Side-by-Side (Incoming & Sent) kiya */
 .requests-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1552,7 +1551,7 @@ button.eye-btn-text {
 
 /* Har ek user ki request ko ek chota glass card banaya */
 .request-card {
-  /* ✨ UPGRADED: Inner Glass Effect */
+  /* Inner Glass Effect */
   background: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(8px);
@@ -1618,7 +1617,7 @@ button.eye-btn-text {
   transform: translateY(-2px);
 }
 
-/* 🔹 Sent Requests ke Status Badges */
+/* Sent Requests ke Status Badges */
 .status {
   font-size: 0.85rem;
   font-weight: 600;
@@ -1646,9 +1645,9 @@ button.eye-btn-text {
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS (UPDATED)
-========================= */
+/* 
+    MOBILE RESPONSIVENESS (UPDATED)
+ */
 
 
 @media (max-width: 600px) {
@@ -1674,7 +1673,7 @@ button.eye-btn-text {
   }
 
   .request-card {
-    flex-direction: column; /* 👈 Name ab upar aayega aur Action Buttons/Status badges neeche clean stack honge */
+    flex-direction: column; /* Name ab upar aayega aur Action Buttons/Status badges neeche clean stack honge */
     align-items: stretch;   /* Elements card ki poori width utilize karenge */
     text-align: center;
     gap: 12px;              /* Name aur actions ke beech breathing gap */
@@ -1712,9 +1711,9 @@ button.eye-btn-text {
   transform: none; /* Disable lift effect */
   box-shadow: none;
 }
-/* =========================================
+/* 
    PAGINATION STYLES
-   ========================================= */
+ */
 .mini-pagination {
   display: flex;
   justify-content: space-between;
@@ -1746,7 +1745,7 @@ button.eye-btn-text {
   background: rgba(139, 92, 246, 0.1);
 }
 
-/* ✨ NATIVE FIX: Zero JS dependencies for disabled styling */
+/* Zero JS dependencies for disabled styling */
 .page-btn:disabled {
   cursor: not-allowed;
   opacity: 0.4;
@@ -1765,9 +1764,9 @@ button.eye-btn-text {
   gap: 10px;
 }
 
-/* =========================================
-   🕵️‍♂️ ADMIN USERS PAGE STYLES
-   ========================================= */
+/* 
+   ADMIN USERS PAGE STYLES
+*/
 
 /* Main Container */
 .admin-container {
@@ -1777,7 +1776,7 @@ button.eye-btn-text {
   color: #f8fafc;
 }
 
-/* ✨ NEW: Premium Admin Back Button */
+/* Premium Admin Back Button */
 .admin-back-btn {
   display: flex;
   align-items: center;
@@ -1806,14 +1805,14 @@ button.eye-btn-text {
   font-size: 1.8rem;
 }
 
-/* 🔍 Search Input Styling */
+/* Search Input Styling */
 .search-input {
   width: 100%;
   padding: 14px 18px;
   margin-bottom: 30px;
   border-radius: 10px;
   
-  /* ✨ Glassmorphism Search Bar */
+  /* Glassmorphism Search Bar */
   background: rgba(30, 41, 59, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1836,7 +1835,7 @@ button.eye-btn-text {
   color: #94a3b8;
 }
 
-/* 📱 Grid Layout for Cards */
+/* Grid Layout for Cards */
 .admin-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -1844,9 +1843,9 @@ button.eye-btn-text {
   align-items: start; /* Prevents ugly stretching */
 }
 
-/* 🃏 Individual User Card */
+/* Individual User Card */
 .admin-card {
-  /* ✨ Premium Glass Card */
+  /* Premium Glass Card */
   background: rgba(30, 41, 59, 0.4);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1881,7 +1880,7 @@ button.eye-btn-text {
   font-size: 0.95rem;
 }
 
-/* 🟢🔴 Status Badges */
+/* Status Badges */
 .admin-card .status {
   display: inline-block;
   padding: 6px 12px;
@@ -1903,7 +1902,7 @@ button.eye-btn-text {
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-/* 🔘 View Preferences Button */
+/* View Preferences Button */
 .admin-card .primary-btn {
   margin-top: auto; 
   background-color: #8b5cf6;
@@ -1923,7 +1922,7 @@ button.eye-btn-text {
   transform: translateY(-2px);
 }
 
-/* 🔢 Cleaned Pagination Layout */
+/* Cleaned Pagination Layout */
 .admin-pagination {
   display: flex;
   justify-content: space-between;
@@ -1956,9 +1955,9 @@ button.eye-btn-text {
 }
 
 
-/* =========================================
+/* 
    MODAL / POP-UP STYLES
-   ========================================= */
+ */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -2034,9 +2033,9 @@ button.eye-btn-text {
   border-color: rgba(139, 92, 246, 0.3); 
 }
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS
-========================= */
+/* 
+   MOBILE RESPONSIVENESS
+ */
 @media (max-width: 600px) {
   .admin-container {
     padding: 20px 12px; 
@@ -2083,9 +2082,9 @@ button.eye-btn-text {
   }
 }
 
-/* =========================
+/*
    CIRCULAR LOADER (SPINNER)
-========================= */
+*/
 .loader-container {
   display: flex;
   flex-direction: column;
@@ -2116,9 +2115,9 @@ button.eye-btn-text {
   }
 }
 
-/* =========================
+/* 
    FOOTER STYLES
-========================= */
+ */
 .app-footer {
   text-align: center;
   padding: 24px 20px;
@@ -2133,9 +2132,9 @@ button.eye-btn-text {
   margin: 0;
   letter-spacing: 0.5px;
 }
-/* =========================
-   🌐 FOOTER & SOCIAL LINKS (Global - Sabhi screens ke liye)
-========================= */
+/*
+   FOOTER & SOCIAL LINKS (Global - Sabhi screens ke liye)
+*/
 .app-footer {
   padding: 16px;
   margin-top: 30px;
@@ -2167,11 +2166,11 @@ button.eye-btn-text {
 .social-links a:nth-child(2):hover { color: #111827; } /* GitHub Black */
 .social-links a:nth-child(3):hover { color: #ea4335; } /* Email Red */
 
-/* =========================
-   📱 MOBILE RESPONSIVENESS
-========================= */
+/*
+   MOBILE RESPONSIVENESS
+*/
 @media (max-width: 600px) {
-  /* 🔔 Modal Layout Fixes */
+  /* Modal Layout Fixes */
   .modal-content {
     padding: 24px 16px; /* Inside space thoda compact kiya taaki text ko room mile */
     width: 95%; /* Screen ke corners se gap maintain karne ke liye */
@@ -2190,7 +2189,7 @@ button.eye-btn-text {
   }
 
   .pref-grid-modal {
-    grid-template-columns: 1fr; /* 👈 Mobile par 2 columns se badal kar details ab single column mein aayengi */
+    grid-template-columns: 1fr; /* Mobile par 2 columns se badal kar details ab single column mein aayengi */
     gap: 10px;
   }
 
@@ -2199,7 +2198,7 @@ button.eye-btn-text {
     font-size: 0.85rem; /* Text wrap filter optimize karne ke liye */
   }
 
-  /* ⏳ Loader Adjustments */
+  /* Loader Adjustments */
   .spinner {
     width: 40px; /* Mobile display balance karne ke liye halka sa chota kiya */
     height: 40px;
@@ -2214,9 +2213,9 @@ button.eye-btn-text {
 
 }
 
-/* ==========================================================================
-   ✨ Sliding Glow & Skeleton Shimmer Animation CSS ✨
-   ========================================================================== */
+/* 
+   Sliding Glow & Skeleton Shimmer Animation CSS
+ */
 
 /* 1. BUTTON LOADING STATE (Aapka Current Code) */
 .btn-loading {
@@ -2245,7 +2244,7 @@ button.eye-btn-text {
 }
 
 
-/* 2. ✨ NAYA: SKELETON LAYOUT LOADING (For Profile, Preferences & Requests Pages) */
+/* 2.SKELETON LAYOUT LOADING (For Profile, Preferences & Requests Pages) */
 .skeleton-box {
   background: rgba(255, 255, 255, 0.05); /* Smooth dark/glassmorphic template block */
   border: 1px solid rgba(255, 255, 255, 0.03);

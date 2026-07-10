@@ -6,7 +6,7 @@ function Profile() {
   const [form, setForm] = useState({});
   const [message, setMessage] = useState("");
   
-  // ✨ Initial page load state for skeleton UI
+  // Initial page load state for skeleton UI
   const [isFetching, setIsFetching] = useState(true); 
   
   const [isUpdating, setIsUpdating] = useState(false);
@@ -46,22 +46,22 @@ function Profile() {
   const handleUpdate = async () => {
     setMessage("");
 
-    // ✨ counseling_phase ko form se nikal liya
+    //counseling_phase ko form se nikal liya
     const { name, email, phone, hostel, block, gender, counseling_phase } = form;
 
-    // 🔒 1. Mandatory Fields Guard (counseling_phase bhi add kar diya)
+    // 1. Mandatory Fields Guard (counseling_phase bhi add kar diya)
     if (!name?.trim() || !email?.trim() || !hostel?.trim() || !block?.trim() || !gender?.trim() || !counseling_phase?.trim()) {
       setMessage("Failed: Please fill in all the mandatory details before saving.");
       return;
     }
 
-    // 🎓 2. Domain Validation Lock
+    // 2. Domain Validation Lock
     if (!email.trim().toLowerCase().endsWith("@vitbhopal.ac.in")) {
       setMessage("Failed: Use only VIT email address.");
       return;
     }
 
-    // 📱 3. Phone Format Regex
+    // 3. Phone Format Regex
     if (phone?.trim()) {
       const phoneRegex = /^[0-9]{10}$/;
       if (!phoneRegex.test(phone.trim())) {
@@ -70,7 +70,7 @@ function Profile() {
       }
     }
 
-    // 🏢 4. Standardization Rules (Strict Title Case Sync)
+    // 4. Standardization Rules (Strict Title Case Sync)
     const trimmedHostel = hostel.trim();
     if (trimmedHostel !== "Boys" && trimmedHostel !== "Girls") {
       setMessage("Failed: Hostel must be 'Boys' or 'Girls'.");
@@ -83,7 +83,7 @@ function Profile() {
       return;
     }
 
-    // 🏢 5. Block formatting & Strict Validation
+    // 5. Block formatting & Strict Validation
     let cleanBlock = block.trim().toUpperCase();
     
     // Auto-format: e.g., converts "1" to "B1" or "G1"
@@ -104,7 +104,7 @@ function Profile() {
       return;
     }
 
-    // ✨ 6. Phase Validation
+    // 6. Phase Validation
     const trimmedPhase = counseling_phase.trim();
     if (trimmedPhase !== "Phase 1" && trimmedPhase !== "Phase 2") {
       setMessage("Failed: Counseling Phase must be 'Phase 1' or 'Phase 2'.");
@@ -127,7 +127,7 @@ function Profile() {
           hostel: trimmedHostel,
           gender: trimmedGender,
           block: cleanBlock,
-          counseling_phase: trimmedPhase // ✨ Naya field backend ko bhej diya
+          counseling_phase: trimmedPhase 
         }),
       });
 
@@ -286,7 +286,7 @@ function Profile() {
             </select>
           </div>
 
-          {/* ✨ Dropdown for Counseling Phase */}
+          {/*Dropdown for Counseling Phase */}
           <div className="input-group">
             <label>Counseling Phase</label>
             <select 

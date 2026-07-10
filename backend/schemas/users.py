@@ -12,7 +12,7 @@ class UserResponse(BaseModel):
     is_verified: bool
     phone: Optional[str] = None
     
-    # ✨ Naya field add kiya, purane users ke liye default None rahega
+    # Naya field add kiya, purane users ke liye default None rahega
     counseling_phase: Optional[str] = None
     
     preference: Optional[PreferenceResponse] = None
@@ -28,5 +28,5 @@ class UserUpdate(BaseModel):
     gender: Optional[str] = None
     phone: Optional[str] = None
     
-    # ✨ PATCH request mein phase accept karne ke liye
+    # PATCH request mein phase accept karne ke liye
     counseling_phase: Optional[str] = None

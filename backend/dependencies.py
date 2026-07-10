@@ -12,7 +12,7 @@ from core.redis_client import is_access_jti_blacklisted
 security = HTTPBearer()
 
 
-# 🔹 DB Dependency
+# DB Dependency
 def get_db():
     db = SessionLocal()
     try:
@@ -21,7 +21,7 @@ def get_db():
         db.close()
 
 
-# 🔹 Get Current User (AUTH)
+# Get Current User (AUTH)
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
@@ -39,15 +39,15 @@ def get_current_user(
         token_type = payload.get("type")
         jti = payload.get("jti")
 
-        # ❌ Invalid token
+        #  Invalid token
         if user_id is None:
             raise HTTPException(status_code=401, detail="Invalid token")
 
-        # ❌ Only access token allowed
+        # Only access token allowed
         if token_type != "access":
             raise HTTPException(status_code=401, detail="Invalid token type")
 
-        # ❌ Blacklisted token check (logout)
+        # Blacklisted token check (logout)
         if jti and is_access_jti_blacklisted(jti):
             raise HTTPException(status_code=401, detail="Token revoked")
 
@@ -62,12 +62,12 @@ def get_current_user(
     return user
 
 
-# 🔐 ROLE-BASED ACCESS CONTROL (RBAC)
+#  ROLE-BASED ACCESS CONTROL (RBAC)
 def require_role(role: str):
 
     def role_checker(current_user: User = Depends(get_current_user)):
 
-        # ❌ Role mismatch
+        # Role mismatch
         if current_user.role != role:
             raise HTTPException(
                 status_code=403,

@@ -15,7 +15,7 @@ function AdminResetPassword() {
     setMessage("");
     setResetLink("");
 
-    // 🔒 Mandatory Fields & Validity Checks
+    // Mandatory Fields & Validity Checks
     if (!email.trim()) {
       setMessage("Failed: Email field cannot be empty!");
       return;
@@ -115,7 +115,7 @@ function AdminResetPassword() {
           />
         </div>
 
-        {/* 🌟 Shimmer aur standard class applied cleanly */}
+        {/* Shimmer aur standard class applied cleanly */}
         <button
           className={`primary-btn ${loading ? "loading" : ""}`}
           onClick={generateResetLink}

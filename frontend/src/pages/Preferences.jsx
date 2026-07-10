@@ -7,8 +7,8 @@ function Preferences() {
   const [form, setForm] = useState({
     sleeping_time: "",
     study_time: "",
-    class_timing: "", // ✨ Naya field
-    sleep_lighting: "", // ✨ Naya field
+    class_timing: "", 
+    sleep_lighting: "", 
     cleanliness_level: "",
     cgpa: "",
     noise_tolerance: "",
@@ -30,7 +30,7 @@ function Preferences() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    // 🛑 CGPA Restriction Logic (0 se 10 ke beech)
+    // CGPA Restriction Logic (0 se 10 ke beech)
     if (name === "cgpa") {
       if (value !== "" && (Number(value) > 10 || Number(value) < 0)) {
         return; 
@@ -276,7 +276,7 @@ function Preferences() {
               </select>
             </div>
 
-            {/* ✨ Naya Class Timing Field */}
+            
             <div className="input-group">
               <label>Class Timings</label>
               <select name="class_timing" value={form.class_timing} onChange={handleChange} required>
@@ -288,7 +288,7 @@ function Preferences() {
               </select>
             </div>
 
-            {/* ✨ Naya Sleep Lighting Field */}
+            
             <div className="input-group">
               <label>Sleep Lighting</label>
               <select name="sleep_lighting" value={form.sleep_lighting} onChange={handleChange} required>

@@ -27,16 +27,16 @@ def send_request(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
-    # 🔹 check receiver exists
+    # check receiver exists
     receiver = db.query(User).filter(User.id == receiver_id).first()
     if not receiver:
         raise NotFoundException("User not found")
 
-    # 🔹 prevent self request
+    # prevent self request
     if receiver_id == current_user.id:
         raise BadRequestException("Cannot send request to yourself")
 
-    # 🔥 BLOCK CHECK (Optimized)
+    # BLOCK CHECK (Optimized)
     is_blocked = db.query(Block).filter(
         or_(
             and_(Block.blocker_id == current_user.id, Block.blocked_id == receiver_id),
@@ -47,7 +47,7 @@ def send_request(
     if is_blocked:
         raise ForbiddenException("User is blocked")
 
-    # 🔹 reverse request check
+    # reverse request check
     existing_reverse = db.query(ContactRequest).filter(
         ContactRequest.sender_id == receiver_id,
         ContactRequest.receiver_id == current_user.id
@@ -56,7 +56,7 @@ def send_request(
     if existing_reverse:
         raise BadRequestException("User already sent you a request")
 
-    # 🔹 prevent duplicate request
+    # prevent duplicate request
     existing = db.query(ContactRequest).filter(
         ContactRequest.sender_id == current_user.id,
         ContactRequest.receiver_id == receiver_id
@@ -65,7 +65,7 @@ def send_request(
     if existing:
         raise BadRequestException("Request already sent")
 
-    # 🔹 create request
+    # create request
     request = ContactRequest(
         sender_id=current_user.id,
         receiver_id=receiver_id,
@@ -193,7 +193,7 @@ def cancel_request(
 
 @router.get("/matches")
 def get_matches(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    # 🚀 Optimized: No for-loop queries. We fetch everything in one go.
+    # Optimized: No for-loop queries. We fetch everything in one go.
     
     # 1. Get blocked IDs (Subquery style for memory efficiency)
     blocked_by_me = db.query(Block.blocked_id).filter(Block.blocker_id == current_user.id).all()

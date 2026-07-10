@@ -20,7 +20,7 @@ function ChangePassword() {
     e.preventDefault();
     setMessage("");
 
-    // 🔒 Validation Checks
+    // Validation Checks
     if (!currentPassword.trim() || !newPassword.trim() || !confirmPassword.trim()) {
       setMessage("Failed: Please fill all fields.");
       return;
@@ -61,7 +61,7 @@ function ChangePassword() {
         setShowNew(false);
         setShowConfirm(false);
       } else {
-        // ✨ Smarter Error Handling
+        // Smarter Error Handling
         if (res.status === 400 || res.status === 401 || data.detail?.toLowerCase().includes("incorrect")) {
             setMessage("Failed: Current password entered is wrong.");
         } else {
@@ -82,7 +82,7 @@ function ChangePassword() {
     <div className="auth-container">
       <div className="auth-card" style={{ position: "relative" }}>
         
-        {/* ✨ Premium Back Button Placement */}
+        {/*Back Button*/}
         <button 
           onClick={() => navigate("/dashboard")}
           type="button"
@@ -187,7 +187,7 @@ function ChangePassword() {
             </div>
           </div>
 
-          {/* ✨ Restored your original button style perfectly */}
+          {/*Restored your original button style perfectly */}
           <button 
             type="submit" 
             className={`primary-btn ${loading ? "btn-loading" : ""}`}

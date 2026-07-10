@@ -15,14 +15,14 @@ function Requests() {
   const [outgoingPage, setOutgoingPage] = useState(1);
   const [outgoingTotalPages, setOutgoingTotalPages] = useState(1);
 
-  // ✨ UI States
+  // UI States
   const [isFetching, setIsFetching] = useState(true); // Skeleton Loader State
   const [processingId, setProcessingId] = useState(null); // Button Lock State
 
   const requestsPerPage = 5; 
   const token = localStorage.getItem("token");
 
-  // 🔹 INITIAL LOAD: Fetch both concurrently for smooth skeleton transition
+  //INITIAL LOAD: Fetch both concurrently for smooth skeleton transition
   useEffect(() => {
     if (!token) {
       setIsFetching(false);
@@ -30,12 +30,12 @@ function Requests() {
     }
     const loadInitialData = async () => {
       await Promise.all([fetchIncoming(1), fetchOutgoing(1)]);
-      setIsFetching(false); // ✨ Skeleton hatao
+      setIsFetching(false); // Skeleton hatao
     };
     loadInitialData();
   }, [token]);
 
-  // 🔹 PAGINATION LOADS: Fetch individually without showing full-page skeleton
+  // PAGINATION LOADS: Fetch individually without showing full-page skeleton
   useEffect(() => {
     if (!isFetching) fetchIncoming(incomingPage);
   }, [incomingPage]);
@@ -115,16 +115,16 @@ function Requests() {
   };
 
 
-  // ==========================================================================
-  // ✨ SKELETON UI: Lists ke liye Skeleton Loading Card Design
-  // ==========================================================================
+  
+  // Lists ke liye Skeleton Loading Card Design
+  
   if (isFetching) {
     return (
       <div className="requests-container">
-        {/* Skeleton Back Button */}
+        {/*Back Button */}
         <div className="skeleton-box" style={{ height: "35px", width: "160px", borderRadius: "8px", marginBottom: "25px" }}></div>
 
-        {/* Skeleton Headers */}
+        {/* Headers */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "35px" }}>
           <div className="skeleton-box" style={{ height: "32px", width: "220px", marginBottom: "10px", borderRadius: "6px" }} ></div>
           <div className="skeleton-box" style={{ height: "18px", width: "280px", borderRadius: "4px" }} ></div>
@@ -132,7 +132,7 @@ function Requests() {
 
         <div className="requests-grid">
           
-          {/* Skeleton Incoming Column */}
+          {/* Incoming Column */}
           <div>
             <h3>Incoming</h3>
             {[1, 2, 3].map(i => (
@@ -146,7 +146,7 @@ function Requests() {
             ))}
           </div>
 
-          {/* Skeleton Outgoing Column */}
+          {/* Outgoing Column */}
           <div>
             <h3>Sent</h3>
             {[1, 2, 3].map(i => (
@@ -162,9 +162,9 @@ function Requests() {
     );
   }
 
-  // ==========================================================================
-  // ✨ ORIGINAL UI: Data load hone ke baad actual cards dikhenge
-  // ==========================================================================
+  
+  // Data load hone ke baad actual cards dikhenge
+  
   return (
     <div className="requests-container">
       
@@ -194,7 +194,7 @@ function Requests() {
 
       <div className="requests-grid">
         
-        {/* 🔹 INCOMING SECTION */}
+        {/* INCOMING SECTION */}
         <div>
           <h3>Incoming</h3>
           
@@ -251,7 +251,7 @@ function Requests() {
           )}
         </div>
 
-        {/* 🔹 OUTGOING (SENT) SECTION */}
+        {/* OUTGOING (SENT) SECTION */}
         <div>
           <h3>Sent</h3>
 

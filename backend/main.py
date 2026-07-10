@@ -3,11 +3,11 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-# 🛡️ Slowapi exceptions aur naya limiter import kiya (Circular import aur error fix)
+# Slowapi exceptions aur naya limiter import kiya (Circular import aur error fix)
 from slowapi.errors import RateLimitExceeded
 from core.limiter import limiter
 
-# ✨ Apni settings file ko import kiya
+# Apni settings file ko import kiya
 from core.config import settings
 
 from db.database import engine, Base
@@ -22,18 +22,18 @@ from core.asgi_middleware import SimpleASGIMiddleware
 
 app = FastAPI()
 
-# 🛡️ Limiter ko FastAPI ke state mein attach kiya
+# Limiter ko FastAPI ke state mein attach kiya
 app.state.limiter = limiter
 
 Base.metadata.create_all(bind=engine)
 
-# 🔒 Trusted Host Middleware (Ab .env se aayega)
+# Trusted Host Middleware (Ab .env se aayega)
 app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=settings.ALLOWED_HOSTS 
 )
 
-# 🔒 CORS Middleware (Ab .env se aayega)
+# CORS Middleware (Ab .env se aayega)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS, # Ab .env se aayega
@@ -61,7 +61,7 @@ app.include_router(block.router)
 app.add_exception_handler(AppException, app_exception_handler)
 app.add_exception_handler(Exception, generic_exception_handler)
 
-# 🛡️ NAYA: Apna Custom Rate Limit Handler (Import crash fix ke liye)
+# Apna Custom Rate Limit Handler (Import crash fix ke liye)
 def custom_rate_limit_handler(request: Request, exc: RateLimitExceeded):
     return JSONResponse(
         status_code=429,

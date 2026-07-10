@@ -12,7 +12,7 @@ class PreferenceBase(BaseModel):
     bed_style: str
     personality: str
     
-    # ✨ TEMPORARY FIX: Inko Optional banaiye taaki Response crash na ho
+    # EMPORARY FIX: Inko Optional banaiye taaki Response crash na ho
     class_timing: Optional[str] = None
     sleep_lighting: Optional[str] = None
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-// 🛑 STRICT MODE FIX: Component ke bahar memory banayi hai 
+//STRICT MODE : Component ke bahar memory banayi hai 
 // Taaki React ka double-render API ko do baar hit na kar paye
 const processedTokens = new Set();
 
@@ -37,7 +37,7 @@ function VerifyEmail() {
         return res.json();
       })
       .then(() => {
-        // ✨ PERFECT SUCCESS FLOW
+        // PERFECT SUCCESS FLOW
         setMessage("✅ Email verified successfully!");
         setStatus("success");
 

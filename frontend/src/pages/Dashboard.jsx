@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { User, Lock, Settings, Heart, Users, Mail, Key, LogOut } from "lucide-react"; // ✨ Added LogOut icon for button
+import { User, Lock, Settings, Heart, Users, Mail, Key, LogOut } from "lucide-react"; 
 
 function Dashboard() {
   const navigate = useNavigate();

@@ -31,7 +31,7 @@ function Register() {
 
     const { name, email, password, hostel, block, gender } = form;
 
-    // 🔒 1. Mandatory Fields Guard
+    // 1. Mandatory Fields Guard
     if (!name.trim() || !email.trim() || !password.trim() || !block.trim() || !hostel || !gender) {
       setMessage("Failed: All fields are mandatory. Please fill them out.");
       setLoading(false);
@@ -40,7 +40,7 @@ function Register() {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    // 🎓 2. Domain & Student Validation Lock
+    // 2. Domain & Student Validation Lock
     // Strict Regex: name(only alphabets) . batch(2 digits) branch(letters) rollNo(digits) @domain
     const studentEmailRegex = /^[a-z]+\.\d{2}[a-z]+\d+@vitbhopal\.ac\.in$/;
 
@@ -50,14 +50,14 @@ function Register() {
       return;
     }
 
-    // 🔑 3. Password Strength/Validity
+    // 3. Password Strength/Validity
     if (password.trim().length < 6) {
       setMessage("Failed: Password must be at least 6 characters long.");
       setLoading(false);
       return;
     }
 
-    // 🏢 4. Block formatting & Strict Validation
+    // 4. Block formatting & Strict Validation
     let cleanBlock = block.trim().toUpperCase();
     
     if (/^\d+$/.test(cleanBlock)) {
@@ -94,7 +94,7 @@ function Register() {
       const data = await res.json();
 
       if (res.ok) {
-        // ✨ CHANGE HERE: Catching the dynamic message from FastAPI backend
+        //Catching the dynamic message from FastAPI backend
         setMessage(`Success: ${data.message || "Registered successfully!"}`);
         setForm({ name: "", email: "", password: "", hostel: "", block: "", gender: "" });
       } else {

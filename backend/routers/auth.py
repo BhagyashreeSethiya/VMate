@@ -10,7 +10,7 @@ from dependencies import get_db, require_role, get_current_user
 from models.users import User
 from schemas.auth import UserRegister, UserLogin, RefreshRequest, ResetPasswordRequest, AdminResetRequest, ChangePasswordRequest
 
-# ✨ Email utility and settings imported
+# Email utility and settings imported
 from core.email_utils import send_email
 from core.config import settings
 
@@ -36,20 +36,20 @@ from core.exceptions import (
     ForbiddenException
 )
 
-# 🛡️ CIRCULAR IMPORT FIX: Ab limiter ko core se import kar rahe hain (main.py se nahi)
+# CIRCULAR IMPORT FIX: Ab limiter ko core se import kar rahe hain (main.py se nahi)
 from core.limiter import limiter 
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 security = HTTPBearer()
 
-# 🔹 REGISTER (Limited to 5 per minute per IP to prevent spam)
+# REGISTER (Limited to 5 per minute per IP to prevent spam)
 @router.post("/register")
 @limiter.limit("5/minute")
 async def register(request: Request, user: UserRegister, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     print("\n========== REGISTER API HIT ==========")
     print("EMAIL RECEIVED:", user.email)
 
-    # 🚀 Ab hum apna naya official domain use karenge!
+    # Ab hum apna naya official domain use karenge!
    
     RECIEVING_EMAIL = "vmate.noreply.official@gmail.com"
 
@@ -58,7 +58,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
 
     existing_user = db.query(User).filter(User.email == user.email).first()
 
-    # 🔹 IF USER ALREADY EXISTS
+    # IF USER ALREADY EXISTS
     if existing_user:
         if not existing_user.is_verified:
             verification_token = str(uuid.uuid4())
@@ -66,10 +66,10 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
             existing_user.verification_token_expiry = datetime.utcnow() + timedelta(hours=24)
             db.commit()
 
-            # ✨ Dynamic Frontend URL
+            # Dynamic Frontend URL
             verification_link = f"{settings.FRONTEND_URL}/verify-email?token={verification_token}"
             
-            # 🧠 Firewall Bypass Tweak: Personalized HTML
+            # Firewall Bypass Tweak: Personalized HTML
             html_body = f"""
             <html>
             <body>
@@ -81,17 +81,17 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
             </body>
             </html>
             """
-            # ✨ Background task se email bheja (No await needed!)
+            # Background task se email bheja (No await needed!)
             background_tasks.add_task(send_email, "VMate | Verify Your Email", existing_user.email, html_body)
 
-            # 💡 Smart Fallback UI Message
+            # Smart Fallback UI Message
             return {
                 "message": f"Verification email resent successfully! If you do not receive it within 5 minutes, drop an email with the subject 'Resend Verification' to {RECIEVING_EMAIL} for manual approval (will be processed within 24 hours)."
             }
 
         raise BadRequestException("Email already registered")
 
-    # 🔹 CREATE NEW USER
+    # CREATE NEW USER
     hashed_pw = hash_password(user.password)
     verification_token = str(uuid.uuid4())
 
@@ -112,10 +112,10 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     db.commit()
     db.refresh(new_user)
 
-    # ✨ Dynamic Frontend URL
+    # Dynamic Frontend URL
     verification_link = f"{settings.FRONTEND_URL}/verify-email?token={verification_token}"
 
-    # 🧠 Firewall Bypass Tweak: Personalized HTML
+    # Firewall Bypass Tweak: Personalized HTML
     html_body = f"""
     <html>
     <body>
@@ -127,7 +127,7 @@ async def register(request: Request, user: UserRegister, background_tasks: Backg
     </body>
     </html>
     """
-    # ✨ Background task se email bheja
+    # Background task se email bheja
     background_tasks.add_task(send_email, "VMate | Verify Your Email", new_user.email, html_body)
 
     # Route ke andar fallback message:
@@ -154,25 +154,25 @@ def verify_email(token: str, db: Session = Depends(get_db)):
     return {"message": "Email verified successfully"}
 
 
-# 🔹 LOGIN (Limited to 5 attempts per minute to prevent brute-force attacks)
+# LOGIN (Limited to 5 attempts per minute to prevent brute-force attacks)
 @router.post("/login")
 @limiter.limit("5/minute")
 def login(request: Request, user: UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == user.email).first()
 
-    # ✨ 1. Agar user database mein hai hi nahi (ya delete hone ke baad email change ho gaya)
+    # 1. Agar user database mein hai hi nahi (ya delete hone ke baad email change ho gaya)
     if not db_user:
         raise UnauthorizedException("This user is not registered in our database")
 
-    # ✨ 2. Agar user mil gaya, par account inactive/deleted mark ho chuka hai
+    # 2. Agar user mil gaya, par account inactive/deleted mark ho chuka hai
     if not db_user.is_active:
         raise UnauthorizedException("This user is not registered in our database")
 
-    # ✨ 3. Agar email sahi hai, par password galat hai
+    # 3. Agar email sahi hai, par password galat hai
     if not verify_password(user.password, db_user.hashed_password):
         raise UnauthorizedException("Invalid credentials")
     
-    # ✨ 4. Agar email verify nahi hua hai
+    # 4. Agar email verify nahi hua hai
     if not db_user.is_verified:
         raise UnauthorizedException("Please verify your email first")
 
@@ -189,7 +189,7 @@ def login(request: Request, user: UserLogin, db: Session = Depends(get_db)):
         "role": db_user.role
     }
 
-# 🔹 REFRESH TOKEN
+# REFRESH TOKEN
 @router.post("/refresh")
 def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
     try:
@@ -224,7 +224,7 @@ def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
         "token_type": "bearer"
     }
 
-# 🔹 REVOKE REFRESH TOKEN 
+# REVOKE REFRESH TOKEN 
 @router.post("/revoke")
 def revoke(data: RefreshRequest):
     try:
@@ -238,7 +238,7 @@ def revoke(data: RefreshRequest):
     revoke_refresh_jti(jti)
     return {"message": "Refresh token revoked"}
 
-# 🔹 LOGOUT 
+# LOGOUT 
 @router.post("/logout")
 def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
     token = credentials.credentials
@@ -256,13 +256,13 @@ def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
     blacklist_access_jti(jti, ttl)
     return {"message": "Logged out successfully"}
 
-# 🔹 FORGOT PASSWORD (Limited to 3 per hour to save email quota)
+# FORGOT PASSWORD (Limited to 3 per hour to save email quota)
 @router.post("/forgot-password")
 @limiter.limit("3/hour")
 async def forgot_password(request: Request, email: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == email).first()
 
-    # 🚀 Apna naya official domain!
+    # Apna naya official domain!
     
     RECIEVING_EMAIL = "vmate.noreply.official@gmail.com"
 
@@ -273,10 +273,10 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
         user.reset_token_expiry = datetime.utcnow() + timedelta(minutes=15)
         db.commit()
 
-        # ✨ Dynamic Frontend URL
+        # Dynamic Frontend URL
         reset_link = f"{settings.FRONTEND_URL}/reset-password/{token}"
         
-        # 🧠 Firewall Bypass Tweak: Dynamic Multi-line text block with human touch
+        # irewall Bypass Tweak: Dynamic Multi-line text block with human touch
         email_body = (
             f"Hello,<br><br>"
             f"Please click the button below to reset your VMate password:<br><br>"
@@ -285,10 +285,10 @@ async def forgot_password(request: Request, email: str, background_tasks: Backgr
             f"just drop an email to {RECIEVING_EMAIL} and our team will assist you!</i>"
         )
         
-        # ✨ Background tasks
+        # Background tasks
         background_tasks.add_task(send_email, "VMate | Reset Password", user.email, email_body)
         
-    # 💡 Smart Fallback UI Message for Users
+    # Smart Fallback UI Message for Users
     return {
         "message": f"Check your VIT Email for the password reset link. If you do not receive it within 5 minutes, drop an email with the subject 'Password Reset' to {RECIEVING_EMAIL}—we will send a temporary password to your mail within 24 hours, which you can use to login and change your password later."
     }
@@ -322,7 +322,7 @@ def reset_password(token: str, data: ResetPasswordRequest, db: Session = Depends
 
     return {"message": "Password reset successful"}
 
-# 🔹 ADMIN GENERATE RESET TOKEN
+# ADMIN GENERATE RESET TOKEN
 @router.patch("/admin/generate-reset-token")
 def admin_generate_reset_token(
     data: AdminResetRequest,
@@ -341,7 +341,7 @@ def admin_generate_reset_token(
     user.reset_token_expiry = datetime.utcnow() + timedelta(hours=1)
     db.commit()
 
-    # ✨ Dynamic Frontend URL
+    # Dynamic Frontend URL
     return {"reset_link": f"{settings.FRONTEND_URL}/reset-password/{token}"}
 
 @router.patch("/change-password")

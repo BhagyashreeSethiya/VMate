@@ -14,7 +14,7 @@ from core.exceptions import (
 router = APIRouter(prefix="/block", tags=["Block"])
 
 
-# 🔹 BLOCK USER
+# BLOCK USER
 @router.post("/{user_id}")
 def block_user(
     user_id: int,
@@ -48,7 +48,7 @@ def block_user(
     return {"message": "User blocked successfully"}
 
 
-# 🔹 UNBLOCK USER
+# UNBLOCK USER
 @router.delete("/{user_id}")
 def unblock_user(
     user_id: int,
@@ -70,13 +70,13 @@ def unblock_user(
     return {"message": "User unblocked successfully"}
 
 
-# 🔹 LIST BLOCKED USERS (Optimized with JOIN)
+# LIST BLOCKED USERS (Optimized with JOIN)
 @router.get("/")
 def get_blocked_users(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
-    # ✨ Ek single query mein Join lagakar data fetch kiya!
+    # Ek single query mein Join lagakar data fetch kiya!
     blocked_users = db.query(User).join(
         Block, User.id == Block.blocked_id
     ).filter(

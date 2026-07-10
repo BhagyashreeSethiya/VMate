@@ -19,7 +19,7 @@ class Preference(Base):
     bed_style = Column(String)
     personality = Column(String)
     
-    # ✨ Naye fields yahan add kiye hain
+    # Naye fields yahan add kiye hain
     class_timing = Column(String)
     sleep_lighting = Column(String)
    

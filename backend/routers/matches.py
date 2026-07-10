@@ -12,7 +12,7 @@ from core.exceptions import NotFoundException
 
 router = APIRouter(prefix="/matches", tags=["Matches"])
 
-# 🔹 USER: Get own matches (PAGINATED)
+# USER: Get own matches (PAGINATED)
 @router.get("/me", response_model=PaginatedMatchResponse)
 def get_my_matches(
     page: int = Query(1, ge=1, description="Page number"),
@@ -37,7 +37,7 @@ def get_my_matches(
         "limit": limit,
         "data": paginated_data
     }
-# 🔹 ADMIN: Get matches for any user (PAGINATED)
+# ADMIN: Get matches for any user (PAGINATED)
 @router.get("/{user_id}", response_model=PaginatedMatchResponse)
 def get_matches_for_user(
     user_id: int,
@@ -46,7 +46,7 @@ def get_matches_for_user(
     db: Session = Depends(get_db),
     admin=Depends(require_role("admin"))
 ):
-    # 🔹 Check user exists
+    # Check user exists
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise NotFoundException("User not found")
