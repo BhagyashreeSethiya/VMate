@@ -1,0 +1,2283 @@
+
+   /*GLOBAL RESET + THEME */
+
+* {
+  margin: 0;
+  padding: 0; /* Add padding reset for consistency */
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  
+  /* SIMPLIFIED BACKGROUND */
+  /* Ek simple linear dark gradient jo easily explain ho jaye */
+  background-color: #020617;
+
+  background-image: radial-gradient(circle at top center, #3b0764 0%, #020617 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: #e2e8f0 ;/* Soft white for less eye strain */
+  overflow-x: hidden;
+}
+
+
+/*
+   SCROLLBAR & SELECTION
+*/
+/* Yeh part fine hai, aap isko rakh sakte ho. 
+   Bonus: Selection color ko Neon Purple kar diya! */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155; /* Solid color instead of rgba for simplicity */
+  border-radius: 999px;
+}
+
+::selection {
+  background: #8b5cf6; /* Matches your Neon Purple theme */
+  color: white;
+}
+/* 
+   LOGIN CONTAINER
+ */
+.login-container {
+ 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  height: 100%; 
+  min-height: 85vh;
+
+  padding: 20px; /* Controlled padding around the screen */
+  box-sizing: border-box;
+}
+/* 
+   LOGIN CARD
+ */
+.login-card {
+  background: rgba(30, 41, 59, 0.4);
+
+  backdrop-filter: blur(12px); /* Background blur */
+  -webkit-backdrop-filter: blur(12px); /* For Safari */
+
+  
+  width: 100%;
+  max-width: 390px;
+  /* Subtle border jisse card alag dikhe */
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px; /* Smooth corners */
+  padding: 32px 28px;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  color: white;
+
+  /* Smooth hover transition */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  
+  /* Removed the complex animation */
+  /* Replaced basic border with the Dashboard's Neon Purple top border */
+  
+  border-top: 3px solid #8b5cf6;
+  box-sizing: border-box;
+
+}
+
+.login-card h2 {
+ margin: 0 0 6px 0;
+  font-size: 25px; /* Text size perfectly proportioned to smaller card */
+  font-weight: 600;
+}
+
+.subtitle {
+  color: #94a3b8;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+/* 
+   INPUT FIELDS
+*/
+.input-group {
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+.input-group label {
+  font-size: 13px;
+  color: #cbd5f5;
+  display: block;
+  margin-bottom: 6px;
+}
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+.login-card input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: none;
+  background:rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  outline: none;
+  transition: all 0.3s ease; /* Keeps the focus ring transition smooth */
+  box-sizing: border-box;
+}
+.password-input-wrapper input {
+  padding-right: 42px; 
+}
+.login-card input::placeholder {
+  color: #94a3b8;
+}
+
+/* Changed Focus Ring to Neon Purple */
+.login-card input:focus {
+  border-color: #8b5cf6; 
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+  background: rgba(15, 23, 42, 0.8); /* Focus par thoda dark ho jaye */
+}
+
+/* 
+   BUTTON
+ */
+
+
+.login-card button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  font-size: 16px;
+  /* Changed Button to Neon Purple */
+  background: #8b5cf6; 
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.login-card button:hover {
+  /* Slightly darker purple on hover */
+  background: #7c3aed; 
+  transform: translateY(-1px);
+}
+
+
+
+/* 
+   FOOTER & LINKS
+ */
+.footer-text {
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+/* Changed Links (like "Forgot Password" or "Register") to Neon Purple */
+.footer-text a, 
+.login-card a {
+  color: #8b5cf6;
+  text-decoration: none;
+}
+
+.footer-text a:hover, 
+.login-card a:hover {
+  text-decoration: underline;
+}
+
+/* 
+   ERROR MESSAGE
+ */
+.error {
+  color: #f87171;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+/* 
+   MOBILE RESPONSIVENESS
+ */
+@media (max-width: 400px) {
+  .login-card {
+    padding: 24px 20px; /* Chote phones par side padding automatic aur kam ho jayegi */
+    border-radius: 12px;
+  }
+  
+  .login-card h2 {
+    font-size: 22px;
+  }
+}
+
+
+/* 
+   DASHBOARD
+*/
+.dashboard-container {
+  padding: 30px;
+  color: white;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  /* ✨ NEW: Entry animation container */
+  animation: fadeUp 0.5s ease-out forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.dashboard-header h2 {
+  font-size: 26px;
+  margin: 0;
+}
+
+/* Synced with Profile's danger-btn for consistency */
+.logout-btn {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 10px 18px; 
+  border-radius: 8px;
+  cursor: pointer; 
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease; 
+} 
+
+.logout-btn:hover {
+  background: #ef4444; 
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px; 
+  width: 100%;
+}
+
+.dash-card {
+  width: 320px; 
+  flex-shrink: 0; 
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; 
+  
+  /* Glassmorphism effect */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #8b5cf6; 
+
+  padding: 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.dash-card:hover {
+  transform: translateY(-5px); 
+  box-shadow: 0 12px 25px rgba(139, 92, 246, 0.15); /*  Subtle purple glow matching matches card */
+  border-color: #8b5cf6; 
+}
+
+.dash-card h3 {
+  font-size: 20px;
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dash-card p {
+  color: #94a3b8;
+  line-height: 1.5;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* 
+    MOBILE RESPONSIVENESS
+ */
+@media (max-width: 600px) {
+  .dashboard-container {
+    padding: 24px 16px;
+  }
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 35px;
+    width: 100%;
+  }
+  .dashboard-header h2 {
+    font-size: 24px;
+    letter-spacing: -0.5px;
+  }
+  .logout-btn {
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    font-size: 15px;
+  }
+  .card-grid {
+    gap: 20px;
+  }
+  .dash-card {
+    width: 100%;
+    max-width: 100%;
+    flex-shrink: 1;
+    padding: 24px 20px;
+    min-height: auto;
+  }
+}
+
+/* 
+   MATCHES CONTAINER & GRID
+ */
+.matches-container {
+  padding: 40px 20px;
+  text-align: center; 
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.page-title {
+  margin-bottom: 5px;
+  font-size: 2rem;
+  color: white; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.subtitle, .loading-text {
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.matches-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+  padding-top: 20px;
+}
+
+/* 
+   MATCH CARD BASE
+ */
+.match-card {
+  width: 380px; 
+  flex-shrink: 0;
+  /*  Premium Glassmorphism Look */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #8b5cf6; 
+  padding: 24px;
+  border-radius: 12px;
+  text-align: left; 
+  display: flex;
+  flex-direction: column;
+  gap: 16px; 
+  position: relative; 
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  box-sizing: border-box;
+}
+
+.match-card:hover {
+  transform: translateY(-6px);
+  /*  Purple glow shadow on hover */
+  box-shadow: 0 12px 30px rgba(139, 92, 246, 0.25);
+  border-color: #8b5cf6;
+}
+
+/* 
+   CARD TYPOGRAPHY
+*/
+.match-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #f8fafc;
+}
+
+.match-card .meta {
+  margin: -8px 0 0 0;
+  font-size: 0.9rem;
+  color: #94a3b8; 
+}
+
+.match-label {
+  font-weight: 500;
+  margin: 0;
+  color: #cbd5e1;
+  display: flex; 
+  align-items: center; 
+  gap: 6px;
+}
+
+/*
+   PROGRESS BAR & PERCENTAGE
+*/
+.progress-bar {
+  /* Translucent track */
+  background: rgba(15, 23, 42, 0.6);
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.progress-fill {
+  background: #8b5cf6; 
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease-in-out;
+}
+
+.percent-compare-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: -8px;
+}
+
+.percent {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* 
+   TAGS (Reasons)
+ */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tag {
+  background: rgba(139, 92, 246, 0.1);
+  color: #c4b5fd;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  border-radius: 99px; 
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* 
+   CONTACT BOX & BADGE
+ */
+.contact-box {
+  background: rgba(15, 23, 42, 0.5);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  color: #e2e8f0;
+}
+
+.contact-box p {
+  margin: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  position: absolute;
+  top: -12px;
+  right: 20px;
+  background: #fbbf24; 
+  color: #78350f; 
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border-radius: 99px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 
+   BUTTONS
+ */
+.match-card button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* "Compare" View Details Button (Overrides 100% width) */
+.match-card button.view-details-btn {
+  width: auto;
+  padding: 6px 16px;
+  background: rgba(139, 92, 246, 0.2);
+  color: #d8b4fe;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  font-size: 0.85rem;
+  border-radius: 8px;
+}
+
+.match-card button.view-details-btn:hover {
+  background: rgba(139, 92, 246, 0.4);
+  color: #fff;
+  transform: none; /* Keep it subtle */
+}
+
+/* Default Action (Connect) */
+.match-card button.primary-btn:not(:disabled) {
+  background: #8b5cf6;
+  color: white;
+}
+
+.match-card button.primary-btn:not(:disabled):hover {
+  background: #7c3aed;
+  transform: translateY(-2px);
+}
+
+.match-card button.btn-success:disabled {
+  color: #10b981; 
+  border: 1px solid rgba(16, 185, 129, 0.3); 
+  background-color: rgba(16, 185, 129, 0.05);
+  opacity: 1;
+  cursor: default;
+}
+
+.match-card button.btn-warning:disabled {
+  color: #eab308;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  background-color: rgba(234, 179, 8, 0.05);
+  opacity: 1;
+  cursor: default;
+}
+
+/* 
+   ACTION BUTTONS VARIANTS
+ */
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; 
+  margin-top: auto; 
+  padding-top: 10px;
+}
+
+.blocked-text {
+  color: #ef4444; 
+  font-weight: 500;
+  text-align: center;
+  margin: 5px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Block & Cancel Buttons */
+.match-card button.btn-danger {
+  background: rgba(239, 68, 68, 0.1); 
+  color: #ef4444; 
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.match-card button.btn-danger:hover {
+  background: #ef4444; 
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Unblock Button */
+.match-card button.btn-outline {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.match-card button.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* 
+   PAGINATION CONTROLS
+ */
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 40px;
+  color: #94a3b8;
+}
+
+.pagination-controls button {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-controls button:hover:not(:disabled) {
+  background: #8b5cf6;
+  border-color: #8b5cf6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.pagination-controls button:disabled {
+  background: rgba(15, 23, 42, 0.4);
+  color: #64748b;
+  border-color: rgba(255, 255, 255, 0.05);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.pagination-controls span {
+  color: #e2e8f0;
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+/* 
+   MODAL / POP-UP STYLES
+ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75); 
+  backdrop-filter: blur(8px); 
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; 
+}
+
+.modal-content {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 4px solid #8b5cf6; 
+  border-radius: 16px; 
+  padding: 30px;
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 20px rgba(139, 92, 246, 0.15); 
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+  padding-bottom: 10px;
+  font-size: 1.4rem;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  color: #ef4444; 
+  transform: scale(1.1); 
+}
+
+/* Old Preference Grid (If still used somewhere) */
+.pref-grid-modal {
+  display: grid;
+  grid-template-columns: 1fr 1fr; 
+  gap: 15px;
+}
+
+.pref-grid-modal p {
+  margin: 0;
+  background: rgba(15, 23, 42, 0.5); 
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pref-grid-modal p:hover {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: rgba(139, 92, 246, 0.3); 
+}
+
+/* 
+   COMPATIBILITY BREAKDOWN (NEW MODAL UI)
+ */
+.breakdown-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.breakdown-container::-webkit-scrollbar { width: 6px; }
+.breakdown-container::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+
+.breakdown-section {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.section-title {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.success-title { color: #34d399; }
+.warning-title { color: #fbbf24; }
+
+.pref-list-modal { display: flex; flex-direction: column; gap: 10px; }
+
+.match-item {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  background: rgba(52, 211, 153, 0.1);
+  border-left: 3px solid #34d399;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.mismatch-item {
+  background: rgba(251, 191, 36, 0.05);
+  border-left: 3px solid #fbbf24;
+  padding: 10px 12px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mismatch-header { margin: 0; display: flex; align-items: center; gap: 8px; color: #fcd34d; font-size: 0.95rem; }
+.mismatch-details { display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; background: rgba(0, 0, 0, 0.2); padding: 8px; border-radius: 6px; }
+.user-pref, .match-pref { flex: 1; text-align: center; color: #e2e8f0; }
+.vs-text { color: #94a3b8; font-weight: bold; font-size: 0.8rem; margin: 0 10px; text-transform: uppercase; }
+.icon-wrapper { display: flex; align-items: center; justify-content: center; }
+.value-text { color: #fff; }
+.empty-state { margin: 0; font-size: 0.9rem; color: #94a3b8; font-style: italic; text-align: center; padding: 10px 0; }
+
+/* 
+   UNIFIED MOBILE RESPONSIVENESS
+ */
+@media (max-width: 600px) {
+  /* Match Container & Grid */
+  .matches-container { padding: 24px 14px; }
+  .page-title { font-size: 1.6rem; gap: 8px; }
+  .subtitle { font-size: 13px; margin-top: 6px; }
+  .matches-grid { gap: 24px; padding-top: 15px; }
+  
+  /* Match Card */
+  .match-card {
+    width: 100%;      
+    max-width: 100%;  
+    flex-shrink: 1;   
+    padding: 20px 16px; 
+    gap: 14px;
+  }
+  .tag { padding: 5px 10px; font-size: 0.75rem; }
+  .contact-box { padding: 10px; font-size: 0.85rem; }
+
+  /* Pagination */
+  .pagination-controls { gap: 10px; margin-top: 30px; }
+  .pagination-controls button { padding: 8px 12px; font-size: 0.85rem; }
+  .pagination-controls span { font-size: 0.9rem; }
+
+  /* Modals */
+  .modal-content { padding: 24px 16px; width: 95%; }
+  .modal-content h3 { font-size: 1.2rem; padding-bottom: 8px; margin-bottom: 16px; }
+  .pref-grid-modal { grid-template-columns: 1fr; gap: 10px; }
+  .pref-grid-modal p { padding: 10px 12px; font-size: 0.85rem; }
+
+  /* Mismatch Breakdown Layout for Mobile */
+  .mismatch-details { flex-direction: column; gap: 6px; text-align: center; }
+  .vs-text { margin: 4px 0; }
+
+  /* Admin Pages (Kept from your old code) */
+  .admin-container { padding: 20px 12px; }
+  .admin-container h2 { font-size: 1.5rem; margin-bottom: 15px; }
+  .search-input { padding: 12px 14px; margin-bottom: 20px; font-size: 0.95rem; }
+  .admin-grid { gap: 16px; }
+  .admin-card { padding: 20px 16px; }
+}
+/* 
+   PROFILE CONTAINER & CARD
+ */
+.profile-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  min-height: 80vh; /* Keeps the card vertically centered */
+}
+
+.profile-card {
+  /*  Added Glassmorphism to match Auth & Matches Cards */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #8b5cf6; 
+  border-radius: 16px; /* Smoothed from 12px to 16px */
+  padding: 40px;
+  width: 100%;
+  max-width: 600px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.profile-card .page-title {
+  margin: 0 0 5px 0;
+  color: #f8fafc;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.profile-card h2 {
+  margin: 0 0 5px 0;
+  color: #f8fafc;
+  font-size: 2rem;
+}
+
+.profile-card .subtitle {
+  color: #94a3b8;
+  margin-bottom: 30px;
+}
+
+/* Success/Error Message Box */
+.message {
+  background: rgba(139, 92, 246, 0.1);
+  color: #a78bfa;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+
+/*
+   FORM GRID (2 Columns)
+ */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 2 equal columns */
+  gap: 20px;
+  text-align: left;
+  margin-bottom: 30px;
+}
+
+/* Mobile responsive: Stack into 1 column on small screens */
+@media (max-width: 600px) {
+  .profile-container {
+    padding: 20px 12px; /* Container ki margin screen ke hisaab se optimize ki */
+  }
+
+  .profile-card {
+    padding: 28px 16px; /* Card ki padding kam ki taaki input fields ko poori jagah mile */
+    border-radius: 12px;
+  }
+
+  .profile-card .page-title,
+  .profile-card h2 {
+    font-size: 1.6rem; /* Heading size thoda chota kiya text wrap se bachne ke liye */
+  }
+
+  .profile-card .subtitle {
+    margin-bottom: 20px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .profile-actions {
+    flex-direction: column; /* Save aur Danger buttons ab ek ke neeche ek safe vertical stack banayenge */
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .profile-actions button {
+    width: 100%;
+    padding: 14px; /* Touch target bada kiya */
+  }
+}
+
+/*
+   INPUT FIELDS
+ */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-group label {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.input-group input {
+  background: rgba(15, 23, 42, 0.6); 
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  padding: 12px;
+  border-radius: 8px;
+  outline: none;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.input-group input:focus {
+ border-color: #8b5cf6;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+/* 
+   PROFILE BUTTONS
+ */
+.profile-actions {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.profile-actions button {
+  flex: 1; /* Makes both buttons take equal space */
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  
+  /* Changed Button to Neon Purple */
+  background: #8b5cf6; 
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s, transform 0.2s;
+  
+}
+
+.primary-btn:hover {
+  background: #7c3aed;
+  transform: translateY(-1px);
+}
+
+.danger-btn {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.danger-btn:hover {
+  background: #ef4444;
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Back Button */
+.back-btn {
+  background: transparent;
+  color: #94a3b8;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto;
+}
+
+.back-btn:hover {
+  color: #f8fafc;
+  text-decoration: underline;
+}
+
+
+/* 
+   AUTHENTICATION & PASSWORD CARDS
+ */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 85vh; 
+  padding: 20px;
+}
+
+.auth-card {
+  /* Signature Glassmorphism Look */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #8b5cf6; /* Signature Neon Purple Theme */
+  border-radius: 16px; /* Smooth corners */
+  padding: 40px;
+  width: 100%;
+  max-width: 420px; 
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); /* Deep glass shadow */
+  text-align: center;
+}
+
+.auth-card h2 {
+  color: #f8fafc;
+  margin: 0 0 5px 0;
+  font-size: 1.8rem;
+}
+
+.auth-card .subtitle {
+  color: #94a3b8;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+}
+
+/* Auth Card Inputs Alignment */
+.auth-card .input-group {
+  margin-bottom: 20px;
+  text-align: left; 
+}
+
+/* Full Width Button for Auth Forms */
+.auth-card .primary-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Edge ka default icon permanently hide kar do */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Input ke andar icon ko position karne ke liye wrapper */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 45px; 
+}
+
+/* Ultra-Subtle Show/Hide Text */
+button.eye-btn-text {
+  position: absolute !important;
+  right: 15px !important;
+  top: 50% !important; 
+  transform: translateY(-50%) !important; 
+  background: transparent !important; 
+  border: none !important;
+  color: #94a3b8 !important;  /* Muted grey matches the glass theme */
+  font-size: 0.85rem !important;
+  font-weight: 500 !important; 
+  width: auto !important;  
+    
+  padding: 0 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  letter-spacing: 0.5px !important;
+  transition: color 0.2s ease !important;
+}
+
+/* 
+   MOBILE RESPONSIVENESS
+*/
+@media (max-width: 600px) {
+  .auth-container {
+    padding: 16px 12px; /* Mobile screen ke edges par clean breathing room */
+  }
+
+  .auth-card {
+    padding: 28px 16px; /* Padding kam ki taaki input fields ko stretch hone ke liye poori jagah mile */
+    border-radius: 12px;
+  }
+
+  .auth-card h2 {
+    font-size: 1.5rem; /* Text wrap hone se bachane ke liye heading size optimize kiya */
+  }
+
+  .auth-card .subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  .auth-card .primary-btn {
+    padding: 12px; /* Button ko mobile display ke hisaab se touch-friendly kiya */
+    font-size: 1rem;
+  }
+}
+
+/* REGISTER PAGE SPECIFIC STYLES */
+
+.register-card {
+  width: 100% !important;
+  max-width: 600px !important; 
+  padding: 30px 40px !important; 
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: nowrap; 
+  gap: 40px;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.form-col {
+  flex: 1; 
+}
+
+.form-col .section-title {
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle transparent line */
+  padding-bottom: 5px;
+}
+
+.form-col .input-group {
+  margin-bottom: 12px; 
+}
+
+/* Dropdown (Select) Styling */
+.form-select {
+  width: 100%;
+  padding: 12px;
+  background: rgba(15, 23, 42, 0.6); /* Glass input match */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.form-select:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+/* Dropdown list andar se solid honi chahiye taaki padhne mein aaye */
+.form-select option {
+  background: #1e293b;
+  color: white;
+}
+
+/* Password Eye Button Fix */
+.password-group {
+  position: relative;
+}
+.password-group .eye-btn {
+  top: 32px; 
+}
+
+/* 
+   MOBILE RESPONSIVENESS (UPDATED)
+*/
+@media (max-width: 600px) {
+  .register-card {
+    padding: 28px 16px !important; /* Baaki cards ki tarah perfect inner spacing */
+    border-radius: 12px;
+  }
+
+  .form-row {
+    flex-direction: column; /* Wrap ki jagah columns ab ek ke neeche ek safe vertical stack banayenge */
+    gap: 24px; /* Dono columns (sections) ke beech ka gap maintain rakhne ke liye */
+    margin-bottom: 10px;
+  }
+
+  .form-col .section-title {
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+  }
+
+  .form-select {
+    padding: 11px; /* Mobile inputs ke sath balance karne ke liye halka sa size adjust kiya */
+    font-size: 0.95rem;
+  }
+}
+
+/* 
+   PREFERENCES PAGE STYLES
+ */
+
+.pref-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.pref-card {
+  /* Premium Glassmorphism Look */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  padding: 40px;
+  border-radius: 16px; /* Smooth 16px radius */
+  width: 100%;
+  max-width: 800px; 
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); /* Deep glass shadow */
+  
+  /* Border matching the rest of the app */
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 4px solid #8b5cf6; /* Signature Neon Purple Theme */
+}
+
+.pref-card h2 {
+  text-align: center;
+  color: #ffffff;
+  margin-bottom: 5px;
+}
+
+.pref-card .subtitle {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin-bottom: 30px;
+}
+
+/* Har category ko ek alag box feel dene ke liye */
+.pref-section {
+  /*Darker glass inside the main glass card */
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.pref-section h3 {
+  width: 100%;
+  color: #f8fafc;
+  font-size: 1.15rem;
+  margin-top: 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle divider */
+  padding-bottom: 10px;
+}
+
+.pref-section input {
+  width: 100%;
+  padding: 12px;
+  /* Matching the select styling */
+  background-color: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.pref-section input:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+  background-color: rgba(15, 23, 42, 0.8);
+}
+
+/* Select dropdowns ki styling taaki wo default boring na lagein */
+.pref-section select {
+  width: 100%;
+  padding: 12px;
+  /*Sleek Transparent Inputs */
+  background-color: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  cursor: pointer;
+  appearance: none; 
+  transition: all 0.3s ease;
+  
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1em;
+}
+
+.pref-section select:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25); /* Neon purple glow */
+  background-color: rgba(15, 23, 42, 0.8);
+}
+
+/*Dropdown list andar se solid honi chahiye taaki padhne mein aaye */
+.pref-section select option {
+  background: #1e293b;
+  color: white;
+}
+
+/*Dark Mode Success Message */
+.pref-card .message {
+  background: rgba(34, 197, 94, 0.1); /* Transparent neon green */
+  color: #4ade80; /* Bright green text */
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-weight: 500;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  backdrop-filter: blur(5px);
+}
+
+.pref-section .input-group {
+  width: 48%;
+  margin-bottom: 15px; 
+}
+
+/* 
+   MOBILE RESPONSIVENESS (UPDATED)
+ */
+@media (max-width: 600px) {
+  .pref-container {
+    padding: 24px 12px; /* Top aur side spacing chote phones ke hisaab se perfect */
+  }
+
+  .pref-card {
+    padding: 28px 16px; /* Main card ki padding kam ki taaki breathing room mile */
+    border-radius: 12px;
+  }
+
+  .pref-card h2 {
+    font-size: 1.6rem; /* Text wrapping se bachne ke liye size optimize kiya */
+  }
+
+  .pref-card .subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  .pref-section {
+    padding: 16px; /* Inner darker glass box ki padding compact ki */
+    margin-bottom: 16px;
+    gap: 12px; /* Elements ke beech safe vertical distance */
+  }
+
+  .pref-section h3 {
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+  }
+
+  .pref-section .input-group {
+    width: 100%; /*  Mobile par input fields ab 48% ke bajay full 100% width lenge */
+    margin-bottom: 4px;
+  }
+
+  .pref-section input,
+  .pref-section select {
+    padding: 11px;
+    font-size: 0.9rem;
+  }
+}
+
+/* 
+   CONNECTIONS / REQUESTS PAGE STYLES
+ */
+
+/* Main Container ko premium glass card wala look dene ke liye */
+.requests-container {
+  /*Signature Glassmorphism Backdrop */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  padding: 40px;
+  border-radius: 16px; /* Smooth corners */
+  width: 100%;
+  max-width: 900px; 
+  margin: 40px auto;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); /* Deep glass shadow */
+  
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 4px solid #8b5cf6; /* Neon Purple Signature */
+}
+
+.requests-container h2 {
+  font-size: 1.8rem;
+  margin-bottom: 5px;
+  color: #f8fafc;
+  margin-top: 0;
+}
+
+.requests-container .subtitle {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+/* Grid ko Flex/Grid dekar Side-by-Side (Incoming & Sent) kiya */
+.requests-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.requests-grid h3 {
+  font-size: 1.2rem;
+  color: #cbd5e1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle divider */
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  margin-top: 0;
+}
+
+/* Har ek user ki request ko ek chota glass card banaya */
+.request-card {
+  /* Inner Glass Effect */
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  
+  padding: 15px 20px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+}
+
+.request-card:hover {
+  border-color: #8b5cf6; /* Hover karne par purple highlight */
+  background: rgba(15, 23, 42, 0.6);
+  transform: translateY(-4px); /* Sleek 3D Lift */
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2); /* Subtle Neon Glow */
+}
+
+.request-card .name {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: #f8fafc;
+}
+
+/* Accept/Reject Buttons ki styling */
+.request-card .actions {
+  display: flex;
+  gap: 10px;
+}
+
+.accept-btn, .reject-btn {
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px; /* Slightly rounder to match theme */
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.accept-btn {
+  background-color: #10b981; /* Emerald Green */
+  color: white;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.reject-btn {
+  background-color: #ef4444; /* Red */
+  color: white;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+}
+
+.accept-btn:hover {
+  background-color: #059669;
+  transform: translateY(-2px);
+}
+
+.reject-btn:hover {
+  background-color: #dc2626;
+  transform: translateY(-2px);
+}
+
+/* Sent Requests ke Status Badges */
+.status {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  text-transform: capitalize;
+  letter-spacing: 0.3px;
+}
+
+.status.pending {
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #fbbf24; /* Brighter Yellow */
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status.accepted {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #34d399; /* Brighter Green */
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status.rejected {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #f87171; /* Brighter Red */
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* 
+    MOBILE RESPONSIVENESS (UPDATED)
+ */
+
+
+@media (max-width: 600px) {
+  .requests-grid {
+    grid-template-columns: 1fr;
+    gap: 40px; /* Space between Incoming and Sent sections */
+  }
+
+  .requests-container {
+    padding: 24px 16px; /* Container ki padding optimized ki taaki content push na ho */
+    margin: 20px 16px;  /* Heavy outer margin ko kam kiya */
+    width:auto;
+    border-radius: 12px;
+  }
+
+  .requests-container h2 {
+    font-size: 1.5rem;
+  }
+
+  .requests-container .subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  .request-card {
+    flex-direction: column; /* Name ab upar aayega aur Action Buttons/Status badges neeche clean stack honge */
+    align-items: stretch;   /* Elements card ki poori width utilize karenge */
+    text-align: center;
+    gap: 12px;              /* Name aur actions ke beech breathing gap */
+    padding: 16px;
+  }
+
+  .request-card .actions {
+    width: 100%;
+  }
+
+  .accept-btn, .reject-btn {
+    flex: 1;        /* Dono buttons mobile par barabar aur balanced width lenge */
+    padding: 10px;  /* Fingers ke liye touch target smooth kiya */
+    font-size: 0.9rem;
+  }
+
+  .status {
+    text-align: center;
+    display: block;
+    width: 100%;    /* Sent requests ka status badge stacked layout mein center fit ho jayega */
+  }
+
+  .mini-pagination {
+    flex-direction: column; /* Pagination buttons aur page count ab vertical wrap ho jayenge */
+    gap: 12px;
+    text-align: center;
+  }
+}
+
+/* Jo button click ho chuka hai, usey highlight karne ke liye */
+.accept-btn:disabled, .reject-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  border: 1.5px solid rgba(255, 255, 255, 0.3); 
+  transform: none; /* Disable lift effect */
+  box-shadow: none;
+}
+/* 
+   PAGINATION STYLES
+ */
+.mini-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: #94a3b8; /* Muted text for page count */
+  padding: 0 5px;
+}
+
+.page-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  color: #cbd5e1;
+  border: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+/* Hover over active pagination buttons */
+.page-btn:not(:disabled):hover {
+  color: #8b5cf6; /* Turns purple on hover */
+  background: rgba(139, 92, 246, 0.1);
+}
+
+/* Zero JS dependencies for disabled styling */
+.page-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  color: #64748b;
+}
+
+/* Center utility for header components */
+.text-center {
+  text-align: center;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* 
+   ADMIN USERS PAGE STYLES
+*/
+
+/* Main Container */
+.admin-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 20px;
+  color: #f8fafc;
+}
+
+/* Premium Admin Back Button */
+.admin-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 25px;
+  transition: all 0.2s ease;
+  width: fit-content;
+}
+
+.admin-back-btn:hover {
+  color: #8b5cf6;
+  border-color: rgba(139, 92, 246, 0.3);
+  background: rgba(139, 92, 246, 0.05);
+}
+
+.admin-container h2 {
+  margin-bottom: 20px;
+  font-size: 1.8rem;
+}
+
+/* Search Input Styling */
+.search-input {
+  width: 100%;
+  padding: 14px 18px;
+  margin-bottom: 30px;
+  border-radius: 10px;
+  
+  /* Glassmorphism Search Bar */
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  color: #f8fafc;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #8b5cf6; 
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.3); /* Neon purple glow */
+  background: rgba(30, 41, 59, 0.8);
+}
+
+.search-input::placeholder {
+  color: #94a3b8;
+}
+
+/* Grid Layout for Cards */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  align-items: start; /* Prevents ugly stretching */
+}
+
+/* Individual User Card */
+.admin-card {
+  /* Premium Glass Card */
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 4px solid #8b5cf6; /* Signature Neon Purple */
+  border-radius: 16px; 
+  padding: 24px;
+  
+  display: flex;
+  flex-direction: column;
+  gap: 12px; 
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-4px); 
+  border-color: #8b5cf6;
+  box-shadow: 0 12px 30px rgba(139, 92, 246, 0.2); /* Purple aura on hover */
+}
+
+.admin-card h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #ffffff;
+}
+
+.admin-card .meta {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+/* Status Badges */
+.admin-card .status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  align-self: flex-start; 
+}
+
+.admin-card .status.verified {
+  background-color: rgba(16, 185, 129, 0.15); 
+  color: #34d399; /* Bright Neon Green */
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.admin-card .status.not-verified {
+  background-color: rgba(239, 68, 68, 0.15); 
+  color: #f87171; /* Bright Neon Red */
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* View Preferences Button */
+.admin-card .primary-btn {
+  margin-top: auto; 
+  background-color: #8b5cf6;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.admin-card .primary-btn:hover {
+  background-color: #7c3aed;
+  transform: translateY(-2px);
+}
+
+/* Cleaned Pagination Layout */
+.admin-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 30px;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+.admin-page-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  color: white;
+  border: none;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.admin-page-btn:not(:disabled) {
+  cursor: pointer;
+}
+
+.admin-page-btn:not(:disabled):hover {
+  color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.1);
+}
+
+
+/* 
+   MODAL / POP-UP STYLES
+ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75); 
+  backdrop-filter: blur(8px); 
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; 
+}
+
+.modal-content {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 4px solid #8b5cf6; 
+  border-radius: 16px; 
+  padding: 30px;
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 20px rgba(139, 92, 246, 0.15); 
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+  padding-bottom: 10px;
+  font-size: 1.4rem;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  color: #ef4444; 
+  transform: scale(1.1); 
+}
+
+.pref-grid-modal {
+  display: grid;
+  grid-template-columns: 1fr 1fr; 
+  gap: 15px;
+}
+
+.pref-grid-modal p {
+  margin: 0;
+  background: rgba(15, 23, 42, 0.5); 
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pref-grid-modal p:hover {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: rgba(139, 92, 246, 0.3); 
+}
+
+/* 
+   MOBILE RESPONSIVENESS
+ */
+@media (max-width: 600px) {
+  .admin-container {
+    padding: 20px 12px; 
+  }
+
+  .admin-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+  }
+
+  .search-input {
+    padding: 12px 14px; 
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .admin-grid {
+    gap: 16px; 
+  }
+
+  .admin-card {
+    padding: 20px 16px; 
+  }
+
+  .modal-content {
+    padding: 24px 16px; 
+    width: 95%; 
+  }
+
+  .modal-content h3 {
+    font-size: 1.2rem;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pref-grid-modal {
+    grid-template-columns: 1fr; 
+    gap: 10px;
+  }
+
+  .pref-grid-modal p {
+    padding: 10px 12px;
+    font-size: 0.85rem; 
+  }
+}
+
+/*
+   CIRCULAR LOADER (SPINNER)
+*/
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  gap: 15px;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(139, 92, 246, 0.2); /* Light purple border */
+  border-top-color: #8b5cf6; /* Main neon purple */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loader-text {
+  color: #94a3b8;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 
+   FOOTER STYLES
+ */
+.app-footer {
+  text-align: center;
+  padding: 24px 20px;
+  margin-top: 40px;
+  color: #64748b; /* Subtle greyish-purple text */
+  font-size: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05); /* Faint divider line */
+  width: 100%;
+}
+
+.app-footer p {
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+/*
+   FOOTER & SOCIAL LINKS (Global - Sabhi screens ke liye)
+*/
+.app-footer {
+  padding: 16px;
+  margin-top: 30px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  color: #6b7280;
+}
+
+.social-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 12px; 
+}
+
+.social-links a {
+  color: #6b7280;
+  transition: color 0.3s ease, transform 0.2s ease;
+  display: flex;
+  align-items: center;
+}
+
+.social-links a:hover {
+  transform: scale(1.15);
+}
+
+.social-links a:nth-child(1):hover { color: #0a66c2; } /* LinkedIn Blue */
+.social-links a:nth-child(2):hover { color: #111827; } /* GitHub Black */
+.social-links a:nth-child(3):hover { color: #ea4335; } /* Email Red */
+
+/*
+   MOBILE RESPONSIVENESS
+*/
+@media (max-width: 600px) {
+  /* Modal Layout Fixes */
+  .modal-content {
+    padding: 24px 16px; /* Inside space thoda compact kiya taaki text ko room mile */
+    width: 95%; /* Screen ke corners se gap maintain karne ke liye */
+  }
+
+  .modal-content h3 {
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+  }
+
+  .close-btn {
+    top: 12px;
+    right: 16px;
+    font-size: 1.6rem;
+  }
+
+  .pref-grid-modal {
+    grid-template-columns: 1fr; /* Mobile par 2 columns se badal kar details ab single column mein aayengi */
+    gap: 10px;
+  }
+
+  .pref-grid-modal p {
+    padding: 10px 12px;
+    font-size: 0.85rem; /* Text wrap filter optimize karne ke liye */
+  }
+
+  /* Loader Adjustments */
+  .spinner {
+    width: 40px; /* Mobile display balance karne ke liye halka sa chota kiya */
+    height: 40px;
+    border-width: 3.5px;
+  }
+
+  .loader-text {
+    font-size: 0.9rem;
+  }
+
+  
+
+}
+
+/* 
+   Sliding Glow & Skeleton Shimmer Animation CSS
+ */
+
+/* 1. BUTTON LOADING STATE (Aapka Current Code) */
+.btn-loading {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none; /* User isko double-click na kar paye */
+  opacity: 0.8;
+}
+
+/* Yeh pseudo-element button ke andar chamakti hui light banayega */
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg); /* Thoda tircha effect dene ke liye */
+  animation: shimmer 1.2s infinite;
+}
+
+
+/* 2.SKELETON LAYOUT LOADING (For Profile, Preferences & Requests Pages) */
+.skeleton-box {
+  background: rgba(255, 255, 255, 0.05); /* Smooth dark/glassmorphic template block */
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Yeh pseudo-element cards aur inputs ke upar premium subtle wave chalayega */
+.skeleton-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.1) 50%, /* Cards ke liye light intensity thodi soft (0.1) rakhi hai */
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg);
+  animation: shimmer 1.2s infinite; /* Aapka purana keyframe yahan direct reuse ho raha hai */
+}
+
+
+/* 3. GLOBAL ANIMATION TIMELINE (Aapka Current Code) */
+@keyframes shimmer {
+  0% {
+    left: -150%;
+  }
+  100% {
+    left: 250%; /* Light wave ko left se right bhejenge */
+  }
+}
+
