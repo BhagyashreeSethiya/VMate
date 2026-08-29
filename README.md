@@ -2,8 +2,6 @@
 
 Welcome to the showcase repository for **VMate**, a full-stack web application designed to help college students (specifically targeting the incoming and current batches at VIT Bhopal) find highly compatible roommates based on lifestyle preferences.
 
-> **Note:** The actual source code for this project is kept private for security and privacy reasons. This repository serves as a showcase of the project's architecture, features, and UI.
-
 ## 🎥 Project Demo
 Check out the video walk-through of the application:
 
