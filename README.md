@@ -1,6 +1,6 @@
 # 🤝 VMate - Find Your Perfect Campus Roommate
 
-Welcome to the showcase repository for **VMate**, a full-stack web application designed to help college students (specifically targeting the incoming and current batches at VIT Bhopal) find highly compatible roommates based on lifestyle preferences.
+Welcome to **VMate**, a full-stack web application designed to help college students (specifically targeting the incoming and current batches at VIT Bhopal) find highly compatible roommates based on lifestyle preferences.
 
 ## 🎥 Project Demo
 Check out the video walk-through of the application:
